@@ -1,0 +1,12 @@
+//@@TEIL 12
+const CAP=["Es ist ein sonniger Tag in Kassel und du bist in der Stadt unterwegs.","Du bist gut drauf und genießt deine veganen Würstchen. In der Stadt herrscht friedliches Getummel.","Doch du spürst, heute wird es noch klatschen, aber keinen Beifall."];
+function startCut(){music(false);CUT={t0:performance.now(),shot:0,want:CAP[0]};$("#wbox").classList.add("cut");const cp=$("#cap");cp.style.display="block";cp.style.opacity=0;cp.textContent=CAP[0];setTimeout(()=>cp.style.opacity=1,60);$("#bt").style.display=$("#bb").style.display="block"}
+function endCut(){CUT=null;if(MODE==="street")music(true);$("#wbox").classList.remove("cut");$("#cap").style.display="none";$("#cap").style.opacity=1;$("#bt").style.display=$("#bb").style.display="none";$("#bt").classList.remove("out");$("#bb").classList.remove("out");if(W){W.lau.material.rotation=0;W.lau.position.y=0;W.lau.scale.x=3;W.cx=P.x;W.cz=P.z}}
+function cutCam(t){const w=W,e=t-CUT.t0,L=(a,b,k)=>a+(b-a)*k,sm=k=>k*k*(3-2*k);
+ const S=[[0,3200,[-6,8,24],[6,7,6],[0,2,-20],[0,2,-25]],[3200,6400,[5.5,1.8,10],[5.5,1.8,-5],[-6,3,-10],[-6,3,-25]],[6400,9000,[5.5,1.8,-5],[0,2.4,P.z+6],[-6,3,-25],[0,2.2,P.z]]];
+ let sIdx=3,pos=[0,2.4,P.z+6],look=[0,2.2,P.z];
+ for(let i=0;i<3;i++){const s=S[i];if(e<s[1]){const k=sm((e-s[0])/(s[1]-s[0]));pos=[0,1,2].map(j=>L(s[2][j],s[3][j],k));look=[0,1,2].map(j=>L(s[4][j],s[5][j],k));sIdx=i;break}}
+ const k=Math.min(1,Math.max(0,(e-14500)/4600)),ks=k*k*k*(k*(k*6-15)+10);CUT.k=k;if(k>.2&&!CUT.out){CUT.out=1;$("#bt").classList.add("out");$("#bb").classList.add("out")}if(k>0){pos=[L(0,P.x,ks),L(2.4,4.4,ks),L(P.z+6,P.z+8.5,ks)];look=[L(0,P.x,ks),L(2.2,2.4,ks),L(P.z,P.z-8,ks)]}
+ CUT.shot=sIdx;w.cam.position.set(pos[0],pos[1],pos[2]);w.cam.lookAt(look[0],look[1],look[2]);w.cam.updateMatrixWorld();
+ const txt=e<4000?CAP[0]:e<9000?CAP[1]:CAP[2],cap=$("#cap");if(CUT.want!==txt){CUT.want=txt;cap.style.opacity=0;setTimeout(()=>{if(CUT&&CUT.want===txt){cap.textContent=txt;cap.style.opacity=1}},380)}
+ if(e>16500)cap.style.opacity=0;if(e>=19100)endCut()}

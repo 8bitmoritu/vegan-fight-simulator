@@ -1,0 +1,21 @@
+//@@TEIL 02
+ {name:"Herbert",lv:62,hp:110,pm:100,snd:{start:"herbert_kampfbeginn",hit:["herbert_schaden_1","herbert_schaden_2","herbert_schaden_3"],ko:"herbert_besiegt",talk:"herbert_gebrabbel",attack:"herbert_angriff"},vtext:"„Endlich ist der alte Sack besiegt. Man, diese Boomer gehen mir so auf den Sack ...“",draw:herbert,intro:"Der wilde Herbert will kämpfen!",ko:"Herbert geht k.o. und murmelt: „Das gab es früher nicht.“",foe:[
+  {n:"Bauchklatscher",d:[10,18],t:"Herbert wirft sich nach vorn!"},
+  {n:"Früher war alles besser",talk:1,d:[8,16],t:"Herbert hält einen Monolog über früher. Das tut weh!"},
+  {n:"Fernbedienung",d:[12,20],acc:.8,t:"Herbert wirft die Fernbedienung!"},
+  {n:"Schnarchen",d:[6,12],t:"Herbert schnarcht so laut, dass der Boden bebt!"}]},
+//@@TEIL 06
+function herbert(an){const cv=$("#cEn");if(cv.width!==48){cv.width=48;cv.height=64}const c=cv.getContext("2d");c.clearRect(0,0,48,64);const RH=an?"#d4483a":"#e7b496";
+ const S='#e7b496',Sd='#c98f74',Sh='#dca98a',W='#d9d2b8',St='#a8996a',Hg='#b8b4ab',P='#6b5a45';
+ px(c,15,52,8,9,P);px(c,25,52,8,9,P);px(c,14,61,9,2,'#3a3028');px(c,25,61,9,2,'#3a3028');px(c,14,50,20,5,P);
+ px(c,6,25,6,17,S);px(c,36,25,6,17,S);px(c,6,42,6,4,Sd);px(c,36,42,6,4,Sd);
+ px(c,11,23,5,4,S);px(c,32,23,5,4,S);px(c,16,22,4,6,W);px(c,28,22,4,6,W);
+ el(c,24,37,13,14,W);el(c,24,25,4,2,S);
+ el(c,24,49,11,5,S);px(c,14,53,20,1,P);px(c,24,48,1,1,'#9b6a55');px(c,16,51,16,1,Sd);
+ px(c,17,33,3,2,St);px(c,28,39,2,3,St);px(c,22,29,2,2,St);px(c,13,30,2,4,'#c9b87a');px(c,33,30,2,4,'#c9b87a');
+ px(c,21,19,6,4,RH);
+ px(c,16,10,2,4,an?"#c23a2e":Sh);px(c,30,10,2,4,an?"#c23a2e":Sh);el(c,24,11,7,8,RH);
+ px(c,20,4,8,1,Hg);px(c,23,5,2,1,Hg);px(c,17,9,2,5,Hg);px(c,30,9,2,5,Hg);px(c,22,6,2,1,'#f8dcc8');
+ px(c,19,9,4,1,Hg);px(c,26,9,4,1,Hg);px(c,20,10,2,1,'#222');px(c,27,10,2,1,'#222');px(c,20,11,2,1,Sd);px(c,27,11,2,1,Sd);
+ px(c,23,12,3,3,Sd);px(c,20,16,9,3,an?"#b8382d":"#d9a98f");px(c,21,15,7,1,Hg);px(c,23,17,3,1,'#8a4a3f');px(c,20,19,9,1,Sd);
+ outline(c,[176,44,44])}

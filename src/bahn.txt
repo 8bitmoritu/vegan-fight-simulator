@@ -1,0 +1,119 @@
+//@@TEIL 17
+function drawTram(t){t*=.65;const c=$("#tc").getContext("2d"),src=$("#cPl"),K2=1.3,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,k)=>a+(b-a)*k;c.imageSmoothingEnabled=false;
+ const z=sm((t-2400)/2200),sc=lp(2.5,1,z),cx=lp(46,160,z),cy=lp(84,100,z);
+ c.save();c.fillStyle="#222";c.fillRect(0,0,320,200);c.translate(160,100);c.scale(sc,sc);c.translate(-cx,-cy);
+ const open=t<1000?0:t<1800?sm((t-1000)/800):t<3400?1:t<4100?1-sm((t-3400)/700):0;
+ const ph=t<4000?0:t<6500?((t-4000)/2500)**2*2.5/2:(2.5/2+(t-6500)/1000);
+ c.fillStyle="#c9d3dc";c.fillRect(-140,-100,600,300);c.fillStyle="#8a929c";c.fillRect(-140,-100,600,114);c.fillStyle="#f2f2e8";c.fillRect(40,5,240,3,"");
+ c.fillStyle="#6f7f93";c.fillRect(-140,136,600,120);c.fillStyle="#55637a";c.fillRect(-140,136,600,2);
+ // Fenster und Tuer: Blick aus der Bahn auf die Untere Koenigsstrasse (die echte 3D-Strasse)
+ const sicht=bahnAussicht(ph),zeigSicht=(x,y,w,h)=>{c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.fillStyle="#bcd8ea";c.fillRect(x,y,w,h);if(sicht instanceof HTMLCanvasElement)c.drawImage(sicht,0,-36,320,200);c.restore()};
+ zeigSicht(92,22,220,74);c.strokeStyle="#3a3f46";c.lineWidth=3;c.strokeRect(92,22,220,74);c.fillStyle="#3a3f46";[148,204,260].forEach(x=>c.fillRect(x,22,3,74));
+ zeigSicht(16,22,60,114);
+ // vor dem Einsteigen steht Laura schon draussen hinter der Tuer
+ if(t<1800)c.drawImage(bahnAtem(src,t,0),0,0,48,64,46-24*.95,130-64*.95,48*.95,64*.95);
+ // Tuerfluegel mit grossen Scheiben, durch die man hindurchsieht
+ const pw=30*(1-open),fluegel=(x,aussenLinks)=>{if(pw<=0)return;const l=aussenLinks?2:1,r=aussenLinks?1:2;c.fillStyle="#8f9aa6";
+  c.fillRect(x,22,pw,10);c.fillRect(x,108,pw,28);c.fillRect(x,32,Math.min(l,pw),76);c.fillRect(x+pw-Math.min(r,pw),32,Math.min(r,pw),76);
+  if(pw>3){c.fillStyle="rgba(190,230,245,.18)";c.fillRect(x+l,32,pw-3,76);c.fillStyle="rgba(255,255,255,.35)";c.fillRect(x+l+1,36,2,18)}};
+ fluegel(16,true);fluegel(76-pw,false);
+ c.strokeStyle="#3a3f46";c.lineWidth=3;c.strokeRect(16,22,60,114);
+ // einzelne blaue Sitze mit kleinen gelben Dreiecken
+ [123,165,207,249,291].forEach(mx=>{const x=mx-19;
+  c.fillStyle="#4a4f57";c.fillRect(mx-3,118,6,18);c.fillRect(mx-9,133,18,3);
+  const form=()=>{c.beginPath();c.moveTo(x+1,112);c.lineTo(x+1,80);c.lineTo(x+7,74);c.lineTo(x+31,74);c.lineTo(x+37,80);c.lineTo(x+37,112);c.closePath();c.rect(x,112,38,8)};
+  form();c.fillStyle="#1f4fa8";c.fill();
+  c.save();form();c.clip();c.fillStyle="#f6d32d";for(let j=0;j<7;j++)for(let i=0;i<6;i++){const tx=x+2+i*7+(j%2)*3,ty=77+j*6;c.beginPath();c.moveTo(tx,ty+3);c.lineTo(tx+1.7,ty);c.lineTo(tx+3.4,ty+3);c.fill()}c.restore();
+  c.fillStyle="#3b74d6";c.fillRect(x,112,38,2);c.fillStyle="#12326e";c.fillRect(x,118,38,2);c.fillRect(x+7,74,24,2)});
+ const seated=(img,x,dy)=>{c.drawImage(img,0,0,48,46,x-24*K2,114-46*K2+(dy||0),48*K2,46*K2);c.drawImage(img,0,46,48,18,x-24*K2,114+(dy||0),48*K2,18*K2)};
+ (TRAM.imgs||[]).forEach((im,i)=>seated(bahnAtem(im,t,i*2.1+1),[123,249,291][i]));
+ // Laura
+ const LX=165;let L=null;
+ if(t>=1800&&t<5300){const a=sm((t-1800)/1400),b=sm((t-3200)/1800),x=lp(46,LX,b),fy=lp(130,146,a)-(t>5000?sm((t-5000)/300)*8:0),ks=lp(.95,K2,a);
+  // Laufbilder wie in der Karlsaue: erst nach vorn (zur Kamera), dann nach rechts; 117 ms je Bild
+  const bild=t<5000?TRAM.geh[t<=3200?"v":"r"][Math.floor(t/76)%4]:bahnAtem(src,t,0);
+  c.drawImage(bild,0,0,48,64,x-24*ks,fy-64*ks,48*ks,64*ks);L=null}
+ else if(t>=5300){const hop=t<5600?Math.sin((t-5300)/300*Math.PI)*6:0;seated(bahnAtem(t>5700?bahnKopfhoerer(src,t):src,t,0),LX,-hop)}
+ // Sitzreihen gegenueber von Laura, in Fahrtrichtung (nach links); vor ihr bleibt der Gang frei
+ c.save();c.translate(0,6);
+ [[30,null],[74,0],[118,null],[232,1],[276,2]].forEach(([x,wer])=>bahnReihe(c,x,wer,t));
+ c.restore();
+ // poles
+ c.fillStyle="#bfc5cc";c.fillRect(84,14,3,122);c.fillRect(310,14,3,122);c.fillRect(84,14,229,2);
+ c.restore()}
+// Aussicht: Kamera in der Bahn, Blick zur Haltestellenseite; ph = gefahrene Strecke ab der Haltestelle
+let BAHN_CAM=null;
+function bahnAussicht(ph){if(!W)return null;
+ if(!BAHN_CAM)BAHN_CAM=new THREE.PerspectiveCamera(80,1.6,.1,300);
+ const z=-122+ph*6;BAHN_CAM.position.set(2.5,3,z);BAHN_CAM.lookAt(-10,3,z);BAHN_CAM.updateMatrixWorld();
+ // Bahnen ausblenden, damit sie nicht vor der Kamera stehen
+ const weg=[...W.trams.map(x=>x.g),W.lau,W.sh[0]],vorher=weg.map(o=>o.visible);weg.forEach(o=>o.visible=false);W.hideB.forEach(b=>b.visible=true);
+ W.R.render(W.sc,BAHN_CAM);weg.forEach((o,i)=>o.visible=vorher[i]);return W.R.domElement}
+// Atmen: der Oberkoerper senkt sich um einen Pixel (t ist die verlangsamte Szenenzeit)
+function bahnAtem(src,t,phase){if(Math.sin(t/.65/520+phase)>=0)return src;
+ const c=wCv(),g=c.getContext("2d");g.drawImage(src,0,0);g.clearRect(0,0,48,41);g.drawImage(src,0,0,48,41,0,1,48,41);return c}
+// ein Sitz von der Seite, auf Wunsch mit Fahrgast im Profil
+function bahnReihe(c,x,wer,t){const r=(a,b,w,h,f)=>{c.fillStyle=f;c.fillRect(x+a,b,w,h)};
+ if(wer!==null){const [haut,haar,oben,hose]=[["#e0ac84","#2b1d14","#3aa05a","#2b3a5a"],["#f1c9ae","#a33b2a","#d4b13a","#3a3a3a"],["#8d5a3b","#111111","#e8e8e8","#6b4a2e"]][wer];
+  const a=Math.sin(t/.65/520+wer*1.7+2.5)<0?1:0,K="#1e1a18";
+  r(-12,164,20,10,K);r(-13,170,10,19,K);r(-11,165,18,8,hose);r(-12,172,8,15,hose);r(-17,185,13,5,K);
+  r(-5,140+a,15,28-a,K);r(-4,141+a,13,26-a,oben);r(-8,155+a,11,6,K);r(-7,156+a,9,4,oben);r(-10,156+a,3,4,haut);
+  r(-1,136+a,5,6,haut);r(-6,121+a,15,17,K);r(-5,122+a,13,15,haut);r(-3,122+a,11,6,haar);r(3,127+a,6,11,haar);r(-7,130+a,2,3,haut);r(-3,128+a,2,2,K);r(-4,134+a,3,1,"#a0524a")}
+ r(5,176,4,16,"#4a4f57");r(-1,190,16,3,"#4a4f57");
+ r(-15,170,27,8,"#1f4fa8");r(-15,170,27,2,"#3b74d6");r(-15,176,27,2,"#12326e");
+ // Lehne hinter dem Fahrgast (rechts, also entgegen der Fahrtrichtung)
+ r(8,134,11,44,"#1f4fa8");r(10,131,7,3,"#12326e");r(8,134,2,44,"#3b74d6");r(17,134,2,44,"#12326e");
+ c.fillStyle="#f6d32d";for(let j=0;j<7;j++){const tx=x+10+(j%2)*3,ty=138+j*6;c.beginPath();c.moveTo(tx,ty+3);c.lineTo(tx+1.7,ty);c.lineTo(tx+3.4,ty+3);c.fill()}}
+// eigener Verweis, damit die aeltere Bahn-Laufanimation in karlsaue.txt nicht mehr greift
+const zeichneBahn=drawTram;
+// dieselben Schritte wie in der Karlsaue (Funktionen wFront, wSide, wWipp), in Lauras Kleidung aus der Stadt
+function bahnGang(){const c=wCv();c.getContext("2d").drawImage($("#cPl"),0,0);
+ return {v:wFront(c),r:[0,1,2,3].map(p=>p%2?wSide(W_LAURA,p):wWipp(wSide(W_LAURA,p)))}}
+// weisse Kopfhoerer, die Laura mit beiden Haenden aufsetzt (Zeiten wie in drawTram)
+function bahnKopfhoerer(src,t){const c=wCv(),g=c.getContext("2d"),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,k)=>a+(b-a)*k;
+ g.drawImage(src,0,0);
+ // Hoehe der Kopfhoerer: 0 = sitzt auf dem Kopf, 22 = vor dem Bauch, -7 = ueber dem Kopf
+ const dy=Math.round(t<6000?22:t<6600?lp(22,-7,sm((t-6000)/600)):lp(-7,0,sm((t-6600)/300)));
+ const arme=t<7300,greif=sm((t-5700)/300),zurueck=sm((t-6950)/350),hand=[];
+ if(arme)[-1,1].forEach(d=>{const X=x=>24+d*x;
+  // herabhaengenden Unterarm mit Haaren uebermalen
+  for(let y=32;y<45;y++)px(g,d<0?14:30,y,4,1,y%5?"#e8c35c":"#c9a23e");
+  const am=greif*(1-zurueck),hx=X(lp(8,11,am)),hy=lp(42,20+dy,am),ex=X(lp(8,14,am)),ey=lp(35,Math.max(24,(30+hy)/2+5),am);
+  const strich=(x0,y0,x1,y1,w,f)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))||1;for(let i=0;i<=n;i++)px(g,Math.round(lp(x0,x1,i/n)-w/2),Math.round(lp(y0,y1,i/n)-w/2),w,w,f)};
+  [[6,"#261e1a"],[4,"#f1c9ae"]].forEach(([w,f])=>{strich(X(7),30,ex,ey,w,f);strich(ex,ey,hx,hy,w,f)});
+  if(d>0){strich(X(7),31,ex,ey,2,"#3b2a2a");strich(ex,ey,hx,hy,2,"#3b2a2a")}
+  hand.push([Math.round(hx),Math.round(hy)])});
+ const teile=[[19,3,10,1],[17,4,2,1],[29,4,2,1],[15,5,2,2],[31,5,2,2],[14,7,1,7],[33,7,1,7],[13,14,3,6],[32,14,3,6]];
+ teile.forEach(([x,y,w,h])=>px(g,x-1,y+dy-1,w+2,h+2,"#6d727c"));
+ teile.forEach(([x,y,w,h])=>px(g,x,y+dy,w,h,"#ffffff"));
+ px(g,15,15+dy,1,4,"#d3d7df");px(g,32,15+dy,1,4,"#d3d7df");
+ hand.forEach(([x,y])=>{px(g,x-3,y-3,6,6,"#261e1a");px(g,x-2,y-2,4,4,"#f1c9ae")});
+ return c}
+// Sprechblase: Text erscheint Buchstabe fuer Buchstabe (der Rest steht unsichtbar da, damit nichts springt)
+function bahnSprechen(){const b=$("#tbub"),text=b.dataset.text||(b.dataset.text=b.textContent);
+ const da=document.createElement("span"),rest=document.createElement("span");rest.style.visibility="hidden";rest.textContent=text;
+ b.replaceChildren(da,rest);b.style.display="block";
+ for(let i=1;i<=text.length;i++)TRAM.T.push(setTimeout(()=>{da.textContent=text.slice(0,i);rest.textContent=text.slice(i)},i*70))}
+// Denkwolke wie bei Moritz im Klassenzimmer: dieselben 9 Bilder (280x175), je 400 ms, Blase fuer Blase
+const BAHN_WOLKE=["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"];
+function bahnWolke(){const w=$("#cloud");
+ w.style.cssText="display:block;position:absolute;left:-3.6%;top:-1.3%;width:100%;height:100%;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;animation:none;pointer-events:none";
+ const bilder=BAHN_WOLKE.map(d=>{const i=new Image();i.src="data:image/png;base64,"+d;i.alt="";i.style.cssText="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:none";return i});
+ w.replaceChildren(...bilder);
+ bilder.forEach((b,n)=>TRAM.T.push(setTimeout(()=>bilder.forEach((x,j)=>x.style.display=j===n?"block":"none"),n*400)))}
+// weisser Bildschirm nach dem Zoom in die Wolke
+function bahnWeiss(){let e=$("#tjahr");if(!e){e=document.createElement("div");e.id="tjahr";e.textContent="AUCH VOR EINEM JAHR";
+  e.style.cssText="position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center;text-align:center;background:#fff;color:#111;white-space:nowrap;font:bold clamp(14px,4.6vw,34px) Courier New,monospace;letter-spacing:.06em";$("#tramscene").appendChild(e)}return e}
+function tramLoop(t){if(!TRAM)return;zeichneBahn(t-TRAM.t0);requestAnimationFrame(tramLoop)}
+function startTram(){MODE="tram";music(false);showBtn(null);document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");
+ const ts=$("#tramscene"),tz=$("#tz");ts.style.display="block";tz.style.transition="none";tz.style.transform="scale(1)";tz.style.transformOrigin="75.7% 23.8%";$("#tbub").style.display="none";$("#cloud").style.display="none";bahnWeiss().style.display="none";
+ TRAM={t0:performance.now(),T:[],geh:bahnGang(),imgs:[person(7),person(19),person(31)]};const at=(ms,f)=>TRAM.T.push(setTimeout(f,ms));
+ fadeTo(0,700);
+ at(11300,bahnSprechen);
+ at(14300,bahnWolke);
+ at(18400,()=>{tz.style.transition="transform 8.5s cubic-bezier(.5,0,.9,.6)";tz.style.transform="scale(11)"});
+ at(27000,()=>{const e=bahnWeiss();e.style.display="flex";e.animate([{color:"#fff"},{color:"#111"}],{duration:900})});
+ at(30500,endTram);requestAnimationFrame(tramLoop)}
+function endTram(){if(!TRAM)return;TRAM.T.forEach(clearTimeout);TRAM=null;const f=$("#fade");f.style.background="#fff";
+ fadeTo(1,800,()=>{$("#tramscene").style.display="none";toPark();setTimeout(()=>{f.style.background="#000"},1100)})}
+$("#tskip").onclick=()=>endTram();

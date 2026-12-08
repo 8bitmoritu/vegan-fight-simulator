@@ -1,0 +1,57 @@
+//@@TEIL 04
+ {name:"Lars",lv:25,hp:150,pm:150,comeback:"„Kannst du dich eigentlich mal rasieren? Du siehst aus wie ein Obdachloser. Was eher eine Beleidigung gegen Obdachlose ist.“",draw:an=>lars(an),intro:"Endgegner Lars erscheint! Der Adler auf seinem Shirt flext beide Bizeps!",ko:"Lars geht in die Knie und flüstert: „Der Adler ... ist ... müde.“",foe:[
+  {n:"Geschichtsrevisionismus",t:"Lars labert einfach nur Müll!",run:revis},
+  {n:"Unsensibel sein",t:"Lars kann den Raum nicht lesen und hat null Feingefühl!",run:unsens},
+  {n:"Adlerkette",t:"Lars' Adlerkette glitzert in der Sonne. Er denkt, er kann damit Schaden anrichten!",run:chain}]}
+//@@TEIL 09
+const FONT={M:["#..#","####","####","#..#","#..#"],A:[".##.","#..#","####","#..#","#..#"],D:["###.","#..#","#..#","#..#","###."],E:["####","#...","###.","#...","####"],I:["###",".#.",".#.",".#.","###"],N:["#..#","##.#","#.##","#..#","#..#"],G:[".###","#...","#.##","#..#",".###"],R:["###.","#..#","###.","#.#.","#..#"],Y:["#..#","#..#",".##.",".##.",".##."]};
+function word(c,t,cx,y,col){let w=-1;for(const ch of t)w+=ch===" "?3:FONT[ch][0].length+1;let x=Math.round(cx-w/2);c.fillStyle=col;
+ for(const ch of t){if(ch===" "){x+=3;continue}const g=FONT[ch];g.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==="#")c.fillRect(x+i,y+j,1,1)});x+=g[0].length+1}}
+function lars(an){const cv=$("#cEn");if(cv.width!==96){cv.width=96;cv.height=128}const c=cv.getContext("2d");c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,48,64);
+ const S='#e8b894',Sd='#c99a78',RH=an?'#d4483a':S,Hr='#5a3a22',Hl='#7a5232',St='#9a7a66',Sh='#e8e6df',E='#1a1a1a',G='#c9a017',B='#1b1b1f';
+ px(c,17,46,6,14,B);px(c,25,46,6,14,B);px(c,16,56,7,4,B);px(c,25,56,7,4,B);px(c,16,60,7,3,'#4a3322');px(c,25,60,7,3,'#4a3322');px(c,16,43,16,4,B);
+ px(c,13,21,22,3,Sh);px(c,15,22,18,22,Sh);px(c,11,21,5,6,Sh);px(c,32,21,5,6,Sh);
+ px(c,11,27,5,9,S);px(c,32,27,5,9,S);px(c,12,36,4,9,S);px(c,32,36,4,9,S);px(c,12,45,4,3,S);px(c,32,45,4,3,S);
+ px(c,12,31,4,1,Sd);px(c,32,31,4,1,Sd);
+ px(c,22,23,4,3,E);px(c,22,26,4,8,E);px(c,18,29,4,2,E);px(c,26,29,4,2,E);px(c,17,25,2,5,E);px(c,29,25,2,5,E);px(c,19,27,3,2,E);px(c,26,27,3,2,E);
+ px(c,24,24,1,1,'#d4202a');px(c,17,24,2,1,'#d4202a');px(c,29,24,2,1,'#d4202a');
+ 
+ px(c,15,40,18,3,'#7a4e24');px(c,23,40,2,3,'#ffd54a');px(c,29,43,2,5,'#7a4e24');px(c,28,42,4,2,'#888');
+ px(c,22,18,4,3,RH);px(c,17,10,1,3,Sd);px(c,30,10,1,3,Sd);el(c,24,11,6,7,RH);
+ px(c,19,14,10,4,an?'#9a3a30':St);px(c,21,13,6,1,an?'#9a3a30':St);px(c,18,11,1,4,St);px(c,29,11,1,4,St);
+ px(c,23,12,2,2,Sd);px(c,22,15,4,1,'#8a4a3f');
+ 
+ el(c,24,5,8,4,Hr);px(c,17,5,2,5,Hr);px(c,29,5,2,5,Hr);px(c,19,7,3,2,Hr);px(c,26,7,3,2,Hr);px(c,24,8,2,2,Hr);
+ px(c,19,0,2,3,Hl);px(c,24,0,3,3,Hl);px(c,21,1,2,2,Hr);px(c,28,1,2,3,Hl);px(c,16,7,2,3,Hl);px(c,30,7,2,3,Hl);
+ px(c,19,10,3,2,'#fff');px(c,26,10,3,2,'#fff');px(c,19,10,3,1,an?'#b8503f':'#b88866');px(c,26,10,3,1,an?'#b8503f':'#b88866');
+ px(c,19,11,1,1,'#222');px(c,26,11,1,1,'#222');px(c,19,9,3,1,Hr);px(c,26,9,3,1,Hr);px(c,19,12,3,1,Sd);px(c,26,12,3,1,Sd);
+ px(c,21,16,1,1,'#8a4a3f');px(c,26,16,1,1,'#8a4a3f');px(c,20,19,8,1,"#cfd4da");px(c,23,20,2,2,"#aeb4ba");px(c,23,20,1,1,"#fff");
+ c.setTransform(1,0,0,1,0,0);word(c,"MADE IN",48,69,"#1a1a1a");word(c,"GERMANY",48,75,"#1a1a1a");
+ outline(c,[176,44,44])}
+
+function agent(c,x,y){const U='#23262d',S='#e8c4a8';
+ px(c,x+4,y+20,3,10,'#1a1c22');px(c,x+9,y+20,3,10,'#1a1c22');px(c,x+3,y+30,4,2,'#111');px(c,x+9,y+30,4,2,'#111');
+ px(c,x+2,y+8,12,13,U);px(c,x+7,y+8,2,8,'#eee');px(c,x+7,y+10,2,6,'#8a1f2b');
+ ell(c,x+8,y+4,4,4,S);px(c,x+3,y,10,2,'#2b2118');px(c,x+4,y+3,8,2,'#111');px(c,x-1,y+9,4,3,U);px(c,x+13,y+9,4,3,U)}
+async function arrest(){
+ await anim(2400,(c,t)=>{const u=Math.min(1,t/.35),d=t>.55?(t-.55)/.45:0;
+  if(d)$("#sEn").style.transform="translateX("+Math.round(d*360)+"%)";
+  agent(c,Math.round(160-68*u+d*90),30);agent(c,Math.round(176-34*u+d*90),30)});
+ $("#sEn").style.opacity=0;$("#sEn").style.transform=""}
+async function revis(){
+ await bubbleE("„H*tler war doch eigentlich links ...“",4500);
+ $("#sPl").classList.add("rage");await say("Laura ist fassungslos!");await hurt(45);$("#sPl").classList.remove("rage");
+ if(pl.hp>0&&Math.random()<.4){
+  await say("Verfassungsschutzbeamte führen Lars wegen Relativierung des Nationalsozialismus ab!");
+  await arrest();en.hp-=45;eHit();draw();
+  if(en.hp<=0){en.koMsg="Lars wurde abgeführt!";return}
+  await say("Lars verliert 45 LP, wird nach kurzer Vernehmung aber wieder freigelassen.");
+  const e=$("#sEn");e.style.transition="none";e.style.transform="translateX(360%)";e.style.opacity=1;void e.offsetWidth;
+  e.style.transition="transform .8s";e.style.transform="";await sleep(900);e.style.transition=""}}
+async function unsens(){
+ await bubbleE("„Ich hab kein Bock auf ein veganes Restaurant.“",3500);
+ const b=$("#bubble"),old=b.textContent;b.textContent="„Toll, jetzt kann ich schon wieder nur Pommes mit Salz essen.“";b.style.display="block";await sleep(4000);b.style.display="none";b.textContent=old;
+ $("#sPl").classList.add("rage");await say("Laura ist sehr frustriert!");await hurt(20);$("#sPl").classList.remove("rage")}
+async function chain(){
+ await anim(1700,(c,t)=>{const n=Math.floor(t*14);for(let k=0;k<4;k++){const x=112+((n+k)*5)%20,y=20+((n*3+k*7)%16);px(c,x-1,y,3,1,'#fff');px(c,x,y-1,1,3,'#fff')}});
+ en.hp-=20;eHit();await flash($("#sEn"));draw();await say("Lars sieht dabei unfassbar dumm aus und verliert 20 LP.")}
