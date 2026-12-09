@@ -18,6 +18,8 @@ s=ers(s,'\nload();laura();\n','\nlaura();\n')
 s=ers(s,'[location.hash]','[window.VFS_HASH]')
 s=ers(s,'location.hash==="#karlsaue"','window.VFS_HASH==="#karlsaue"')
 s=ers(s,'location.hash==="#bahn"','window.VFS_HASH==="#bahn"')
+s=ers(s,'==="#karlsaue"){showWorld(false)','==="#karlsaue"){ENEMIES.forEach(e=>e.done=true);showWorld(false)')
+s=ers(s,'==="#bahn"){showWorld(false)','==="#bahn"){ENEMIES.forEach(e=>e.done=true);showWorld(false)')
 s=ers(s,'else showWorld(true)}catch(e)','else{showWorld(true);if(window.VFS_HASH==="#strasse")endCut()}}catch(e)')
 assert s.count('<head>')==1
 daten=json.dumps([k,f,s],ensure_ascii=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
