@@ -183,7 +183,7 @@ function initPark(){
  obs.push(...eimerObs);
  const leute=parkLeute(sc,PT,PTS.length*1.1,baenke,LY,(x,z)=>Math.hypot(x-LENC[0],z-LENC[1])<1);
  const schnee=parkSchnee(sc,LY,(x,z)=>inPoly(EPf,x,z)||inPoly(PLP,x,z),baeume.concat(wald));
- PK={leute,baeume,wald,schnee,sc,obs,lauF,lauB,lau,sh,birds,lake,ppl,cx:0,cz:SPZ,sp:SPZ,cy:.75,lock:false,dz:DZ,sz:SZ,fl,ep:EPf,lr,rp,plp:PLP,zb:ZB,zs:ZS2,inP:inPoly}}
+ PK={stein:(x,z)=>pd(x,z)<1.8||(Math.abs(x-XC)<1.8&&z>CZA&&z<CZB),leute,baeume,wald,schnee,sc,obs,lauF,lauB,lau,sh,birds,lake,ppl,cx:0,cz:SPZ,sp:SPZ,cy:.75,lock:false,dz:DZ,sz:SZ,fl,ep:EPf,lr,rp,plp:PLP,zb:ZB,zs:ZS2,inP:inPoly}}
 // Schnee: vereinzelte Flocken am Boden, Flocken vom Himmel und aus den Baumkronen
 function parkSchnee(sc,LY,nass,baeume){let h=99;const R=()=>(h=(h*16807)%2147483647)/2147483647;
  const wolke=(n,gr)=>{const g=new THREE.BufferGeometry(),a=new Float32Array(n*3);g.setAttribute("position",new THREE.BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:gr}));p.frustumCulled=false;sc.add(p);return {a,g}};
@@ -401,9 +401,9 @@ function parkLeute(sc,PT,laenge,baenke,LY,frei){let h=5;const R=()=>(h=(h*16807)
   geher.push(g)}
  const ort=(t,seite)=>{const [x,z,tx,tz]=PT(t),l=Math.hypot(tx,tz)||1;return [x-tz/l*seite,z+tx/l*seite]};
  let zeit=0;
- return dt=>{zeit+=dt;unterhalten(gruppen,zeit,R);geher.forEach(g=>{g.t+=g.v*dt/laenge;const [x,z]=ort(g.t,g.seite);g.m.position.set(x,LY,z);g.m.material.map=wBild(g.st,g.satz,x,z);
+ return dt=>{zeit+=dt;unterhalten(gruppen,zeit,R);geher.forEach(g=>{g.t+=g.v*dt/laenge;const [x,z]=ort(g.t,g.seite);g.m.position.set(x,LY,z);g.m.material.map=wBild(g.st,g.satz,x,z);laeuferSchritt(g,g.st,x,z);
   if(g.partner){const [ax,az]=ort(g.t,g.seite-.65),[bx,bz]=ort(g.t,g.seite+.65),q=g.partner,G=g.gespraech;
-   g.m.position.set(ax,LY,az);q.m.position.set(bx,LY,bz);q.m.material.map=wBild(q.st,q.satz,bx,bz);
+   g.m.position.set(ax,LY,az);q.m.position.set(bx,LY,bz);q.m.material.map=wBild(q.st,q.satz,bx,bz);laeuferSchritt(q,q.st,bx,bz);
    if(zeit>G.bis){G.wer=1-G.wer;G.bis=zeit+2+R()*3}
    [[g,g.satz,bx-ax,bz-az],[q,q.satz,ax-bx,az-bz]].forEach(([p,satz,dx,dz],i)=>{const tex=p.m.material.map,ans=satz.l.includes(tex)?'l':satz.r.includes(tex)?'r':satz.h.includes(tex)||satz.hl.includes(tex)||satz.hr.includes(tex)?'h':'v';
     p.m.material.map=gespraechsBild(tex,satz.spec,ans,dx,dz,i===G.wer,zeit+i*1.7)})}
@@ -465,7 +465,7 @@ function parkChat(fertig){document.querySelectorAll(".parkChat").forEach(e=>e.re
  $("#wbox").appendChild(c);const g=c.getContext("2d");g.imageSmoothingEnabled=false;
  const ANTW="oki bis gleichi :))",ANTW_N=ANTW.length;
  const T_WEISS=.4,T_BLENDE=1.2,T_TIPP=T_WEISS+T_BLENDE+.6,TEMPO=8,T_SEND=T_TIPP+ANTW_N/TEMPO+.35,T_ZOOM=T_SEND+2.2,T_ZEND=T_ZOOM+2.5,T_HALT=T_ZEND+.7,T_ENDE=T_HALT+.85,x=96,w=128,t0=performance.now();
- let skip=0,aus=0;
+ let skip=0,aus=0,ton=0,buch=0,sent=0;
  const R=(a,b,cw,ch,f)=>{g.fillStyle=f;g.fillRect(a,b,cw,ch)},
   txt=(s,a,b,sz,f,al="center")=>{g.font="bold "+sz+"px Courier New";g.textAlign=al;g.textBaseline="middle";g.lineWidth=3;g.lineJoin="round";g.strokeStyle="#000";g.strokeText(s,a,b);g.fillStyle=f;g.fillText(s,a,b)},
   kreis=(a,b,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(a,b,r,0,7);g.fill()};
@@ -500,6 +500,9 @@ function parkChat(fertig){document.querySelectorAll(".parkChat").forEach(e=>e.re
  /* Handy-Frame fuer Laura: Handy in der Hand, nach dem Rauszoomen in die Tasche */
  const handy=t=>{const f=PK.handyF;PK.handyTex=t<T_HALT?f[0]:t<T_HALT+.25?f[1]:t<T_HALT+.5?f[2]:f[3]};
  const lauf=()=>{if(aus)return;const t=jetzt();
+  if(!ton&&t>=T_WEISS){ton=1;handyAn()}
+  if(!sent&&t>=T_SEND){sent=1;sendTon()}
+  {const n=t<T_SEND?Math.max(0,Math.min(ANTW_N,Math.floor((t-T_TIPP)*TEMPO))):ANTW_N;if(n>buch){buch=n;tippTon()}}
   zoom(1+7*(1-weich((t-T_ZOOM-.3)/(T_ZEND-T_ZOOM-.3))));
   if(t<T_ZOOM+.6){bild(t);c.style.opacity=Math.min(1,1-(t-T_ZOOM)/.6)}
   else if(c.parentNode)c.remove();
@@ -508,9 +511,32 @@ function parkChat(fertig){document.querySelectorAll(".parkChat").forEach(e=>e.re
  const weiter=()=>{const t=jetzt();skip+=t<T_SEND?T_SEND-t+.05:t<T_ZOOM?T_ZOOM-t:100};
  const taste=e=>{if(e.key==="Enter"||e.key===" "||e.key==="Escape"){e.preventDefault();weiter()}};
  c.addEventListener("pointerdown",e=>{e.preventDefault();weiter()});addEventListener("keydown",taste);handy(0);zoom(8);bild(0);requestAnimationFrame(lauf)}
+// Hintergrundmusik der Karlsaue (8-Bit-Stil: 4 Bit, halbe Abtastrate ohne Filter, mono, 11025 Hz, WAV als Base64): startet erst, wenn der Schriftzug KARLSAUE erscheint. Nutzt die Musik-Stummschaltung der Welt (M).
+SND.musik_karlsaue="@@SND:musik_karlsaue@@";
+// Bildschirm-an-Sound, wenn das Handy ausgepackt wird (gleicher Sound fuer Moritz und Laura; 8-Bit-Stil)
+// Abschick-Sound, wenn die Nachricht gesendet wird (8-Bit-Stil, dunkler)
+SND.senden="@@SND:senden@@";
+async function sendTon(){try{const a=actx(),buf=await sbuf("senden"),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.8;s.connect(g);g.connect(MG);s.start()}catch(e){}}
+SND.handy_an="@@SND:handy_an@@";
+// Schritt-Sounds (8-Bit-Stil): "gras" auf der Wiese, "weg" (knirschend, wie kalter Kies) auf Kiesweg und Kiesstreifen
+SND.gras="@@SND:gras@@";
+SND.weg="@@SND:weg@@";
+async function schrittTon(k,v=1){try{const a=actx(),buf=await sbuf(k),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.playbackRate.value=.94+Math.random()*.12;g.gain.value=.1*v;s.connect(g);g.connect(MG);s.start()}catch(e){}}
+// Spaziergaenger: Schrittsound wie bei Laura (Fuss setzt im selben Laufbild auf), nur hoerbar in der Naehe, mit der Entfernung leiser
+function laeuferSchritt(o,st,x,z){const geht=performance.now()-(st.t||-999)<=120,i=Math.floor((st.weg||0)/.7)%4;
+ if(!geht){o.fr=-1;return}if(i===o.fr)return;o.fr=i;
+ if(!(st.dir==='v'||st.dir==='h'?i%2===1:i%2===0))return;
+ const d=Math.hypot(x-PP.x,z-PP.z);if(d<16)schrittTon("weg",Math.pow(1-d/16,1.5))}
+// Tipp-Sound: bei jedem Buchstaben (Originalton, nur Stille vorn abgeschnitten)
+SND.tippen="@@SND:tippen@@";
+async function tippTon(){try{const a=actx(),buf=await sbuf("tippen"),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.5;s.connect(g);g.connect(MG);s.start()}catch(e){}}
+async function handyAn(){try{const a=actx(),buf=await sbuf("handy_an"),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.8;s.connect(g);g.connect(MG);s.start()}catch(e){}}
+async function parkMusik(){const key="musik_karlsaue",ctx="world",t=++MT;
+ if(MUS){const o=MUS;MUS=null;try{o.s.stop()}catch(e){}}
+ try{const a=actx(),buf=await sbuf(key);if(t!==MT||MODE!=="park")return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.3,a.currentTime,.9);s.connect(g);g.connect(MG);s.start();MUS={s,g,a,ctx}}catch(e){}}
 function toPark(){MODE="park";music(false);if(!PK)initPark();PP.x=0;PP.z=PK.sp+4;PP.y=.75;PK.cx=0;PK.cz=PK.sp+4;PK.cy=.75;PK.lock=false;if(PK.sitz){if(PK.sitz.ph==='blick')parkSitzBlick(PK,false);PK.sitz=null;PK.sitzM.visible=false;PK.lau.visible=PK.sh.visible=true}if(PK.bank){PK.bank.t=-1;PK.bank.vor.forEach(q=>q.gr.visible=true)}parkText(null);showBtn(null);W.cam.fov=55;W.cam.updateProjectionMatrix();
  document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");$("#hud").textContent="Karlsaue";last=performance.now();
- PK.lock=true;fadeTo(0,900);parkChat(()=>{const pt=$("#ptitle");pt.style.opacity=1;setTimeout(()=>pt.style.opacity=0,2800)})}
+ PK.lock=true;fadeTo(0,900);parkChat(()=>{const pt=$("#ptitle");pt.style.opacity=1;parkMusik();setTimeout(()=>pt.style.opacity=0,2800)})}
 
 // ===== GEMEINSAM fuer alle Level: Laufanimation (Laura und gehende Menschen) =====
 const wCv=()=>{const c=document.createElement("canvas");c.width=48;c.height=64;return c};
@@ -571,7 +597,11 @@ function wBild(st,satz,x,z){const dx=x-(st.x??x),dz=z-(st.z??z),d=Math.hypot(dx,
      let e=wLeute.get(n.f);if(!e){const s=wSatz(n.f.map.image,n.b.map.image,wPerson((i%12)*37+5)),mat=a=>a.map(t=>new THREE.SpriteMaterial({map:t,transparent:true,alphaTest:.1}));e={v:mat(s.v),h:mat(s.h)};wLeute.set(n.f,e)}
      const vorn=!((n.sp<0)&&performance.now()>=n.until);n.m.material=e[vorn?'v':'h'][Math.floor(performance.now()*Math.abs(n.sp)/700+i)%4]})}
    else if(PK&&sc===PK.sc){if(!wPark)wPark=kopfSchnee(wSatz(PK.lauF.image,PK.lauB.image,W_WINTER));
-    PK.lau.position.y=PP.y;let tex=wBild(wParkSt,wPark,PP.x,PP.z);if(Object.values(wPark).some(l=>l[4]===tex))tex=atem(tex,0);PK.lau.material.map=PK.handyTex?atem(PK.handyTex,0):tex}
+    PK.lau.position.y=PP.y;let tex=wBild(wParkSt,wPark,PP.x,PP.z);
+    /* Schritt-Sound genau beim Auftreten: Vorn/hinten setzt der Fuss in Bild 1 und 3 auf, von der Seite (und schraeg) in Bild 0 und 2 */
+    {const st=wParkSt,geht=performance.now()-(st.t||-999)<=120,i=Math.floor((st.weg||0)/.7)%4;
+     if(!geht)PK.bild=-1;else if(i!==PK.bild){PK.bild=i;if((st.dir==='v'||st.dir==='h'?i%2===1:i%2===0)&&!PK.inP(PK.plp,PP.x,PP.z))schrittTon(PK.stein(PP.x,PP.z)?"weg":"gras")}}
+   if(Object.values(wPark).some(l=>l[4]===tex))tex=atem(tex,0);PK.lau.material.map=PK.handyTex?atem(PK.handyTex,0):tex}
    zeichne(sc,cam)}};
  // Bahn: Laura geht Schritt fuer Schritt durch den Wagen
  drawTram=function(t){const u=t*.65;if(u<1800||u>=5000)return wTram(t);
