@@ -130,10 +130,12 @@ function band(x0,x1,d0,d1,f){d0=Math.max(d0,-2.4);d1=Math.min(d1,DH);if(d1<=d0)r
 /* Gleis: durchgehend, zwei Spuren breit, wechselt immer wieder die Richtung.
    Stuetzpunkte {z,l}: l = linke der beiden Gleisspuren */
 const KURVE=10;
-function gleise(){return weiter([{z:-10,l:0},{z:30,l:0}])}
-function weiter(a){let{z,l}=a[a.length-1];
- while(z<ZIEL+40){let n;do n=Math.floor(Math.random()*4);while(n===l);
-  z+=KURVE;a.push({z,l:n});l=n;z+=9+Math.random()*14;a.push({z,l})}return a}
+const WECHSEL=1.2;   /* so viel oefter wechseln die Schienen die Spur (frueher: Abstand 19-33 m, jetzt durch 1,2) */
+function gleise(){return weiter([{z:-10,l:0},{z:30,l:0}],ZIEL+40)}
+/* mitte: nur zwischen den Spuren 1 und 2 wechseln, dann bleiben die beiden Raender (Spur 0 und 4) immer frei */
+function weiter(a,bis,mitte){let{z,l}=a[a.length-1];
+ while(z<bis){let n;if(mitte)n=l<1?1:l>2?2:3-l;else do n=Math.floor(Math.random()*4);while(n===l);
+  z+=KURVE;a.push({z,l:n});l=n;z+=(KURVE+9+Math.random()*14)/WECHSEL-KURVE;a.push({z,l})}return a}
 /* nur wo die Schienen die Spur wechseln, darf man darueber fahren */
 const quer=z=>S.rail.some((q,i)=>i&&q.l!==S.rail[i-1].l&&z>S.rail[i-1].z-.3&&z<q.z+.3);
 /* linke Spur des Gleises an der Stelle z, beim Wechsel schraeg mit harten Knicken */
@@ -157,13 +159,16 @@ const trifft=()=>{const b=S.bahn;return!!b&&S.z+.8>b.z&&S.z-.8<b.z+BL_&&Math.abs
    eine Spur bis zum Gleis frei ist, damit man nie eingesperrt wird */
 function parker(kreuz,frei){const a=[];for(const s of[-1,1])for(let z=8+Math.random()*15;z<ZIEL+30;z+=6+Math.random()*22)
  if(z>20&&frei(s,z)&&!kreuz.some(k=>z>k.z-6&&z<k.z+10))a.push({s,z,c:Math.floor(Math.random()*5)});return a}
-/* Damit man der Bahn immer entkommt: 6 s bevor sie kommt, wird die Strecke, auf der sie
-   einen ueberholt, gerade gemacht. Geaendert wird nur, was noch hinter dem Horizont liegt. */
-const PLANEN=6,GERADE=85;
+/* Damit man der Bahn immer entkommt: 6 s bevor sie kommt, wechseln die Schienen auf der Strecke,
+   auf der sie einen ueberholt, nur noch zwischen den Spuren 1 und 2. Die Bahn faehrt auch durch
+   diese Spurwechsel. Spur 0 und 4 sind dort immer frei, man kann sich also nie am Rand eingesperrt
+   fuehlen. Geaendert wird nur, was noch hinter dem Horizont liegt. */
+const PLANEN=6,SCHUTZ=85;
 const freiNeben=(s,z)=>{for(let d=-12;d<=4;d+=.5){const l=gl(z+d);if(s<0?l<1.99:l>1.01)return false}return true};
 function raeumen(){const ab=S.z+DH+2,a=S.rail.filter(q=>q.z<ab),n=S.rail[a.length];
  if(n&&n.l!==a[a.length-1].l)a.push(n);            /* ein schon sichtbarer Wechsel bleibt */
- const{z,l}=a[a.length-1];a.push({z:Math.max(S.z+GERADE,z+9),l});S.rail=weiter(a);
+ let{z,l}=a[a.length-1];if(z<ab+2){z=ab+2;a.push({z,l})}
+ S.rail=weiter(weiter(a,S.z+SCHUTZ,true),ZIEL+40);
  S.park=S.park.filter(p=>p.z<ab||freiNeben(p.s,p.z))}
 function neu(){halten=0;neuS();S.x=GX;S.camX=GX*.7}
 function neuS(){S={z:0,v:0,dir:0,x:0,camX:0,rail:gleise(),foot:null,since:9,msg:"",msgT:0,q:"#fff",combo:0,inRill:0,tot:0,fertig:0,kurbel:0,zeit:0,kreuz:kreuzungen(),park:null,bahn:null,bahnUhr:0,geraeumt:0,langsam:0,los:0,schnell:0,sturz:0,ende:0,e0:null,e1:0,ex:0,neig:0,punkte:0,uhr:0,leute:passanten(),intro:.001,roll:0,grund:""};S.park=parker(S.kreuz,freiNeben)}
