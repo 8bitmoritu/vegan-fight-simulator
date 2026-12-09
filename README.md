@@ -7,3 +7,6 @@
 
 Stand 08.12.2026. Die Dateien in `src/` und `level/fahrrad.html` wurden aus Testdateien und dem Projektstand
 nachgebaut; maßgeblich bleiben die Dateien im claude.ai-Projekt.
+
+## Branch `test`
+`index.html` ist hier eine reine Testfassung mit Hauptmenü (Button oben rechts, Esc): jedes Level und jeder Kampf einzeln startbar. Gebaut mit `bauen_test.py`.
