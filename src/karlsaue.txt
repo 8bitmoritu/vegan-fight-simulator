@@ -128,7 +128,6 @@ function initPark(){
  LENE.forEach(([ex,ez])=>{const [px,pz,tx,tz]=PT(nearT(ex,ez)),tl=Math.hypot(tx,tz);let nx=-tz/tl,nz=tx/tl;if(SDFn(px+nx*2,pz+nz*2)<SDFn(px-nx*2,pz-nz*2)){nx=-nx;nz=-nz}const x=px+nx*3.2,z=pz+nz*3.2;tree(x,z,2.2,.06);obs.push({x,z,r:1.6})});
  const ppl=[];for(let i=0;i<0;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:nt(person(i*53+17,1)),transparent:true,alphaTest:.1}));m.scale.set(2.4,3.2,1);m.center.set(.5,0);sc.add(m);m.position.set([-12.2,-9.8,-1.2,1.2,9.8,12.2][i],-.75,36.85+DZ);ppl.push(m)}
  [-1,1].forEach(q=>{[[PW-1.7,ZN+4.4,0],[PW-1.7,ZN+9.6,0],[0,0,38*Math.PI/180]].forEach(([bx0,bz0,th],n)=>{let nx=1,nz=0,x=bx0,z=bz0;if(n==2){nx=Math.cos(th);nz=Math.sin(th);x=PW-RC+(RC-1.7)*nx;z=ZS2-RC+(RC-1.7)*nz}x*=q;nx*=q;bench(x,.04,z,Math.atan2(-nx,-nz));obs.push({x,z,r:1.98})})});
- let SZ=0;{let bd=1e9;for(let i=0;i<PTS.length;i++){const [x,z]=PTS[i];if(z>60&&Math.abs(x-10.5)<bd){bd=Math.abs(x-10.5);SZ=z+2.25}}}
  const sp=(tx,sx)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,alphaTest:.1}));m.scale.set(sx,sx,1);m.center.set(.5,0);sc.add(m);return m};
  const dk=birdTex(0),gs=birdTex(1),birds=[];
  const spot=(md,mz)=>{for(let n=0;n<400;n++){const x=-60+rr()*120,z=-76+rr()*140;if(z>mz||!inPoly(EPf,x,z))continue;if((((x+4.5)/19.5)**2+((z+50)/25.5)**2)<1)continue;let d=1e9;for(let i=0;i<EPf.length;i++)d=Math.min(d,Math.hypot(EPf[i][0]-x,EPf[i][1]-z));if(d>=md)return [x,z]}return [0,10]};
@@ -183,7 +182,7 @@ function initPark(){
  obs.push(...eimerObs);
  const leute=parkLeute(sc,PT,PTS.length*1.1,baenke,LY,(x,z)=>Math.hypot(x-LENC[0],z-LENC[1])<1);
  const schnee=parkSchnee(sc,LY,(x,z)=>inPoly(EPf,x,z)||inPoly(PLP,x,z),baeume.concat(wald));
- PK={stein:(x,z)=>pd(x,z)<1.8||(Math.abs(x-XC)<1.8&&z>CZA&&z<CZB),leute,baeume,wald,schnee,sc,obs,lauF,lauB,lau,sh,birds,lake,ppl,cx:0,cz:SPZ,sp:SPZ,cy:.75,lock:false,dz:DZ,sz:SZ,fl,ep:EPf,lr,rp,plp:PLP,zb:ZB,zs:ZS2,inP:inPoly}}
+ PK={stein:(x,z)=>pd(x,z)<1.8||(Math.abs(x-XC)<1.8&&z>CZA&&z<CZB),leute,baeume,wald,schnee,sc,obs,lauF,lauB,lau,sh,birds,lake,ppl,cx:0,cz:SPZ,sp:SPZ,cy:.75,lock:false,dz:DZ,fl,ep:EPf,lr,rp,plp:PLP,zb:ZB,zs:ZS2,inP:inPoly}}
 // Schnee: vereinzelte Flocken am Boden, Flocken vom Himmel und aus den Baumkronen
 function parkSchnee(sc,LY,nass,baeume){let h=99;const R=()=>(h=(h*16807)%2147483647)/2147483647;
  const wolke=(n,gr)=>{const g=new THREE.BufferGeometry(),a=new Float32Array(n*3);g.setAttribute("position",new THREE.BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:gr}));p.frustumCulled=false;sc.add(p);return {a,g}};
@@ -316,13 +315,14 @@ function parkBank(k,dt){const b=k.bank||(k.bank={t:-1,el:["Hey :)","Hiiii :)"].m
   vor:k.baeume.filter(q=>q.z>SITZ_Z+1&&q.z<SITZ_Z+24&&Math.abs(q.x-SITZ_X)<8)});
  const d=Math.hypot(PP.x-SITZ_X,PP.z-SITZ_Z),blick=k.sitz&&k.sitz.ph==='blick';
  if(!blick)b.vor.forEach(q=>q.gr.visible=!(d<9||k.sitz));
- if(d<9&&b.t<0)b.t=0;else if(d>12&&!k.sitz)b.t=-1;if(b.t>=0)b.t+=dt;
+ if(d<9&&b.t<0){b.t=0;moritzTon(b.el[0].textContent)}else if(d>12&&!k.sitz)b.t=-1;if(b.t>=0)b.t+=dt;
  const sitzt=k.sitzM&&k.sitzM.visible,L=sitzt?k.sitzM.position:{x:PP.x,y:PP.y,z:PP.z};
  [[0,3.2,{x:SITZ_X-.15,y:.75,z:SITZ_Z}],[.7,3.9,L]].forEach(([ab,bis,p],i)=>{const e=b.el[i];
   if(blick||b.t<ab||b.t<0||b.t>bis){e.style.display="none";return}
   const v=new THREE.Vector3(p.x,p.y+3.7,p.z).project(W.cam);e.style.display=v.z<1?"block":"none";e.style.left=(v.x*50+50)+"%";e.style.top=(50-v.y*50)+"%"})}
 function parkText(txt){const c=$("#cap");c.style.display=txt?"block":"none";c.style.opacity=1;if(txt)c.textContent=txt}
-function parkHinsetzen(k){const hinten=PP.x>SITZ_X-1.6,wege=[];if(hinten)wege.push([SITZ_X+.6,SITZ_Z+3.6],[SITZ_X-1.8,SITZ_Z+3.6]);wege.push([SITZ_X-2.4,SITZ_LZ],[SITZ_X-.9,SITZ_LZ]);
+function parkHinsetzen(k){// auf geradem Weg vor den Sitzplatz; nur wer hinter der Bank steht, geht aussen herum
+ const wege=[];if(PP.x>SITZ_X-.6){const z=SITZ_Z+(PP.z<SITZ_Z?-3.4:3.4);wege.push([SITZ_X+.6,z],[SITZ_X-1.4,z])}wege.push([SITZ_X-.9,SITZ_LZ]);
  if(!k.sitzM){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:wTx(lauraSitzt(false)),transparent:true,alphaTest:.1}));m.scale.set(2.8,3.73,1);m.center.set(.5,0);k.sc.add(m);
   k.sitzM=m;k.sitzV=m.material.map;k.sitzH=wTx(lauraSitzt(true));k.stehL=wTx(wSpiegel(wSide(W_WINTER,-1)));k.hocke=wTx(lauraHocke());k.morH=wTx(moritzHinten())}
  k.sitzM.visible=false;k.lock=true;k.sitz={ph:'gehen',wege,t:0};showBtn(null)}
@@ -334,10 +334,10 @@ function parkAufstehen(k){showBtn(null);fadeTo(1,400,()=>{parkSitzBlick(k,false)
 // ein Bild waehrend des Hinsetzens und Sitzens
 function parkSitzTick(k,t,dt){const s=k.sitz,w=W;s.t+=dt;
  if(s.ph==='gehen'){const [x,z]=s.wege[0],dx=x-PP.x,dz=z-PP.z,d=Math.hypot(dx,dz),v=4*dt;
-  if(d<=v){PP.x=x;PP.z=z;s.wege.shift();if(!s.wege.length){s.ph='drehen';s.t=0;k.lau.visible=k.sh.visible=false;k.sitzM.visible=true;k.sitzM.material.map=k.lauF;k.sitzM.scale.set(3,4,1);k.sitzM.position.set(PP.x,.75,PP.z)}}else{PP.x+=dx/d*v;PP.z+=dz/d*v}
+  if(d<=v){PP.x=x;PP.z=z;s.wege.shift();if(!s.wege.length){s.ph='drehen';s.t=0;k.lau.visible=k.sh.visible=false;k.sitzM.visible=true;k.sitzM.material.map=k.stehL;k.sitzM.scale.set(3,4,1);k.sitzM.position.set(PP.x,.75,PP.z)}}else{PP.x+=dx/d*v;PP.z+=dz/d*v}
   PP.y+=(.75-PP.y)*Math.min(1,dt*14);k.lau.position.set(PP.x,PP.y,PP.z);k.sh.position.set(PP.x,PP.y+.05,PP.z)}
- if(s.ph==='drehen'){if(s.t>.3){k.sitzM.material.map=k.stehL;k.sitzM.scale.set(2.8,3.73,1)}if(s.t>.75){s.ph='setzen';s.t=0}}
- if(s.ph==='setzen'){const u=Math.min(1,s.t/.8),e=u*u*(3-2*u);k.sitzM.material.map=u<.6?k.hocke:k.sitzV;k.sitzM.position.set(SITZ_X-.9+.75*e,.75,SITZ_LZ);if(u>=1){s.ph='sitzt';s.t=0}}
+ if(s.ph==='drehen'&&s.t>.18){s.ph='setzen';s.t=0;k.sitzM.scale.set(2.8,3.73,1)}
+ if(s.ph==='setzen'){const u=Math.min(1,s.t/.55),e=u*u*(3-2*u);k.sitzM.material.map=u<.6?k.hocke:k.sitzV;k.sitzM.position.set(SITZ_X-.9+.75*e,.75,SITZ_LZ);if(u>=1){s.ph='sitzt';s.t=0}}
  if(s.ph==='sitzt'){k.sitzM.material.map=atem(k.sitzV,4);if(s.t>=1.5){s.ph='blende';fadeTo(1,500,()=>{if(k.sitz!==s)return;s.ph='blick';s.t=0;parkSitzBlick(k,true);fadeTo(0,900)})}}
  if(s.ph==='blick'){k.sitzM.material.map=atem(k.sitzH,4);const reden=s.t>.9&&s.t<5.5;if(reden!==!!s.reden){s.reden=reden;parkText(reden?"Laura: „Hier, ich habe dir Burritos gemacht.“":null)}if(s.t>=5.5)showBtn("Aufstehen ▸",()=>parkAufstehen(k))}
  if(s.ph==='blick'){const z=SITZ_Z+.6;w.cam.position.set(SITZ_X+4.4,5.5,z);w.cam.lookAt(SITZ_X-30,1.4,z)}
@@ -435,8 +435,8 @@ function parkTick(t){const dt=Math.min(.05,(t-last)/1000),k=PK,w=W;last=t;
  k.lau.position.set(PP.x,PP.y+(mv?Math.abs(Math.sin(t/110))*.25:0),PP.z);k.sh.position.set(PP.x,PP.y+.05,PP.z);
  k.cx+=(PP.x-k.cx)*.12;k.cz+=(PP.z-k.cz)*.12;k.cy+=(PP.y-k.cy)*.1;w.cam.position.set(k.cx,4.4+k.cy,k.cz+8.5);w.cam.lookAt(k.cx,2.4+k.cy,k.cz-8);w.cam.updateMatrixWorld();
  parkFrei(k,dt);parkUmwelt(k,t,dt);
- {const stadt=!k.lock&&Math.hypot(PP.x-10.5,PP.z-k.sz)<3.2,bank=!k.lock&&Math.hypot(PP.x-SITZ_X,PP.z-SITZ_Z)<4.6;
-  showBtn(stadt?"Zurück in die Stadt fahren ▸":bank?"Hinsetzen":null,stadt?()=>{k.lock=true;showBtn(null);fadeTo(1,700,toStreet)}:()=>parkHinsetzen(k))}
+ {const bank=!k.lock&&Math.hypot(PP.x-SITZ_X,PP.z-SITZ_Z)<4.6;
+  showBtn(bank?"Hinsetzen":null,()=>parkHinsetzen(k))}
  parkBank(k,dt);
  w.R.render(k.sc,w.cam)}
 function parkUmwelt(k,t,dt){k.schnee(t,dt);k.leute(dt);
@@ -529,11 +529,19 @@ function laeuferSchritt(o,st,x,z){const geht=performance.now()-(st.t||-999)<=120
  const d=Math.hypot(x-PP.x,z-PP.z);if(d<16)schrittTon("weg",Math.pow(1-d/16,1.5))}
 // Tipp-Sound: bei jedem Buchstaben (Originalton, nur Stille vorn abgeschnitten)
 SND.tippen="@@SND:tippen@@";
+// Moritz redet (Sprechblase an der Bank): Grundsound im 8-Bit-Stil, auf die Laenge des Textes gekuerzt (laenger als der Sound: geloopt), weich ein- und ausgeblendet
+SND.moritz_reden="@@SND:moritz_reden@@";
+async function moritzTon(txt){try{const a=actx(),buf=await sbuf("moritz_reden"),d=Math.max(.35,(txt||"").length*.08),V=.35,s=a.createBufferSource(),g=a.createGain(),t=a.currentTime;
+ s.buffer=buf;if(d>buf.duration-.1){s.loop=true;s.loopStart=.1;s.loopEnd=buf.duration-.15}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(V,t+.015);g.gain.setValueAtTime(V,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d);
+ s.connect(g);g.connect(MG);s.start(t);s.stop(t+d+.02)}catch(e){}}
 async function tippTon(){try{const a=actx(),buf=await sbuf("tippen"),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.5;s.connect(g);g.connect(MG);s.start()}catch(e){}}
 async function handyAn(){try{const a=actx(),buf=await sbuf("handy_an"),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.8;s.connect(g);g.connect(MG);s.start()}catch(e){}}
 async function parkMusik(){const key="musik_karlsaue",ctx="world",t=++MT;
  if(MUS){const o=MUS;MUS=null;try{o.s.stop()}catch(e){}}
- try{const a=actx(),buf=await sbuf(key);if(t!==MT||MODE!=="park")return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.3,a.currentTime,.9);s.connect(g);g.connect(MG);s.start();MUS={s,g,a,ctx}}catch(e){}}
+ try{const a=actx(),buf=await sbuf(key);if(t!==MT||MODE!=="park")return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.18,a.currentTime,.9);s.connect(g);g.connect(MG);s.start();MUS={s,g,a,ctx,vol:.18}}catch(e){}}
+// Parkmusik ist leiser als die Stadtmusik: setMute (kern.txt) schaltet sonst auf .3 zurueck, hier wieder auf die Lautstaerke der Parkmusik
+{const sm=setMute;setMute=function(ctx,v,keep){sm(ctx,v,keep);if(!v&&MUS&&MUS.vol&&MUS.ctx===ctx)MUS.g.gain.setTargetAtTime(MUS.vol,MUS.a.currentTime,.02)}}
 function toPark(){MODE="park";music(false);if(!PK)initPark();PP.x=0;PP.z=PK.sp+4;PP.y=.75;PK.cx=0;PK.cz=PK.sp+4;PK.cy=.75;PK.lock=false;if(PK.sitz){if(PK.sitz.ph==='blick')parkSitzBlick(PK,false);PK.sitz=null;PK.sitzM.visible=false;PK.lau.visible=PK.sh.visible=true}if(PK.bank){PK.bank.t=-1;PK.bank.vor.forEach(q=>q.gr.visible=true)}parkText(null);showBtn(null);W.cam.fov=55;W.cam.updateProjectionMatrix();
  document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");$("#hud").textContent="Karlsaue";last=performance.now();
  PK.lock=true;fadeTo(0,900);parkChat(()=>{const pt=$("#ptitle");pt.style.opacity=1;parkMusik();setTimeout(()=>pt.style.opacity=0,2800)})}
