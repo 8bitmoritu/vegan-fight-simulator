@@ -27,7 +27,8 @@ html=r'''<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Vegan Fight Simulator (Testfassung mit Menü)</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#141816;font-family:"Courier New",monospace}
+html,body{margin:0;height:100%;overflow:hidden}
+body{position:fixed;inset:0;height:auto;background:#141816;font-family:"Courier New",monospace}
 iframe{display:block;border:0;width:100%;height:100%}
 #mbtn{position:fixed;top:6px;right:6px;z-index:2147483646;background:rgba(20,24,22,.78);color:#ffd54a;border:2px solid #ffd54a;border-radius:6px;font:bold 14px "Courier New",monospace;padding:4px 9px;cursor:pointer;opacity:.75}
 #mbtn:hover{opacity:1}
@@ -65,7 +66,7 @@ const EINTRAEGE=[
 let nr=0,rahmen=null;
 const menue=document.getElementById("menue");
 function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+"<\/script>");return q}
-function oeffne(i){nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
+function oeffne(i){nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
  n.onload=()=>{n.focus();try{n.contentWindow.focus();n.contentWindow.addEventListener("keydown",k=>{if(k.key==="Escape")umschalten()})}catch(x){}};
  if(rahmen)rahmen.replaceWith(n);else document.body.insertBefore(n,document.getElementById("mbtn"));rahmen=n;menue.classList.remove("auf")}
 function umschalten(){const auf=menue.classList.toggle("auf");if(!auf&&rahmen)rahmen.focus()}

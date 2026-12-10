@@ -108,9 +108,11 @@ html,body{font-family:"Courier New",ui-monospace,monospace;font-weight:700}
 /* Spiel fuellt das ganze Fenster: passeSpiel() skaliert #world und #game, ohne etwas abzuschneiden.
    .quer = Fenster breiter als hoch (Kampf zweispaltig), .breit = sehr breit (Musik-Knopf neben dem Bild) */
 body{overflow:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-#world,#game{flex:none;transform-origin:50% 50%;padding:8px}
+/* position:fixed, damit nichts ueber den Rand ragt: iPhone-Safari vergroessert sonst den Rahmen und schneidet ab */
+body{position:fixed;inset:0;height:auto}
+#world,#game{position:fixed;left:50%;top:calc(50% + (env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/2);transform-origin:50% 50%;transform:translate(-50%,-50%);padding:8px}
 body:not(.quer) #ui{min-height:230px}
-body.breit #world{width:692px;padding:8px 96px;position:relative}
+body.breit #world{width:692px;padding:8px 96px}
 body.breit #world .mute{position:absolute;right:6px;bottom:8px;width:84px;margin:0;font-size:11px;padding:4px 6px}
 body.quer #game{width:734px}
 body.quer #scene{float:left;width:440px}
@@ -149,7 +151,7 @@ body.quer #intro b{font-size:22px}
 <script>
 function passeSpiel(){const b=document.body,v=innerWidth/innerHeight;b.classList.toggle("quer",v>1);b.classList.toggle("breit",v>1.7);
  const c=getComputedStyle(b),w=b.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),h=b.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);
- for(const id of ["world","game"]){const e=document.getElementById(id);if(e.offsetWidth&&e.offsetHeight)e.style.transform="scale("+Math.min(w/e.offsetWidth,h/e.offsetHeight)+")"}}
+ for(const id of ["world","game"]){const e=document.getElementById(id);if(e.offsetWidth&&e.offsetHeight)e.style.transform="translate(-50%,-50%) scale("+Math.min(w/e.offsetWidth,h/e.offsetHeight)+")"}}
 addEventListener("resize",passeSpiel);
 if(window.ResizeObserver){const o=new ResizeObserver(passeSpiel);for(const e of [document.body,document.getElementById("world"),document.getElementById("game")])o.observe(e)}
 passeSpiel();
