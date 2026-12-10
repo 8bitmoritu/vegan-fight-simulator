@@ -66,6 +66,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 #balkenR{width:60cqw;height:2.2cqw;border:.4cqw solid #eef0e8;border-radius:1.5cqw;overflow:hidden}
 #balken{display:block;height:100%;width:0;background:#7dff7a}
 #quer{display:none}
+@media (pointer:fine){body{height:100vh;box-sizing:border-box;overflow:hidden;justify-content:center}body>p{display:none}#b{flex:none;width:min(calc(100vw - 22px),calc((100vh - 22px)*1.6))}}
 @media (pointer:coarse){
  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);position:fixed;inset:0;margin:0;box-sizing:border-box;flex-direction:column;justify-content:center;align-items:center;touch-action:none;overflow:hidden;background:#000}
  #b{width:100%;max-width:none;border-width:0;flex:none}

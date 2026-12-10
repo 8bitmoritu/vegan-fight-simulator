@@ -31,7 +31,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141816;font-family:"C
 iframe{display:block;border:0;width:100%;height:100%}
 #mbtn{position:fixed;top:6px;right:6px;z-index:2147483646;background:rgba(20,24,22,.78);color:#ffd54a;border:2px solid #ffd54a;border-radius:6px;font:bold 14px "Courier New",monospace;padding:4px 9px;cursor:pointer;opacity:.75}
 #mbtn:hover{opacity:1}
-@media (orientation:landscape) and (max-height:560px){#mbtn{font-size:0;padding:3px 8px}#mbtn::before{content:"☰";font-size:16px}}
+@media (orientation:landscape){iframe{width:calc(100% - 40px)}#mbtn{font-size:0;width:32px;padding:3px 0}#mbtn::before{content:"☰";font-size:16px}}
+@media (orientation:portrait){iframe{height:calc(100% - 40px);margin-top:40px}}
 #menue{position:fixed;inset:0;z-index:2147483647;background:rgba(14,18,16,.97);color:#eef0e8;display:none;overflow:auto;padding:18px;box-sizing:border-box}
 #menue.auf{display:block}
 #menue h1{margin:0 0 4px;font-size:22px;color:#ffd54a}
