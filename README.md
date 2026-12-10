@@ -5,8 +5,13 @@
 - `src/`, `sounds/`, `bauen.py`: Hauptspiel (ab Intro). Bauen: `python3 bauen.py src sounds spiel.html`
 - Branch `moritz-minigame`: das Moritz-Minigame, noch nicht eingebaut.
 
-Stand 08.12.2026. Die Dateien in `src/` und `level/fahrrad.html` wurden aus Testdateien und dem Projektstand
-nachgebaut; maßgeblich bleiben die Dateien im claude.ai-Projekt.
+Seit 10.12.2026 ist dieses Repository der maßgebliche Stand. Die Dateien im claude.ai-Projekt sind veraltet und werden nicht mehr gepflegt.
+
+## Arbeitsweise
+- Änderungen gehen nur in den Branch `test`. `main` wird erst auf ausdrückliche Ansage aktualisiert.
+- Reihenfolge: 1. aktuellen Stand von `test` holen, 2. nur die Datei des Levels in `src/` ändern (Gemeinsames steht in `src/kern.txt` und betrifft alle Level), 3. `index.html` neu bauen (`bauen.py`, dann `bauen_test.py`), 4. alles zusammen hochladen.
+- Neue Sounds: eigene `.b64`-Datei in `sounds/`, im Quelltext nur der Platzhalter `@@SND:name@@`; im 8-Bit-Stil der vorhandenen Sounds (mono, 11025 Hz, 4 Bit).
+- Getestet wird über die `index.html` in diesem Branch.
 
 ## Branch `test`
 `index.html` ist hier eine reine Testfassung mit Hauptmenü (Button oben rechts, Esc): jedes Level und jeder Kampf einzeln startbar. Gebaut mit `bauen_test.py`.
