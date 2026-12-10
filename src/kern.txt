@@ -79,7 +79,6 @@ html,body{font-family:"Courier New",ui-monospace,monospace;font-weight:700}
 #wmsg{position:absolute;left:8px;right:8px;top:40px;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:6px 10px;font-size:clamp(12px,3.2vw,15px);display:none}
 #stick{position:absolute;left:12px;bottom:12px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(0,0,0,.4);touch-action:none}
 #knob{position:absolute;left:27px;top:27px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55)}
-#whint{margin-top:8px;font-size:clamp(11px,3vw,13px)}
 #wnew{position:absolute;right:8px;top:6px;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}
 .npcb{position:absolute;background:#fff;color:#111;border:2px solid #111;padding:2px 6px;font-size:clamp(11px,3.2vw,14px);white-space:nowrap;transform:translate(-50%,-100%);display:none;pointer-events:none;z-index:2}
 .bar2{position:absolute;left:0;right:0;height:11%;background:#000;display:none;z-index:2;transition:height 1.5s cubic-bezier(.45,0,.2,1)}.bar2.out{height:0}
@@ -106,13 +105,28 @@ html,body{font-family:"Courier New",ui-monospace,monospace;font-weight:700}
 #cloud .d1{left:-6%;bottom:-16%;width:9%;height:13%}#cloud .d2{left:-14%;bottom:-34%;width:5%;height:8%}
 .mute{display:block;margin:8px 0 0 auto;font:inherit;font-size:clamp(11px,3vw,13px);padding:6px 12px;background:var(--panel);color:var(--ink);border:2px solid var(--line);cursor:pointer}.mute:focus-visible{outline:3px solid var(--hp-mid);outline-offset:1px}
 #tskip{position:absolute;right:8px;bottom:8px;z-index:2;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}
+/* Handy quer: alles passt in die Bildschirmhoehe, im Kampf Bild links, Text und Angriffe rechts */
+@media (orientation:landscape) and (max-height:560px){
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+:root{--vh:100vh}
+@supports (height:100dvh){:root{--vh:100dvh}}
+#world{padding:0;width:min(calc((var(--vh) - 16px - env(safe-area-inset-bottom,0px))*1.6),calc(100% - 200px))}
+#world .mute{position:fixed;right:calc(6px + env(safe-area-inset-right,0px));bottom:8px;max-width:88px;margin:0;font-size:11px;padding:4px 6px}
+#game{--sw:min(calc((var(--vh) - 16px - env(safe-area-inset-bottom,0px))*1.3333),60vw);padding:0 6px;width:min(100%,calc(var(--sw) + 300px))}
+#scene{float:left;width:var(--sw)}
+#ui{float:right;width:calc(100% - var(--sw) - 8px);height:calc(var(--sw)*.75 - 38px);margin:0;display:flex;flex-direction:column;min-height:0;overflow:auto}
+#txt{flex:1 0 auto;min-height:56px;font-size:14px;padding:8px 10px;border-right:0;border-bottom:2px solid var(--line)}
+#menu{padding:6px;gap:5px}
+#menu button{font-size:12px;padding:5px 3px}
+#game .mute{float:right;margin:6px 0 0;font-size:11px;padding:5px 10px}
+#intro b{font-size:22px}
+}
 </style>
 </head>
 <body>
 <div id="world">
  <div id="wbox"><canvas id="w3" width="320" height="200"></canvas><div id="hud"></div><button id="wnew">Neues Spiel</button><div id="wmsg"></div><div class="bar2" id="bt"></div><div class="bar2" id="bb"></div><div id="cap"></div><div class="npcb" id="lsay">Was glotzt der mich eigentlich so an?</div><button id="cskip">Überspringen ▸</button><div id="fade"></div><div id="ptitle">KARLSAUE</div><button id="bbtn"></button>
 <div id="tramscene"><div id="tz"><canvas id="tc" width="320" height="200"></canvas><div id="tbub" class="tb">Oh man, was war das denn heute....</div><div id="cloud"><canvas id="cc" width="64" height="40"></canvas><i class="d1"></i><i class="d2"></i></div></div><button id="tskip">Überspringen ▸</button></div><div id="stick"><div id="knob"></div></div></div>
- <div id="whint">Untere Königsstraße, Kassel. Bewegen: WASD / Pfeiltasten oder Stick unten links. Folge der Straße nach vorn. Wenn du mit einem Gegner zusammenstößt, beginnt der Kampf.</div>
  <button class="mute" data-ctx="world" type="button"></button>
 </div>
 <div id="game">
