@@ -99,26 +99,62 @@ function zeichneTitel(t){tg.clearRect(0,0,tc.width,tc.height);
 const bg=document.getElementById("hbg"),bx=bg.getContext("2d");
 function bgGroesse(){const ps=Math.max(3,Math.round(Math.min(innerWidth,innerHeight)/80)),h=Math.max(60,Math.round(innerHeight/ps)),w=Math.max(60,Math.round(innerWidth/ps));if(bg.width!==w||bg.height!==h){bg.width=w;bg.height=h}}
 const HIMMEL=["#46b4ff","#5cc0ff","#78ccff","#98c8ff","#b4baff","#c8b0ff","#e0a8ff","#f6a0e0","#ff9cc0","#ffb09a","#ffcc7a","#ffe063"];
-function zeichneBg(t){bgGroesse();const w=bg.width,h=bg.height,hz=Math.round(h*(innerHeight>innerWidth?.5:.62)),R=(x,y,a,b,c)=>{bx.fillStyle=c;bx.fillRect(Math.round(x),Math.round(y),a,b)};
+/* Hintergrund: Landschaft wischt von rechts nach links, vier Szenerien gehen weich ineinander ueber */
+const SZ=260,NS=4,SPEED=16,tcv=document.createElement("canvas"),tx=tcv.getContext("2d");
+const hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+const P={};["sF=#a56cff","sN=#7a44e8","sA=#8a58f0","sB=#6a38d8","wF=#8fe86a","wN=#5fcf48","wA=#4fc03a","wB=#58cb44","mI=#6c5bd8","mS1=#5fd8ff","mS2=#2a86e8","mK=#d8f8ff","mG=#fff27a","bB=#6e8cff","bB2=#5a74e8","bW=#ffffff","bN=#35b07a","bA=#2fa06c","bC=#39b883"].forEach(s=>{const[k,v]=s.split("=");P[k]=hx(v)});
+function setc(o,c){o[0]=c[0];o[1]=c[1];o[2]=c[2];o[3]=255}
+function tri(x){x=((x%1)+1)%1;return x<.5?x*2:2-x*2}
+let SUNX=0;
+function pix(sc,wx,x,y,hz,h,t,o){o[3]=0;const k=y-hz;
+ if(sc===0){const ft=hz-8+Math.sin(wx*.07)*5+Math.sin(wx*.19+1)*2,nt=hz+Math.sin(wx*.11+2)*3+3;if(y>=nt)setc(o,k<4?P.sN:(k%6<3?P.sA:P.sB));else if(y>=ft)setc(o,P.sF)}
+ else if(sc===1){const ft=hz-10+Math.sin(wx*.05)*6+Math.sin(wx*.13)*2,nt=hz+2+Math.sin(wx*.09+1)*3;if(y>=nt)setc(o,k<5?P.wN:(k%6<3?P.wA:P.wB));else if(y>=ft)setc(o,P.wF)}
+ else if(sc===2){const lx=((wx%SZ)+SZ)%SZ,d=(lx-182)/33;
+  if(y<hz){if(Math.abs(d)<1&&y>=hz-Math.round(6*(1-d*d)))setc(o,P.mI)}
+  else{const q=Math.min(1,k/Math.max(1,h-hz)),c=P.mS1,e=P.mS2;o[0]=c[0]+(e[0]-c[0])*q;o[1]=c[1]+(e[1]-c[1])*q;o[2]=c[2]+(e[2]-c[2])*q;o[3]=255;
+   const v=Math.sin(k*.9+wx*.12+t*2.2)+Math.sin(k*.5-wx*.07+t*1.3);
+   if(v>1.55||k===0)setc(o,P.mK);else if(Math.abs(x-SUNX)<8&&k<(h-hz)*.4&&((x*7+y*13+Math.floor(t*6))%5)===0)setc(o,P.mG)}}
+ else{const ft=hz-8-18*tri(wx/52)-8*tri(wx/23+.3),nt=hz+Math.sin(wx*.08)*2+2;
+  if(y>=nt)setc(o,k<4?P.bN:(k%6<3?P.bA:P.bC));
+  else if(y>=ft){if(ft<hz-20&&y<ft+5)setc(o,P.bW);else setc(o,y>=ft+14?P.bB2:P.bB)}}}
+const LC=[["#ff7ab8","#c8186a"],["#ff9a3c","#a8300a"],["#ffffff","#ff7ab8"],["#ffd54a","#e8403a"]];
+function lilie(R,t,bx0,by,hh,ci,i){const[pc,dc]=LC[ci%4],sw=Math.round(Math.sin(t*1.4+i*1.7)*1.4),hx0=bx0+sw,hy=by-hh;
+ for(let k=0;k<=hh;k++)R(bx0+Math.round(sw*k/hh),by-k,1,1,"#2f9a4a");
+ R(bx0-3,by-3,3,1,"#3fc060");R(bx0-4,by-4,1,1,"#3fc060");R(bx0+1,by-5,3,1,"#3fc060");R(bx0+4,by-6,1,1,"#3fc060");
+ const L=Math.max(3,Math.round(hh/3));
+ for(let a=0;a<6;a++){const an=-Math.PI/2+a*Math.PI/3+(a%2?.2:-.2);for(let r=1;r<=L;r++){const px=hx0+Math.round(Math.cos(an)*r),py=hy+Math.round(Math.sin(an)*r*.85);R(px,py,1,1,pc);if(r>1&&r<L){const ox=Math.abs(Math.cos(an))>.6?0:1;R(px+ox,py+(ox?0:1),1,1,pc)}if(r===Math.ceil(L/2)&&a%2===0)R(px,py,1,1,dc)}}
+ R(hx0,hy,1,1,"#ffe063");R(hx0-1,hy-1,1,1,"#e8403a");R(hx0+1,hy-1,1,1,"#e8403a");R(hx0+1,hy+1,1,1,"#ffe063")}
+function lilien(R,t,ox,hz,h,lst,i){lst.forEach(([lx,fy,ci],n)=>{const by=Math.min(h-1,hz+Math.round((h-hz)*fy));lilie(R,t,ox+lx,by,Math.round(7+(by-hz)*.16),ci,n+i*5)})}
+function baum(R,x,b,s){R(x,b-6-s,2,6+s,"#8a5a2b");const r=5+s;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const d=Math.hypot(dx,dy*1.1);if(d<=r)R(x+1+dx,b-8-s-r+dy+r,1,1,d>r-2&&dx+dy>0?"#1f8a3a":(dx+dy<-r*.6?"#5fd860":"#2fa84a"))}}
+function tanne(R,x,b,s){R(x,b-3,2,3,"#6a4a2a");for(let k=0;k<4;k++){const w=2+k*2+s,y=b-4-(3-k)*4-s;R(x+1-Math.floor(w/2),y,w,4,k%2?"#1f7a4a":"#2fa862");R(x+1-Math.floor(w/2)+1,y,2,1,"#ffffff")}}
+function boot(R,x,y,s,t){R(x-6*s,y,12*s,2*s,"#e8403a");R(x-5*s,y,10*s,1,"#ffffff");R(x,y-9*s,1,9*s,"#6a4a2a");for(let k=0;k<7*s;k++){R(x+1,y-8*s+k,Math.max(1,Math.round(k*.7)),1,"#ffffff");R(x-1-Math.floor(k*.5),y-8*s+k,Math.max(1,Math.floor(k*.5)),1,"#f4f0ff")}R(x+1,y-9*s,3,1,"#ffe063")}
+function moewe(R,x,y,t,i){const f=Math.sin(t*5+i*2)>0;R(x,y,1,1,"#fff");if(f){R(x-2,y-1,2,1,"#fff");R(x+1,y-1,2,1,"#fff")}else{R(x-2,y+1,2,1,"#fff");R(x+1,y+1,2,1,"#fff")}R(x-1,y,1,1,"#fff");R(x+1,y,1,1,"#fff")}
+const OBJ=[
+ (R,t,ox,hz,h,i)=>{[[14,"#e8403a"],[40,"#ff7a2a"],[68,"#c8309a"],[96,"#e8403a"],[126,"#ff7a2a"],[152,"#e8403a"],[178,"#c8309a"],[204,"#e8403a"]].forEach(([lx,rc])=>{const wx=i*SZ+lx,b=Math.min(Math.round(hz-8+Math.sin(wx*.07)*5+Math.sin(wx*.19+1)*2)+6,hz+1),x=ox+lx;R(x,b-7,8,7,"#fff0b8");R(x+1,b-5,2,2,"#46b4ff");R(x+5,b-5,2,2,"#46b4ff");R(x-1,b-9,10,2,rc);R(x+1,b-11,6,2,rc);R(x+3,b-12,2,1,rc)});
+  lilien(R,t,ox,hz,h,[[14,.88,0],[52,.97,1],[96,.9,2],[140,.985,3],[184,.92,0],[226,.975,1]],i)},
+ (R,t,ox,hz,h,i)=>{[[22,1],[58,0],[98,2],[150,0],[196,1]].forEach(([lx,s])=>baum(R,ox+lx,hz+4,s));
+  lilien(R,t,ox,hz,h,[[8,.55,2],[34,.9,0],[66,.72,1],[104,.97,3],[132,.6,0],[168,.88,2],[196,.7,1],[228,.95,0]],i);
+  for(let k=0;k<3;k++){const bx0=ox+60+k*70+Math.round(Math.sin(t*2+k)*7),by=hz+14+k*9+Math.round(Math.sin(t*3+k*2)*4),f=Math.sin(t*9+k)>0?2:1,c=["#ff5a4e","#ffe063","#fff"][k];R(bx0,by,f,1,c);R(bx0+f+1,by,f,1,c);R(bx0+f,by,1,1,"#2a1600")}},
+ (R,t,ox,hz,h,i)=>{const lh=ox+182;R(lh-3,hz-30,6,26,"#ffffff");for(let k=0;k<4;k++)R(lh-3,hz-28+k*7,6,3,"#e8403a");R(lh-4,hz-33,8,3,"#ffe063");R(lh-5,hz-35,10,2,"#e8403a");R(lh-1,hz-37,2,2,"#e8403a");
+  boot(R,ox+70,hz+8+Math.round(Math.sin(t*1.6)*1),2,t);boot(R,ox+125,hz+3+Math.round(Math.sin(t*1.3+1)),1,t);[[40,-30],[100,-40],[165,-26]].forEach(([lx,dy],n)=>moewe(R,ox+lx+Math.round(Math.sin(t*.8+n)*5),hz+dy+Math.round(Math.sin(t*1.5+n)*3),t,n))},
+ (R,t,ox,hz,h,i)=>{[[12,1],[28,0],[52,1],[84,0],[102,1],[146,0],[170,1],[198,0],[220,1]].forEach(([lx,s])=>tanne(R,ox+lx,hz+4+(s?3:0),s));
+  const x=ox+118,b=hz+5;R(x,b-9,14,9,"#e8403a");R(x+2,b-6,3,3,"#ffe063");R(x+8,b-7,3,7,"#6a4a2a");R(x-1,b-12,16,3,"#ffffff");R(x+2,b-14,10,2,"#ffffff");R(x+10,b-16,2,3,"#8a8a96");
+  lilien(R,t,ox,hz,h,[[30,.96,3],[96,.92,0],[160,.985,2],[214,.93,1]],i)}];
+const oA=[0,0,0,0],oB=[0,0,0,0];
+function zeichneBg(t){bgGroesse();const w=bg.width,h=bg.height,hz=Math.round(h*(innerHeight>innerWidth?.5:.62)),R=(x,y,a,b,c)=>{bx.fillStyle=c;bx.fillRect(Math.round(x),Math.round(y),a,b)},scroll=Math.floor(t*SPEED);
  HIMMEL.forEach((c,i)=>{const y0=Math.floor(hz*i/HIMMEL.length),y1=Math.floor(hz*(i+1)/HIMMEL.length);R(0,y0,w,y1-y0+1,c)});
- const sx=w*.76,sy=hz-6;for(let y=-14;y<=14;y++)for(let x=-14;x<=14;x++){const d=Math.hypot(x,y);if(d<=9)R(sx+x,sy+y,1,1,d>7?"#ff6a4a":"#fff27a");else if(d<=11.5&&((x+y+Math.floor(t*2))&1)===0)R(sx+x,sy+y,1,1,"#ffe063")}
- [[0,14,20],[40,30,14],[90,8,24],[130,22,16]].forEach(([o,y,l],i)=>{const x=((o+t*(2+i))%(w+60))-30;R(x,y,l,4,"#fff");R(x+3,y-3,l-8,3,"#fff");R(x+2,y+4,l-4,2,"#dcd2ff");R(x+l-6,y-2,5,2,"#fff")});
- const col=(x,a,b,c)=>Math.round(a+Math.sin(x*b+c)*c*0+Math.sin(x*b)*4+Math.sin(x*b*2.3+c)*2);
- for(let x=0;x<w;x++){const f=hz-8+Math.sin(x*.07)*5+Math.sin(x*.19+1)*2;R(x,f,1,hz-f+2,"#a56cff")}
- const HAUS=[[10,"#e8403a"],[26,"#ff7a2a"],[47,"#e8403a"],[66,"#c8309a"],[88,"#e8403a"],[108,"#ff7a2a"],[128,"#e8403a"],[146,"#c8309a"]];
- HAUS.forEach(([x,rc],i)=>{if(x>w-8)return;const b=hz-4+Math.round(Math.sin(x*.07)*2);R(x,b-7,8,7,"#fff0b8");R(x+1,b-5,2,2,"#46b4ff");R(x+5,b-5,2,2,"#46b4ff");R(x-1,b-9,10,2,rc);R(x+1,b-11,6,2,rc);R(x+3,b-12,2,1,rc)});
- for(let x=0;x<w;x++){const f=hz+Math.sin(x*.11+2)*3+3;R(x,f,1,h-f,"#7a44e8")}
- for(let y=hz+4;y<h;y+=1){const k=y-hz,st=(k%6<3)?"#8a58f0":"#6a38d8";R(0,y,w,1,st)}
- R(0,hz+1,w,1,"#ffe063");
- for(let i=0;i<14;i++){const x=(i*37+Math.floor(t*14)*(i%2?1:-1)+w*4)%w,y=hz+8+((i*23)%(h-hz-10));R(x,y,2,2,i%3===0?"#ff5a4e":i%3===1?"#ffe063":"#7fd0ff")}
- /* Lilien im Vordergrund: Stiel, Blaetter, sechs Blütenblätter mit Punkten und roten Staubfäden */
- const LIL=[[.05,.9,11,"#ff7ab8","#c8186a"],[.17,.97,15,"#ff9a3c","#a8300a"],[.29,.93,9,"#ffffff","#ff7ab8"],[.43,.985,13,"#ffd54a","#e8403a"],[.58,.975,12,"#ff7ab8","#c8186a"],[.71,.93,10,"#ffffff","#ff9a3c"],[.82,.985,16,"#ff9a3c","#a8300a"],[.94,.92,12,"#ff7ab8","#c8186a"]];
- LIL.forEach(([fx,fy,hh,pc,dc],i)=>{const bx0=Math.round(w*fx),by=Math.min(h-1,Math.round(h*fy)),sw=Math.round(Math.sin(t*1.4+i*1.7)*1.4),hx=bx0+sw,hy=by-hh;
-  for(let k=0;k<=hh;k++){R(bx0+Math.round(sw*k/hh),by-k,1,1,"#2f9a4a")}
-  R(bx0-3,by-3,3,1,"#3fc060");R(bx0-4,by-4,1,1,"#3fc060");R(bx0+1,by-5,3,1,"#3fc060");R(bx0+4,by-6,1,1,"#3fc060");
-  const L=Math.max(3,Math.round(hh/3));
-  for(let a=0;a<6;a++){const an=-Math.PI/2+a*Math.PI/3+(a%2?.2:-.2);for(let r=1;r<=L;r++){const px=hx+Math.round(Math.cos(an)*r),py=hy+Math.round(Math.sin(an)*r*.85);R(px,py,1,1,pc);if(r>1&&r<L){const ox=Math.abs(Math.cos(an))>.6?0:1,oy=ox?0:1;R(px+ox,py+oy,1,1,pc)}if(r===Math.ceil(L/2)&&a%2===0)R(px,py,1,1,dc)}}
-  R(hx,hy,1,1,"#ffe063");R(hx-1,hy-1,1,1,"#e8403a");R(hx+1,hy-1,1,1,"#e8403a");R(hx+1,hy+1,1,1,"#ffe063")});}
+ R(0,hz,w,h-hz,HIMMEL[HIMMEL.length-1]);
+ SUNX=Math.round(w*.76);const sx=SUNX,sy=hz-6;for(let y=-14;y<=14;y++)for(let x=-14;x<=14;x++){const d=Math.hypot(x,y);if(d<=9)R(sx+x,sy+y,1,1,d>7?"#ff6a4a":"#fff27a");else if(d<=11.5&&((x+y+Math.floor(t*2))&1)===0)R(sx+x,sy+y,1,1,"#ffe063")}
+ [[0,14,20],[40,30,14],[90,8,24],[130,22,16]].forEach(([o,y,l],i)=>{const per=w+60,x=((((o-scroll*(.25+.08*i))%per)+per)%per)-30;R(x,y,l,4,"#fff");R(x+3,y-3,l-8,3,"#fff");R(x+2,y+4,l-4,2,"#dcd2ff");R(x+l-6,y-2,5,2,"#fff")});
+ if(tcv.width!==w||tcv.height!==h){tcv.width=w;tcv.height=h}
+ const im=tx.createImageData(w,h),d=im.data,y0=Math.max(0,hz-42);
+ for(let x=0;x<w;x++){const wx=x+scroll,i=Math.floor(wx/SZ),sc=((i%NS)+NS)%NS,f=(wx-i*SZ)/SZ,q=(f-.84)/.16,m=f>.84?q*q*(3-2*q):0,sB=(sc+1)%NS;
+  for(let y=y0;y<h;y++){pix(sc,wx,x,y,hz,h,t,oA);let r=oA[0],g=oA[1],b=oA[2],a=oA[3];
+   if(m>0){pix(sB,wx,x,y,hz,h,t,oB);const wa=(1-m)*oA[3]/255,wb=m*oB[3]/255,at=wa+wb;if(at>0){r=(oA[0]*wa+oB[0]*wb)/at;g=(oA[1]*wa+oB[1]*wb)/at;b=(oA[2]*wa+oB[2]*wb)/at}a=at*255}
+   const p=(y*w+x)*4;d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=a}}
+ tx.putImageData(im,0,0);bx.drawImage(tcv,0,0);
+ for(let i=Math.floor(scroll/SZ)-1;i<=Math.floor((scroll+w)/SZ)+1;i++){const ox=i*SZ-scroll;if(ox>w+10||ox+SZ<-10)continue;OBJ[((i%NS)+NS)%NS](R,t,ox,hz,h,i)}}
+
 function titelLauf(){if(!home.classList.contains("auf")){hraf=0;return}const tn=performance.now()/1000;zeichneBg(tn);zeichneTitel(tn);hraf=requestAnimationFrame(titelLauf)}
 const home=document.getElementById("home"),hmbtn=document.getElementById("hmbtn"),hhinweis=document.getElementById("hhinweis"),hmini=document.getElementById("hmini");
 function aktualisiereMini(){const ok=storyFertig();hmbtn.classList.toggle("aus",!ok);hmbtn.setAttribute("aria-disabled",ok?"false":"true");const t=document.getElementById("testfrei");if(t)t.innerHTML=(ok?"Minispiele: freigeschaltet":"Minispiele: gesperrt")+"<small>antippen zum Umschalten (nur Test)</small>"}
