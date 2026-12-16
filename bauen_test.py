@@ -42,6 +42,10 @@ iframe{display:block;border:0;width:100%;height:100%}
 #hknoepfe button.aus{background:#6b726c;color:#3a403b;box-shadow:0 5px 0 #353a36,0 0 0 3px #6b726c;cursor:not-allowed}
 #hhinweis{position:relative;min-height:1.4em;font:bold 14px "Courier New",monospace;color:#eef0e8;text-align:center}
 #hmute{position:absolute;right:10px;bottom:10px;z-index:3;font:bold 12px "Courier New",monospace;color:#141816;background:#fff;border:3px solid #141816;padding:5px 10px;cursor:pointer}
+#hgate{position:fixed;inset:0;z-index:2147483641;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:bold 20px "Courier New",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease}
+#hgate span{animation:bitteT 1.2s ease-in-out infinite alternate}
+@keyframes bitteT{from{opacity:.35}to{opacity:1}}
+#hgate.weg{opacity:0;pointer-events:none}
 #hmini{position:absolute;inset:0;background:rgba(14,18,16,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:2}
 #hmini.auf{display:flex}
 @media (orientation:landscape) and (max-height:520px){#home{gap:2vh}#hknoepfe{flex-direction:row;width:min(88vw,640px);gap:12px}#hknoepfe button{flex:1;font-size:15px;padding:10px 6px}#titel{width:min(96vw,calc(52vh*2.18),900px)}}
@@ -63,7 +67,7 @@ iframe{display:block;border:0;width:100%;height:100%}
 </style>
 </head><body>
 <button id="mbtn" type="button" title="Hauptmenü (Esc)">☰ Menü</button>
-<div id="home"><canvas id="hbg" width="160" height="100"></canvas><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div><button type="button" id="hmute"></button>
+<div id="hgate"><span>Bitte tippen</span></div><div id="home"><canvas id="hbg" width="160" height="100"></canvas><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div><button type="button" id="hmute"></button>
 <div id="hmini"><h2>Minispiele</h2><button type="button" id="hfahrrad">Fahrrad</button><button type="button" id="hzurueck">Zurück</button></div></div>
 <div id="menue"><button id="zu" type="button">Weiter spielen ✕</button><button id="zhome" type="button">⌂ Startbildschirm</button>
 <h1>Hauptmenü</h1><p>Testfassung: jedes Level und jeden Kampf einzeln starten. Ein Klick startet das Level neu und frisch. Tastenkürzel: Esc.</p>
@@ -195,6 +199,8 @@ document.getElementById("mbtn").onclick=umschalten;document.getElementById("zu")
 addEventListener("keydown",e=>{if(e.key==="Escape")umschalten()});
 /* Nach Klassenzimmer und Fahrrad geht es von selbst weiter, wie im normalen Spiel */
 addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}if(nr>=2)return;oeffne(nr+1)});
+const hgate=document.getElementById("hgate");
+{let weg=0;const gg=e=>{if(weg)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;weg=1;["click","touchend","keydown"].forEach(v=>removeEventListener(v,gg,true));if(mAC&&mAC.state!=="running")mAC.resume();if(!mSrc&&home.classList.contains("auf"))musikAn();hgate.classList.add("weg");setTimeout(()=>hgate.remove(),1000)};["click","touchend","keydown"].forEach(v=>addEventListener(v,gg,true))}
 zeigeHome();
 </script>
 </body></html>

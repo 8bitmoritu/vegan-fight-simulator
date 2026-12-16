@@ -365,7 +365,13 @@ $("#wnew").onclick=function(){const b=this;if(b.dataset.s){clearTimeout(b.t);b.d
  else{b.dataset.s=1;b.textContent="Wirklich löschen?";b.t=setTimeout(()=>{b.dataset.s="";b.textContent="Neues Spiel"},3000)}};
 const H0={"#herbert":0,"#dietrich":1,"#lars":2}[location.hash];
 load();laura();
-try{if(H0!==undefined||typeof THREE==="undefined")showBattle(H0||0,true);else if(location.hash==="#karlsaue"){showWorld(false);toPark()}else if(location.hash==="#bahn"){showWorld(false);startTram()}else showWorld(true)}catch(e){showErr(e);try{showBattle(0,true)}catch(e2){}}
+function starteSpiel(){try{if(H0!==undefined||typeof THREE==="undefined")showBattle(H0||0,true);else if(location.hash==="#karlsaue"){showWorld(false);toPark()}else if(location.hash==="#bahn"){showWorld(false);startTram()}else showWorld(true)}catch(e){showErr(e);try{showBattle(0,true)}catch(e2){}}}
+/* Start erst nach einem Tippen: dann blendet der Schirm ein und Bild und Ton beginnen zusammen (Browser erlaubt Ton erst nach Tippen) */
+{const st=document.createElement("style");st.textContent="@keyframes bitteT{from{opacity:.35}to{opacity:1}}";document.head.appendChild(st);
+ const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px \"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
+ o.innerHTML='<span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span>';
+ let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));entsperre();starteSpiel();o.style.pointerEvents="none";o.style.opacity="0";setTimeout(()=>o.remove(),1000)};
+ ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true));document.body.appendChild(o)}
 </script>
 </body>
 </html>
