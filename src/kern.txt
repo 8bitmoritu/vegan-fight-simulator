@@ -165,7 +165,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SND={musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@"};
 const MUTES={world:false,battle:false};try{MUTES.world=localStorage.getItem("laura-mute-world")==="1";MUTES.battle=localStorage.getItem("laura-mute-battle")==="1"}catch(e){}
 let AC=null,MG=null,CUR=null,VT=0;const SB={};
-function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C();MG=AC.createGain();MG.gain.value=1;MG.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
+/* In der Story-Kette nutzen die Level den schon freigeschalteten Ton der Startseite mit; sonst eigener Ton (dann braucht es ein Tippen) */
+function geteilterTon(){try{if(!window.VFS_KETTE||!window.parent||window.parent===window||!window.parent.mCtx)return null;const a=window.parent.mCtx();return a.state==="running"?a:null}catch(e){return null}}
+function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext,P=geteilterTon();if(P){AC=P;try{window.parent.fremdReg(()=>{try{MG.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>{try{MG.disconnect()}catch(e){}},700)}catch(e){}})}catch(e){}}else AC=new C();MG=AC.createGain();MG.gain.value=1;MG.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
 function sbuf(k){if(!SB[k]){const b=atob(SND[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);SB[k]=new Promise((ok,no)=>{const p=actx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return SB[k]}
 function voiceStop(){VT++;if(CUR){try{CUR.stop()}catch(e){}CUR=null}}
 async function voice(k,loop){if(!k||!SND[k])return;voiceStop();const t=VT;try{const a=actx(),buf=await sbuf(k);if(t!==VT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=!!loop;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();CUR=s}catch(e){}}
@@ -371,7 +373,7 @@ function starteSpiel(){try{if(H0!==undefined||typeof THREE==="undefined")showBat
  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px \"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
  o.innerHTML='<span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span>';
  let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));entsperre();starteSpiel();o.style.pointerEvents="none";o.style.opacity="0";setTimeout(()=>o.remove(),1000)};
- ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true));document.body.appendChild(o)}
+ document.body.appendChild(o);if(geteilterTon()){void o.offsetWidth;go({type:"auto"})}else ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}
 </script>
 </body>
 </html>

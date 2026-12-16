@@ -189,14 +189,15 @@ home.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button"
 /* Story Mode: Startseite blendet aus (Bild und Musik), danach blendet das Klassenzimmer noch langsamer ein */
 document.getElementById("hstory").onclick=()=>{if(modus==="gehe")return;modus="gehe";const f=document.getElementById("hfade");f.style.transition="opacity .9s ease";f.style.pointerEvents="auto";f.style.opacity="1";
  try{if(mAC&&mSrc)mGain.gain.setTargetAtTime(0,mAC.currentTime,.3)}catch(x){}
- setTimeout(()=>{modus="story";oeffne(0,true)},1000)};
+ setTimeout(()=>{modus="story";oeffne(0,true,true)},1000)};
 hmbtn.onclick=()=>{if(storyFertig()){hmini.classList.add("auf")}else{hhinweis.textContent="Spiel zuerst die Story durch, dann geht es hier weiter.";clearTimeout(hhT);hhT=setTimeout(()=>hhinweis.textContent="",3500)}};
 document.getElementById("hzurueck").onclick=()=>hmini.classList.remove("auf");
 document.getElementById("hfahrrad").onclick=()=>{modus="mini";oeffne(1)};
 
 const menue=document.getElementById("menue");
-function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+"<\/script>");return q}
-function oeffne(i,ein){musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
+let KETTE=false;
+function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
+function oeffne(i,ein,kette){KETTE=!!kette;musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
  if(ein)n.addEventListener("load",()=>setTimeout(()=>{hf.style.transition="opacity 3.6s ease";hf.style.opacity="0";hf.style.pointerEvents="none"},300));
  n.onload=()=>{n.focus();try{n.contentWindow.focus();n.contentWindow.addEventListener("keydown",k=>{if(k.key==="Escape")umschalten()})}catch(x){}};
  if(rahmen)rahmen.replaceWith(n);else document.body.insertBefore(n,document.getElementById("mbtn"));rahmen=n;menue.classList.remove("auf")}
@@ -210,7 +211,7 @@ EINTRAEGE.forEach((e,i)=>{if(e[0]!==gruppe){gruppe=e[0];const h=document.createE
 document.getElementById("mbtn").onclick=umschalten;document.getElementById("zu").onclick=umschalten;document.getElementById("zhome").onclick=()=>zeigeHome();
 addEventListener("keydown",e=>{if(e.key==="Escape")umschalten()});
 /* Nach Klassenzimmer und Fahrrad geht es von selbst weiter, wie im normalen Spiel */
-addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}if(nr>=2)return;oeffne(nr+1)});
+addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}if(nr>=2)return;oeffne(nr+1,false,true)});
 const hgate=document.getElementById("hgate");
 {let weg=0;const gg=e=>{if(weg)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;weg=1;["click","touchend","keydown"].forEach(v=>removeEventListener(v,gg,true));if(mAC&&mAC.state!=="running")mAC.resume();if(!mSrc&&home.classList.contains("auf"))musikAn();hgate.classList.add("weg");setTimeout(()=>hgate.remove(),1000)};["click","touchend","keydown"].forEach(v=>addEventListener(v,gg,true))}
 zeigeHome();
