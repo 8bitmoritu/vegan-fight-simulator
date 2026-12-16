@@ -38,4 +38,14 @@ document.getElementById("go").onclick=play;play();
 <script>
 function passeSpiel(){const e=document.getElementById("b");e.style.transform="translate(-50%,-50%) scale("+Math.min((innerWidth-10)/e.offsetWidth,(innerHeight-10)/e.offsetHeight)+")"}
 addEventListener("resize",passeSpiel);addEventListener("load",passeSpiel);passeSpiel();
-</script></body></html>
+</script><script>
+/* leises Surren des Beamers; im Spiel ueber den schon freigeschalteten Ton der Startseite, sonst eigener Ton */
+const BEAMER="@@SND:beamer@@";
+(function(){try{const P=(window.parent!==window&&window.parent.mCtx)?window.parent:null,a=P?P.mCtx():new(window.AudioContext||window.webkitAudioContext)();if(a.state!=="running")a.resume();
+ const b=atob(BEAMER),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ const ok=buf=>{const q=a.createBufferSource(),g=a.createGain();q.buffer=buf;q.loop=true;g.gain.value=0;q.connect(g);g.connect(a.destination);q.start();g.gain.setTargetAtTime(.05,a.currentTime,2.5);
+  const stopp=()=>{try{g.gain.cancelScheduledValues(a.currentTime);g.gain.setTargetAtTime(0,a.currentTime,.2);setTimeout(()=>{try{q.stop()}catch(e){}},900)}catch(e){}};
+  if(P&&P.fremdReg)P.fremdReg(stopp);addEventListener("pagehide",stopp)};
+ const pr=a.decodeAudioData(u.buffer,ok,()=>{});if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}})();
+</script>
+</body></html>
