@@ -365,7 +365,12 @@ $("#wnew").onclick=function(){const b=this;if(b.dataset.s){clearTimeout(b.t);b.d
  else{b.dataset.s=1;b.textContent="Wirklich löschen?";b.t=setTimeout(()=>{b.dataset.s="";b.textContent="Neues Spiel"},3000)}};
 const H0={"#herbert":0,"#dietrich":1,"#lars":2}[location.hash];
 load();laura();
-try{if(H0!==undefined||typeof THREE==="undefined")showBattle(H0||0,true);else if(location.hash==="#karlsaue"){showWorld(false);toPark()}else if(location.hash==="#bahn"){showWorld(false);startTram()}else showWorld(true)}catch(e){showErr(e);try{showBattle(0,true)}catch(e2){}}
+function starteSpiel(){try{if(H0!==undefined||typeof THREE==="undefined")showBattle(H0||0,true);else if(location.hash==="#karlsaue"){showWorld(false);toPark()}else if(location.hash==="#bahn"){showWorld(false);startTram()}else showWorld(true)}catch(e){showErr(e);try{showBattle(0,true)}catch(e2){}}}
+/* Start erst nach einem Tippen: so erlaubt der Browser (iPhone/Safari) den Ton */
+{const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:rgba(14,18,16,.96);color:#eef0e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;font:700 18px \"Courier New\",monospace;cursor:pointer;touch-action:manipulation";
+ o.innerHTML='<div style="font-size:44px">🔊</div><div>Dieses Spiel hat Ton.<br>Stell dein Gerät auf laut.</div><div style="color:#141816;background:#ffd54a;padding:10px 20px;border-radius:6px">Tippen zum Starten</div>';
+ let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"))return;los=1;["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));entsperre();o.remove();starteSpiel()};
+ ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true));document.body.appendChild(o)}
 </script>
 </body>
 </html>
