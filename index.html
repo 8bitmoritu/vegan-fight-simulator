@@ -38,6 +38,7 @@ const EINTRAEGE=[
  ["Kämpfe","Lars","Kampf 3",2,"#lars"],
  ["Weitere Level","Bahn","Fahrt nach der Königsstraße",2,"#bahn"],
  ["Weitere Level","Karlsaue","Park",2,"#karlsaue"]];
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(x){}
 let nr=0,rahmen=null;
 const menue=document.getElementById("menue");
 function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+"<\/script>");return q}
