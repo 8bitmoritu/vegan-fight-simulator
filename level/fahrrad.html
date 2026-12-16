@@ -113,7 +113,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 const FG=(()=>{
 const g=document.getElementById("c").getContext("2d");g.imageSmoothingEnabled=false;
 const W=320,H=200,F=184,CH=2.55,CD=3.7,HOR=50,RAD=95,SEITE=42;
-const LW=1.25,ZIEL=500,SZENE=480,TAKT=.4,VMAX=30/3.6,CATCH=.16,QUER=6.5; /* QUER: Spurwechsel bei Hoechsttempo, darunter anteilig langsamer */
+const LW=1.25,ZIEL=500,SZENE=480,TAKT=60/180,VMAX=30/3.6,CATCH=.16,QUER=6.5; /* QUER: Spurwechsel bei Hoechsttempo, darunter anteilig langsamer */
 const lx=l=>(l-2)*LW;
 let S,last=0;
 /* Weltkugel: je weiter weg, desto tiefer sinkt der Boden */
@@ -659,7 +659,7 @@ function hud(){
  re(W-70,22,62,6,"#000");re(W-69,23,60*S.v/VMAX,4,"#7dff7a");
  /* Taktanzeige: Ring zieht sich zusammen, treten wenn er den Kreis trifft */
  const cx=W/2,cy=22;g.lineWidth=3;g.strokeStyle="#fff";g.beginPath();g.arc(cx,cy,9,0,7);g.stroke();
- if(S.foot&&S.since<.9){const e=Math.abs(S.since-TAKT),r=Math.max(2,9+(TAKT-S.since)*60);
+ if(S.foot&&S.since<.9){const e=Math.abs(S.since-TAKT),r=Math.max(2,9+(TAKT-S.since)*(24/TAKT));
   g.strokeStyle=e<.06?"#7dff7a":"#ffd54a";g.beginPath();g.arc(cx,cy,r,0,7);g.stroke()}
  txt(S.foot==="L"?"R":"L",cx,cy+1,11,"#fff");
  if(warnt()&&Math.floor(S.bahnUhr*5)%2===0)txt("!",W/2,H/2,96,"#ff2a2a")
