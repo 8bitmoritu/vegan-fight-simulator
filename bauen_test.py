@@ -110,7 +110,15 @@ function zeichneBg(t){bgGroesse();const w=bg.width,h=bg.height,hz=Math.round(h*(
  for(let x=0;x<w;x++){const f=hz+Math.sin(x*.11+2)*3+3;R(x,f,1,h-f,"#7a44e8")}
  for(let y=hz+4;y<h;y+=1){const k=y-hz,st=(k%6<3)?"#8a58f0":"#6a38d8";R(0,y,w,1,st)}
  R(0,hz+1,w,1,"#ffe063");
- for(let i=0;i<14;i++){const x=(i*37+Math.floor(t*14)*(i%2?1:-1)+w*4)%w,y=hz+8+((i*23)%(h-hz-10));R(x,y,2,2,i%3===0?"#ff5a4e":i%3===1?"#ffe063":"#7fd0ff")}}
+ for(let i=0;i<14;i++){const x=(i*37+Math.floor(t*14)*(i%2?1:-1)+w*4)%w,y=hz+8+((i*23)%(h-hz-10));R(x,y,2,2,i%3===0?"#ff5a4e":i%3===1?"#ffe063":"#7fd0ff")}
+ /* Lilien im Vordergrund: Stiel, Blaetter, sechs Blütenblätter mit Punkten und roten Staubfäden */
+ const LIL=[[.05,.9,11,"#ff7ab8","#c8186a"],[.17,.97,15,"#ff9a3c","#a8300a"],[.29,.93,9,"#ffffff","#ff7ab8"],[.43,.985,13,"#ffd54a","#e8403a"],[.58,.975,12,"#ff7ab8","#c8186a"],[.71,.93,10,"#ffffff","#ff9a3c"],[.82,.985,16,"#ff9a3c","#a8300a"],[.94,.92,12,"#ff7ab8","#c8186a"]];
+ LIL.forEach(([fx,fy,hh,pc,dc],i)=>{const bx0=Math.round(w*fx),by=Math.min(h-1,Math.round(h*fy)),sw=Math.round(Math.sin(t*1.4+i*1.7)*1.4),hx=bx0+sw,hy=by-hh;
+  for(let k=0;k<=hh;k++){R(bx0+Math.round(sw*k/hh),by-k,1,1,"#2f9a4a")}
+  R(bx0-3,by-3,3,1,"#3fc060");R(bx0-4,by-4,1,1,"#3fc060");R(bx0+1,by-5,3,1,"#3fc060");R(bx0+4,by-6,1,1,"#3fc060");
+  const L=Math.max(3,Math.round(hh/3));
+  for(let a=0;a<6;a++){const an=-Math.PI/2+a*Math.PI/3+(a%2?.2:-.2);for(let r=1;r<=L;r++){const px=hx+Math.round(Math.cos(an)*r),py=hy+Math.round(Math.sin(an)*r*.85);R(px,py,1,1,pc);if(r>1&&r<L){const ox=Math.abs(Math.cos(an))>.6?0:1,oy=ox?0:1;R(px+ox,py+oy,1,1,pc)}if(r===Math.ceil(L/2)&&a%2===0)R(px,py,1,1,dc)}}
+  R(hx,hy,1,1,"#ffe063");R(hx-1,hy-1,1,1,"#e8403a");R(hx+1,hy-1,1,1,"#e8403a");R(hx+1,hy+1,1,1,"#ffe063")});}
 function titelLauf(){if(!home.classList.contains("auf")){hraf=0;return}const tn=performance.now()/1000;zeichneBg(tn);zeichneTitel(tn);hraf=requestAnimationFrame(titelLauf)}
 const home=document.getElementById("home"),hmbtn=document.getElementById("hmbtn"),hhinweis=document.getElementById("hhinweis"),hmini=document.getElementById("hmini");
 function aktualisiereMini(){const ok=storyFertig();hmbtn.classList.toggle("aus",!ok);hmbtn.setAttribute("aria-disabled",ok?"false":"true");const t=document.getElementById("testfrei");if(t)t.innerHTML=(ok?"Minispiele: freigeschaltet":"Minispiele: gesperrt")+"<small>antippen zum Umschalten (nur Test)</small>"}
