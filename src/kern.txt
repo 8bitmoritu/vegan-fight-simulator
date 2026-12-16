@@ -174,7 +174,9 @@ let MUS=null,MT=0;
 async function music(on,ctx){ctx=ctx||"world";const key=ctx==="world"?"musik_stadt":"musik_kampf",t=++MT,have=on&&SND[key];
  if(MUS){const o=MUS;MUS=null;try{if(have)o.s.stop();else{o.g.gain.setTargetAtTime(0,o.a.currentTime,.12);o.s.stop(o.a.currentTime+.7)}}catch(e){}}
  if(!have)return;try{const a=actx(),buf=await sbuf(key);if(t!==MT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.3,a.currentTime,.9);s.connect(g);g.connect(MG);s.start();MUS={s,g,a,ctx}}catch(e){}}
-["pointerdown","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{if(AC&&AC.state==="suspended")AC.resume()},{passive:true}));
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
+function entsperre(){try{const a=actx();if(a.state!=="running")a.resume();if(!entsperre.ok){entsperre.ok=1;const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}}catch(e){}}/* iOS schaltet Ton nur bei touchend/click frei */
+["pointerdown","pointerup","keydown","touchstart","touchend","click"].forEach(ev=>addEventListener(ev,()=>{if(AC&&AC.state!=="running")AC.resume();entsperre()},{passive:true}));
 function setMute(ctx,v,keep){MUTES[ctx]=!!v;if(!keep)try{localStorage.setItem("laura-mute-"+ctx,v?"1":"0")}catch(e){}
  if(MUS&&MUS.ctx===ctx)MUS.g.gain.setTargetAtTime(v?0:.3,MUS.a.currentTime,.02);
  document.querySelectorAll('.mute[data-ctx="'+ctx+'"]').forEach(b=>{b.textContent=v?"Musik: aus (M)":"Musik: an (M)";b.setAttribute("aria-pressed",!!v)})}
