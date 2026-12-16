@@ -32,9 +32,9 @@ body{position:fixed;inset:0;height:auto;background:#141816;font-family:"Courier 
 iframe{display:block;border:0;width:100%;height:100%}
 #mbtn{position:fixed;top:6px;right:6px;z-index:2147483646;background:rgba(20,24,22,.78);color:#ffd54a;border:2px solid #ffd54a;border-radius:6px;font:bold 14px "Courier New",monospace;padding:4px 9px;cursor:pointer;opacity:.75}
 #mbtn:hover{opacity:1}
-#home{position:fixed;inset:0;z-index:2147483640;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:12px;box-sizing:border-box;background:linear-gradient(#27414a 0 58%,#41603a 58% 100%);overflow:hidden}
+#home{position:fixed;inset:0;z-index:2147483640;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:12px;box-sizing:border-box;background:#7fd0ff;overflow:hidden}
 #home.auf{display:flex}
-#home::before{content:"";position:absolute;left:0;right:0;top:58%;height:6px;background:#365232}
+#hbg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 #titel{width:min(96vw,calc(36vh*2.18),900px);image-rendering:pixelated;display:block;position:relative}
 #hknoepfe{display:flex;flex-direction:column;gap:14px;width:min(80vw,340px);position:relative}
 #hknoepfe button{font:bold 20px "Courier New",monospace;letter-spacing:.08em;color:#141816;background:#ffd54a;border:4px solid #141816;box-shadow:0 5px 0 #7a4e00,0 0 0 3px #ffd54a;padding:14px 10px;cursor:pointer;text-transform:uppercase}
@@ -62,7 +62,7 @@ iframe{display:block;border:0;width:100%;height:100%}
 </style>
 </head><body>
 <button id="mbtn" type="button" title="Hauptmenü (Esc)">☰ Menü</button>
-<div id="home"><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div>
+<div id="home"><canvas id="hbg" width="160" height="100"></canvas><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div>
 <div id="hmini"><h2>Minispiele</h2><button type="button" id="hfahrrad">Fahrrad</button><button type="button" id="hzurueck">Zurück</button></div></div>
 <div id="menue"><button id="zu" type="button">Weiter spielen ✕</button><button id="zhome" type="button">⌂ Startbildschirm</button>
 <h1>Hauptmenü</h1><p>Testfassung: jedes Level und jeden Kampf einzeln starten. Ein Klick startet das Level neu und frisch. Tastenkürzel: Esc.</p>
@@ -96,7 +96,22 @@ function zeichneTitel(t){tg.clearRect(0,0,tc.width,tc.height);
    bits.forEach(([c,r])=>px(c+1,r+2,"#5a3300"));
    bits.forEach(([c,r])=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)px(c+a,r+b,"#2a1600")});
    bits.forEach(([c,r])=>px(c,r,r<2?"#fff3a8":r<4?"#ffd54a":"#ff8a3c"))})})}
-function titelLauf(){if(!home.classList.contains("auf")){hraf=0;return}zeichneTitel(performance.now()/1000);hraf=requestAnimationFrame(titelLauf)}
+const bg=document.getElementById("hbg"),bx=bg.getContext("2d");
+function bgGroesse(){const ps=Math.max(3,Math.round(Math.min(innerWidth,innerHeight)/80)),h=Math.max(60,Math.round(innerHeight/ps)),w=Math.max(60,Math.round(innerWidth/ps));if(bg.width!==w||bg.height!==h){bg.width=w;bg.height=h}}
+const HIMMEL=["#46b4ff","#5cc0ff","#78ccff","#98c8ff","#b4baff","#c8b0ff","#e0a8ff","#f6a0e0","#ff9cc0","#ffb09a","#ffcc7a","#ffe063"];
+function zeichneBg(t){bgGroesse();const w=bg.width,h=bg.height,hz=Math.round(h*(innerHeight>innerWidth?.5:.62)),R=(x,y,a,b,c)=>{bx.fillStyle=c;bx.fillRect(Math.round(x),Math.round(y),a,b)};
+ HIMMEL.forEach((c,i)=>{const y0=Math.floor(hz*i/HIMMEL.length),y1=Math.floor(hz*(i+1)/HIMMEL.length);R(0,y0,w,y1-y0+1,c)});
+ const sx=w*.76,sy=hz-6;for(let y=-14;y<=14;y++)for(let x=-14;x<=14;x++){const d=Math.hypot(x,y);if(d<=9)R(sx+x,sy+y,1,1,d>7?"#ff6a4a":"#fff27a");else if(d<=11.5&&((x+y+Math.floor(t*2))&1)===0)R(sx+x,sy+y,1,1,"#ffe063")}
+ [[0,14,20],[40,30,14],[90,8,24],[130,22,16]].forEach(([o,y,l],i)=>{const x=((o+t*(2+i))%(w+60))-30;R(x,y,l,4,"#fff");R(x+3,y-3,l-8,3,"#fff");R(x+2,y+4,l-4,2,"#dcd2ff");R(x+l-6,y-2,5,2,"#fff")});
+ const col=(x,a,b,c)=>Math.round(a+Math.sin(x*b+c)*c*0+Math.sin(x*b)*4+Math.sin(x*b*2.3+c)*2);
+ for(let x=0;x<w;x++){const f=hz-8+Math.sin(x*.07)*5+Math.sin(x*.19+1)*2;R(x,f,1,hz-f+2,"#a56cff")}
+ const HAUS=[[10,"#e8403a"],[26,"#ff7a2a"],[47,"#e8403a"],[66,"#c8309a"],[88,"#e8403a"],[108,"#ff7a2a"],[128,"#e8403a"],[146,"#c8309a"]];
+ HAUS.forEach(([x,rc],i)=>{if(x>w-8)return;const b=hz-4+Math.round(Math.sin(x*.07)*2);R(x,b-7,8,7,"#fff0b8");R(x+1,b-5,2,2,"#46b4ff");R(x+5,b-5,2,2,"#46b4ff");R(x-1,b-9,10,2,rc);R(x+1,b-11,6,2,rc);R(x+3,b-12,2,1,rc)});
+ for(let x=0;x<w;x++){const f=hz+Math.sin(x*.11+2)*3+3;R(x,f,1,h-f,"#7a44e8")}
+ for(let y=hz+4;y<h;y+=1){const k=y-hz,st=(k%6<3)?"#8a58f0":"#6a38d8";R(0,y,w,1,st)}
+ R(0,hz+1,w,1,"#ffe063");
+ for(let i=0;i<14;i++){const x=(i*37+Math.floor(t*14)*(i%2?1:-1)+w*4)%w,y=hz+8+((i*23)%(h-hz-10));R(x,y,2,2,i%3===0?"#ff5a4e":i%3===1?"#ffe063":"#7fd0ff")}}
+function titelLauf(){if(!home.classList.contains("auf")){hraf=0;return}const tn=performance.now()/1000;zeichneBg(tn);zeichneTitel(tn);hraf=requestAnimationFrame(titelLauf)}
 const home=document.getElementById("home"),hmbtn=document.getElementById("hmbtn"),hhinweis=document.getElementById("hhinweis"),hmini=document.getElementById("hmini");
 function aktualisiereMini(){const ok=storyFertig();hmbtn.classList.toggle("aus",!ok);hmbtn.setAttribute("aria-disabled",ok?"false":"true");const t=document.getElementById("testfrei");if(t)t.innerHTML=(ok?"Minispiele: freigeschaltet":"Minispiele: gesperrt")+"<small>antippen zum Umschalten (nur Test)</small>"}
 let modus="story",hhT=0;
