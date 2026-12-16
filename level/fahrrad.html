@@ -172,9 +172,11 @@ function raeumen(){const ab=S.z+DH+2,a=S.rail.filter(q=>q.z<ab),n=S.rail[a.lengt
  S.rail=weiter(weiter(a,S.z+SCHUTZ,true),ZIEL+40);
  S.park=S.park.filter(p=>p.z<ab||freiNeben(p.s,p.z))}
 function neu(){halten=0;neuS();S.x=GX;S.camX=GX*.7}
-function neuS(){S={z:0,v:0,dir:0,x:0,camX:0,rail:gleise(),foot:null,since:9,msg:"",msgT:0,q:"#fff",combo:0,inRill:0,tot:0,fertig:0,kurbel:0,zeit:0,kreuz:kreuzungen(),park:null,bahn:null,bahnUhr:0,geraeumt:0,langsam:0,los:0,schnell:0,sturz:0,ende:0,e0:null,e1:0,ex:0,neig:0,punkte:0,uhr:0,leute:passanten(),intro:.001,roll:0,grund:""};S.park=parker(S.kreuz,freiNeben)}
+function neuS(){S={z:0,v:0,dir:0,x:0,camX:0,rail:gleise(),foot:null,since:9,msg:"",msgT:0,q:"#fff",combo:0,inRill:0,tot:0,fertig:0,kurbel:0,kurbelZiel:0,zeit:0,kreuz:kreuzungen(),park:null,bahn:null,bahnUhr:0,geraeumt:0,langsam:0,los:0,schnell:0,sturz:0,ende:0,e0:null,e1:0,ex:0,neig:0,punkte:0,uhr:0,leute:passanten(),intro:.001,roll:0,grund:""};S.park=parker(S.kreuz,freiNeben)}
 /* Kombo: ab 5 Perfekten doppelt, ab 10 dreifach, ab 30 zehnfach */
 const malNehmen=c=>c>=30?10:c>=10?3:c>=5?2:1;
+/* Moritz tritt genau im Takt der Taps: jeder Tritt dreht die Kurbel eine halbe Umdrehung, der getretene Fuss steht dabei unten */
+function kurbelZielFuer(f,z){const b=f==="L"?Math.PI/2:Math.PI*1.5,T=Math.PI*2;return b+Math.ceil((z+.3-b)/T)*T}
 /* Treten */
 function tritt(f){if(S.intro||S.tot||S.fertig)return;const dt=S.since;let p,m,q="#fff";
  if(f===S.foot){p=-.6;m="Abwechseln!";q="#ff6a5a";S.combo=0}
@@ -183,7 +185,7 @@ function tritt(f){if(S.intro||S.tot||S.fertig)return;const dt=S.since;let p,m,q=
   if(e<.06){S.combo++;p=.85+Math.min(S.combo,10)*.03;const mal=malNehmen(S.combo);S.punkte+=25*mal;m="Perfekt! x"+S.combo;q="#7dff7a"}
   else if(e<.12){p=.45;S.punkte+=10;m="Gut";q="#ffd54a";S.combo=0}
   else{p=.08;m=dt<TAKT?"Zu schnell":"Zu langsam";q="#ff9a4a";S.combo=0}}
- S.v=Math.max(0,Math.min(VMAX,S.v+p));S.foot=f;S.since=0;S.msg=m;S.q=q;S.msgT=.8}
+ S.kurbelZiel=kurbelZielFuer(f,S.kurbelZiel);S.v=Math.max(0,Math.min(VMAX,S.v+p));S.foot=f;S.since=0;S.msg=m;S.q=q;S.msgT=.8}
 /* Lenken stufenlos: Neigung des Geraets (Handy) oder gehaltene Tasten/Knoepfe */
 let halten=0,neigung=0,neutral=null,sensor=0,roh_=0;
 function lenk(d){halten=d}
@@ -207,7 +209,7 @@ const LAUF=1.9,SPRUNG=2.6,START=3.8,GX=4.1;
 const weich=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 function anlauf(dt){S.intro+=dt;const t=S.intro,v=1.8+(VMIN-1.8)*Math.min(1,t/SPRUNG);
  S.z+=v*dt;S.v=v;S.kurbel+=v*dt*1.6;S.x=GX*(1-weich((t-SPRUNG)/(START-SPRUNG)));S.camX=S.x*.7;
- if(t>=START){S.intro=0;S.x=0;S.camX=0;S.v=VMIN;S.schnell=1;S.roll=2;S.msg="Tritt los: L oder R";S.msgT=2.5}}
+ if(t>=START){S.intro=0;S.kurbelZiel=S.kurbel;S.x=0;S.camX=0;S.v=VMIN;S.schnell=1;S.roll=2;S.msg="Tritt los: L oder R";S.msgT=2.5}}
 function leuteStep(dt){S.uhr+=dt;for(const p of S.leute){p.z+=p.sp*dt;
  if((warte||S.intro)&&p.x>0&&p.z>S.z-3&&p.z<S.z+21)p.z+=26}}
 let warte=1;
@@ -273,7 +275,7 @@ function step(dt){
  S.since+=dt;S.msgT-=dt;
  if(S.fertig){endeStep(dt);return}
  if(S.fertig){S.v=Math.max(0,S.v-5*dt)}else{S.zeit+=dt;S.roll=S.foot===null?S.roll-dt:0;if(S.roll<=0)S.v=Math.max(0,S.v-(.9+S.v*.17)*dt)}
- S.z+=S.v*dt;bahnStep(dt);S.kurbel+=S.v*dt*1.6;
+ S.z+=S.v*dt;bahnStep(dt);S.kurbel+=(S.kurbelZiel-S.kurbel)*(1-Math.exp(-dt/.06));
  /* beim Treten wiegt das Rad um 3 Grad zur Seite des getretenen Pedals, Moritz bleibt gerade */
  const kipp=S.foot&&S.since<.6&&!S.fertig?(S.foot==="L"?-3:3)*Math.PI/180:0;S.neig+=(kipp-S.neig)*Math.min(1,dt*14);
  S.dir+=(lenkung()-S.dir)*Math.min(1,dt*10);
