@@ -41,6 +41,7 @@ iframe{display:block;border:0;width:100%;height:100%}
 #hknoepfe button:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4e00,0 0 0 3px #ffd54a}
 #hknoepfe button.aus{background:#6b726c;color:#3a403b;box-shadow:0 5px 0 #353a36,0 0 0 3px #6b726c;cursor:not-allowed}
 #hhinweis{position:relative;min-height:1.4em;font:bold 14px "Courier New",monospace;color:#eef0e8;text-align:center}
+#hmute{position:absolute;right:10px;bottom:10px;z-index:3;font:bold 12px "Courier New",monospace;color:#141816;background:#fff;border:3px solid #141816;padding:5px 10px;cursor:pointer}
 #hmini{position:absolute;inset:0;background:rgba(14,18,16,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:2}
 #hmini.auf{display:flex}
 @media (orientation:landscape) and (max-height:520px){#home{gap:2vh}#hknoepfe{flex-direction:row;width:min(88vw,640px);gap:12px}#hknoepfe button{flex:1;font-size:15px;padding:10px 6px}#titel{width:min(96vw,calc(52vh*2.18),900px)}}
@@ -62,7 +63,7 @@ iframe{display:block;border:0;width:100%;height:100%}
 </style>
 </head><body>
 <button id="mbtn" type="button" title="Hauptmenü (Esc)">☰ Menü</button>
-<div id="home"><canvas id="hbg" width="160" height="100"></canvas><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div>
+<div id="home"><canvas id="hbg" width="160" height="100"></canvas><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div><button type="button" id="hmute"></button>
 <div id="hmini"><h2>Minispiele</h2><button type="button" id="hfahrrad">Fahrrad</button><button type="button" id="hzurueck">Zurück</button></div></div>
 <div id="menue"><button id="zu" type="button">Weiter spielen ✕</button><button id="zhome" type="button">⌂ Startbildschirm</button>
 <h1>Hauptmenü</h1><p>Testfassung: jedes Level und jeden Kampf einzeln starten. Ein Klick startet das Level neu und frisch. Tastenkürzel: Esc.</p>
@@ -83,6 +84,19 @@ const EINTRAEGE=[
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(x){}
 let nr=0,rahmen=null;
 /* Startbildschirm */
+/* Musik des Startbildschirms (Ton startet nach dem ersten Tippen, so erlaubt es der Browser) */
+const MSTART="@@SND:musik_start@@";
+let mAC=null,mBuf=null,mSrc=null,mGain=null,mWill=false,mStumm=false;
+try{mStumm=localStorage.getItem("laura-mute-home")==="1"}catch(x){}
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(x){}
+function mCtx(){if(!mAC){const C=window.AudioContext||window.webkitAudioContext;mAC=new C();mGain=mAC.createGain();mGain.gain.value=0;mGain.connect(mAC.destination)}return mAC}
+function mLade(){if(!mBuf){const b=atob(MSTART),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);mBuf=new Promise((ok,no)=>{const p=mCtx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return mBuf}
+async function musikAn(){mWill=true;try{const a=mCtx();if(a.state!=="running")a.resume();const buf=await mLade();if(!mWill||mSrc)return;mSrc=a.createBufferSource();mSrc.buffer=buf;mSrc.loop=true;mSrc.connect(mGain);mSrc.start();mGain.gain.cancelScheduledValues(a.currentTime);mGain.gain.setTargetAtTime(mStumm?0:.3,a.currentTime,.4)}catch(x){}}
+function musikAus(){mWill=false;if(!mSrc)return;const sr=mSrc;mSrc=null;try{mGain.gain.cancelScheduledValues(mAC.currentTime);mGain.gain.setTargetAtTime(0,mAC.currentTime,.15);setTimeout(()=>{try{sr.stop()}catch(x){}},700)}catch(x){}}
+function mTaste(){document.getElementById("hmute").textContent="Musik: "+(mStumm?"aus":"an")+" (M)"}
+function mUmschalten(){mStumm=!mStumm;try{localStorage.setItem("laura-mute-home",mStumm?"1":"0")}catch(x){}mTaste();if(mAC&&mSrc)mGain.gain.setTargetAtTime(mStumm?0:.3,mAC.currentTime,.2)}
+document.getElementById("hmute").onclick=mUmschalten;mTaste();
+["pointerup","touchend","click","keydown"].forEach(ev=>addEventListener(ev,e=>{if(ev==="keydown"&&e.key.toLowerCase()==="m"&&document.getElementById("home").classList.contains("auf")&&!document.getElementById("menue").classList.contains("auf")){mUmschalten();return}if(mAC&&mAC.state!=="running")mAC.resume();if(document.getElementById("home").classList.contains("auf")&&!mSrc)musikAn()},{passive:true}));
 const FERTIG="vfs-story-fertig";
 function storyFertig(){try{return localStorage.getItem(FERTIG)==="1"}catch(x){return false}}
 function setzeFertig(v){try{localStorage.setItem(FERTIG,v?"1":"0")}catch(x){}}
@@ -159,7 +173,7 @@ function titelLauf(){if(!home.classList.contains("auf")){hraf=0;return}const tn=
 const home=document.getElementById("home"),hmbtn=document.getElementById("hmbtn"),hhinweis=document.getElementById("hhinweis"),hmini=document.getElementById("hmini");
 function aktualisiereMini(){const ok=storyFertig();hmbtn.classList.toggle("aus",!ok);hmbtn.setAttribute("aria-disabled",ok?"false":"true");const t=document.getElementById("testfrei");if(t)t.innerHTML=(ok?"Minispiele: freigeschaltet":"Minispiele: gesperrt")+"<small>antippen zum Umschalten (nur Test)</small>"}
 let modus="story",hhT=0;
-function zeigeHome(){if(rahmen){rahmen.remove();rahmen=null}menue.classList.remove("auf");hmini.classList.remove("auf");hhinweis.textContent="";aktualisiereMini();home.classList.add("auf");if(!hraf)titelLauf()}
+function zeigeHome(){if(rahmen){rahmen.remove();rahmen=null}menue.classList.remove("auf");hmini.classList.remove("auf");hhinweis.textContent="";aktualisiereMini();home.classList.add("auf");if(!hraf)titelLauf();musikAn()}
 document.getElementById("hstory").onclick=()=>{modus="story";oeffne(0)};
 hmbtn.onclick=()=>{if(storyFertig()){hmini.classList.add("auf")}else{hhinweis.textContent="Spiel zuerst die Story durch, dann geht es hier weiter.";clearTimeout(hhT);hhT=setTimeout(()=>hhinweis.textContent="",3500)}};
 document.getElementById("hzurueck").onclick=()=>hmini.classList.remove("auf");
@@ -167,7 +181,7 @@ document.getElementById("hfahrrad").onclick=()=>{modus="mini";oeffne(1)};
 
 const menue=document.getElementById("menue");
 function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+"<\/script>");return q}
-function oeffne(i){home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
+function oeffne(i){musikAus();home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
  n.onload=()=>{n.focus();try{n.contentWindow.focus();n.contentWindow.addEventListener("keydown",k=>{if(k.key==="Escape")umschalten()})}catch(x){}};
  if(rahmen)rahmen.replaceWith(n);else document.body.insertBefore(n,document.getElementById("mbtn"));rahmen=n;menue.classList.remove("auf")}
 function umschalten(){const auf=menue.classList.toggle("auf");if(!auf&&rahmen)rahmen.focus()}
@@ -185,4 +199,5 @@ zeigeHome();
 </script>
 </body></html>
 '''
+html=html.replace('@@SND:musik_start@@',lies(R+'sounds/musik_start.b64').strip())
 schreib('/home/claude/neu/index_test.html',html)
