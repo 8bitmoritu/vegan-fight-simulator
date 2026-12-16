@@ -57,13 +57,14 @@ iframe{display:block;border:0;width:100%;height:100%}
 .raster button{font:bold 15px "Courier New",monospace;color:#eef0e8;background:#1f2a24;border:2px solid #eef0e8;border-radius:6px;padding:10px;text-align:left;cursor:pointer}
 .raster button:hover{background:#2c3d34;border-color:#ffd54a}
 .raster button small{display:block;font-weight:normal;color:#9aa49c;margin-top:3px;font-size:12px}
+#zhome{position:sticky;top:0;float:right;margin-right:8px;font:bold 14px "Courier New",monospace;color:#ffd54a;background:#141816;border:2px solid #ffd54a;border-radius:6px;padding:6px 12px;cursor:pointer}
 #zu{position:sticky;top:0;float:right;font:bold 14px "Courier New",monospace;color:#141816;background:#ffd54a;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
 </style>
 </head><body>
 <button id="mbtn" type="button" title="Hauptmenü (Esc)">☰ Menü</button>
 <div id="home"><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div>
 <div id="hmini"><h2>Minispiele</h2><button type="button" id="hfahrrad">Fahrrad</button><button type="button" id="hzurueck">Zurück</button></div></div>
-<div id="menue"><button id="zu" type="button">Weiter spielen ✕</button>
+<div id="menue"><button id="zu" type="button">Weiter spielen ✕</button><button id="zhome" type="button">⌂ Startbildschirm</button>
 <h1>Hauptmenü</h1><p>Testfassung: jedes Level und jeden Kampf einzeln starten. Ein Klick startet das Level neu und frisch. Tastenkürzel: Esc.</p>
 <div id="liste"></div></div>
 <script>
@@ -117,7 +118,7 @@ let gruppe="",r=null;const liste=document.getElementById("liste");
  const b2=document.createElement("button");b2.type="button";b2.id="testfrei";b2.onclick=()=>{setzeFertig(!storyFertig());aktualisiereMini()};rr.appendChild(b2)}
 EINTRAEGE.forEach((e,i)=>{if(e[0]!==gruppe){gruppe=e[0];const h=document.createElement("h2");h.textContent=gruppe;liste.appendChild(h);r=document.createElement("div");r.className="raster";liste.appendChild(r)}
  const b=document.createElement("button");b.type="button";b.innerHTML=e[1]+"<small>"+e[2]+"</small>";b.onclick=()=>oeffne(i);r.appendChild(b)});
-document.getElementById("mbtn").onclick=umschalten;document.getElementById("zu").onclick=umschalten;
+document.getElementById("mbtn").onclick=umschalten;document.getElementById("zu").onclick=umschalten;document.getElementById("zhome").onclick=()=>zeigeHome();
 addEventListener("keydown",e=>{if(e.key==="Escape")umschalten()});
 /* Nach Klassenzimmer und Fahrrad geht es von selbst weiter, wie im normalen Spiel */
 addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}if(nr>=2)return;oeffne(nr+1)});
