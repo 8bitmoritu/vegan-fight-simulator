@@ -172,7 +172,7 @@ const menue=document.getElementById("menue");
 let KETTE=false;
 function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
 function oeffne(i,ein,kette){KETTE=!!kette;musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
- if(ein)n.addEventListener("load",()=>setTimeout(()=>{hf.style.transition="opacity 10s ease";hf.style.opacity="0";hf.style.pointerEvents="none"},300));
+ if(ein)n.addEventListener("load",()=>setTimeout(()=>{hf.style.transition="opacity 10s ease";hf.style.opacity="0";hf.style.pointerEvents="none"},3300));
  n.onload=()=>{n.focus();try{n.contentWindow.focus();n.contentWindow.addEventListener("keydown",k=>{if(k.key==="Escape")umschalten()})}catch(x){}};
  if(rahmen)rahmen.replaceWith(n);else document.body.insertBefore(n,document.getElementById("mbtn"));rahmen=n;menue.classList.remove("auf")}
 function umschalten(){const auf=menue.classList.toggle("auf");if(!auf&&rahmen)rahmen.focus()}
