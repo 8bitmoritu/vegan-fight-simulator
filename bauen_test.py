@@ -10,7 +10,7 @@ k=ers(k,'run++;redet=false;c.style.display="none";c2.style.display="none"}','run
 k=k.replace('@@SND:beamer@@',lies(R+'sounds/beamer.b64').strip())
 k=ers(k,'<button id="go">','<button id="go" style="display:none">')
 f=lies(R+'level/fahrrad.html')
-for n_ in('rad_oben','rad_unten','rad_glitzer'):f=ers(f,'@@SND:'+n_+'@@',lies(R+'sounds/'+n_+'.b64').strip())
+for n_ in('rad_oben','rad_unten','rad_glitzer','rad_knall'):f=ers(f,'@@SND:'+n_+'@@',lies(R+'sounds/'+n_+'.b64').strip())
 f=ers(f,'Tippen für neuen Versuch','Tippen für weiter')
 f=ers(f,'k==="enter"&&S.fertig&&S.ende>E_FERTIG)neu()','k==="enter"&&S.fertig&&S.ende>E_FERTIG)'+W)
 f=ers(f,'{if(S.fertig&&S.ende>E_FERTIG)neu()});','{if(S.fertig&&S.ende>E_FERTIG)'+W+'});')

@@ -235,13 +235,13 @@ function weiterDenken(){if(!traum)return;if(jahr){jahrVorbei();return}
 traumEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();weiterDenken()});
 /* Musik: obere Spur (Schlagzeug-Loop, 32 Beats) ab "VOR EINEM JAHR" mit Glitzer, untere Spur (Klangteppich, 24 Beats) ab Spielstart.
    Beide laufen mit genau 180 BPM; die untere setzt auf dem naechsten Takt (4 Beats) der oberen ein, also immer im selben Beat. */
-const RAD_OBEN="@@SND:rad_oben@@",RAD_UNTEN="@@SND:rad_unten@@",RAD_GLITZER="@@SND:rad_glitzer@@";
-const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0,laeuft=0,aus=0,gO=null,gU=null,gG=null,sO=null,sU=null,sG=null,untenOffen=0;
+const RAD_OBEN="@@SND:rad_oben@@",RAD_UNTEN="@@SND:rad_unten@@",RAD_GLITZER="@@SND:rad_glitzer@@",RAD_KNALL="@@SND:rad_knall@@";
+const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0,laeuft=0,aus=0,gO=null,gU=null,gG=null,sO=null,sU=null,sG=null,untenOffen=0,pause=0;
  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
  function ctx(){if(a)return a;try{const P=(window.VFS_KETTE&&window.parent!==window&&window.parent.mCtx)?window.parent:null;
   if(P){const c=P.mCtx();if(c.state==="running"){a=c;teil=P;return a}}a=new(window.AudioContext||window.webkitAudioContext)()}catch(e){a=null}return a}
  function dec(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Promise((ok,nok)=>{const p=a.decodeAudioData(u.buffer,ok,nok);if(p&&p.catch)p.catch(nok)})}
- function laden(){if(bereit)return bereit;if(!ctx())return bereit=Promise.resolve(false);return bereit=Promise.resolve().then(()=>Promise.all([dec(RAD_OBEN),dec(RAD_UNTEN),dec(RAD_GLITZER)])).then(b=>{buf=b;return true},()=>false)}
+ function laden(){if(bereit)return bereit;if(!ctx())return bereit=Promise.resolve(false);return bereit=Promise.resolve().then(()=>Promise.all([dec(RAD_OBEN),dec(RAD_UNTEN),dec(RAD_GLITZER),dec(RAD_KNALL)])).then(b=>{buf=b;return true},()=>false)}
  function quelle(b,loop,g,t){const q=a.createBufferSource();q.buffer=b;q.loop=loop;q.connect(g);q.start(t);return q}
  function beginne(){const c=a;T0=c.currentTime+.08;
   gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26,T0+2);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
@@ -254,10 +254,17 @@ const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0
  /* Spielstart: untere Spur auf dem naechsten Takt der oberen, sanft eingeblendet */
  function unten(){if(sU)return;if(!T0){untenOffen=1;return}const c=a,bar=4*BEAT,k=Math.max(1,Math.ceil((c.currentTime+.12-T0)/bar)),t=T0+k*bar;
   gU=c.createGain();gU.gain.setValueAtTime(0,t);gU.gain.linearRampToValueAtTime(.24,t+1);gU.connect(c.destination);sU=quelle(buf[1],true,gU,t)}
+ /* Sturz: kleiner Knall, Musik bricht ab; erst nach dem Wegdruecken des Startbildschirms geht sie wieder los (beide Spuren zusammen auf Beat 1) */
+ function sturz(){if(!T0||aus||pause)return;pause=1;try{const c=a,t=c.currentTime;[gO,gU].forEach(g=>{if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t,.04)}});
+  const o=sO,u=sU;sO=sU=null;setTimeout(()=>{[o,u].forEach(q=>{try{q&&q.stop()}catch(e){}})},400);
+  const g=c.createGain();g.gain.value=.7;g.connect(c.destination);quelle(buf[3],false,g,t)}catch(e){}}
+ function weiter(){if(!pause){unten();return}pause=0;if(aus)return;const c=a;T0=c.currentTime+.08;
+  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26,T0+.3);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
+  gU=c.createGain();gU.gain.setValueAtTime(0,T0);gU.gain.linearRampToValueAtTime(.24,T0+.3);gU.connect(c.destination);sU=quelle(buf[1],true,gU,T0)}
  function stopp(){if(aus)return;aus=1;try{const t=a.currentTime;[gO,gU,gG].forEach(g=>{if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t,.2)}});
   setTimeout(()=>{[sO,sU,sG].forEach(q=>{try{q&&q.stop()}catch(e){}});[gO,gU,gG].forEach(g=>{try{g&&g.disconnect()}catch(e){}})},900)}catch(e){}}
  addEventListener("pagehide",stopp);
- return{ctx,laden,start,unten,stopp,get geteilt(){return !!teil},get T0(){return T0},get laeuft(){return laeuft}}})();
+ return{ctx,laden,start,unten,sturz,weiter,stopp,get geteilt(){return !!teil},get T0(){return T0},get laeuft(){return laeuft}}})();
 /* Eroeffnung "VOR EINEM JAHR" beginnt erst, wenn der Ton bereit ist: Story = sofort, Menue = nach "Bitte tippen" */
 function startJahr(){if(startJahr.ok)return;startJahr.ok=1;document.body.classList.add("ton");jahrUhr=setTimeout(jahrVorbei,6000)}
 {Ton.laden();
@@ -302,12 +309,12 @@ document.getElementById("querOk").addEventListener("click",()=>document.getEleme
 addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("orientationchange",()=>{neutral=null});
 if(screen.orientation)screen.orientation.addEventListener("change",()=>{neutral=null});
-function los(){vollbild();kalOn=0;kalibriert=true;kalEl.style.display="none";if(!warte)return;warte=0;Ton.unten();traum=0;jahr=0;clearTimeout(jahrUhr);clearInterval(tipper);traumEl.style.display="none";startEl.style.display="none"}
+function los(){vollbild();kalOn=0;kalibriert=true;kalEl.style.display="none";if(!warte)return;warte=0;Ton.weiter();traum=0;jahr=0;clearTimeout(jahrUhr);clearInterval(tipper);traumEl.style.display="none";startEl.style.display="none"}
 startEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();los()});
 function step(dt){
  leuteStep(dt);if(warte)return;
  if(S.intro){anlauf(dt);return}
- if(S.tot){S.tot+=dt;if(S.sturz)bahnSturz(dt);if(S.tot>3){const sturz=S.sturz;neu();if(sturz){warte=1;startEl.style.display=""}}return}
+ if(S.tot){if(S.sturz&&!S.knall){S.knall=1;Ton.sturz()}S.tot+=dt;if(S.sturz)bahnSturz(dt);if(S.tot>3){const sturz=S.sturz;neu();if(sturz){warte=1;startEl.style.display=""}}return}
  S.since+=dt;S.msgT-=dt;
  if(S.fertig){endeStep(dt);return}
  if(S.fertig){S.v=Math.max(0,S.v-5*dt)}else{S.zeit+=dt;S.roll=S.foot===null?S.roll-dt:0;if(S.roll<=0)S.v=Math.max(0,S.v-(.9+S.v*.17)*dt)}
