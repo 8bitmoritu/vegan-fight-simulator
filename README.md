@@ -10,6 +10,7 @@ Seit 10.12.2026 ist dieses Repository der maßgebliche Stand. Die Dateien im cla
 ## Arbeitsweise
 - Änderungen gehen nur in den Branch `test`. `main` wird erst auf ausdrückliche Ansage aktualisiert.
 - Reihenfolge: 1. aktuellen Stand von `test` holen, 2. nur die Datei des Levels in `src/` ändern (Gemeinsames steht in `src/kern.txt` und betrifft alle Level), 3. `index.html` neu bauen (`bauen.py`, dann `bauen_test.py`), 4. alles zusammen hochladen.
+- Schrift: überall die Pixelschrift `VFSPixel` (5x7, fett, Umlaute). Sie liegt als `fonts/pixel.b64` (WOFF) im Repo, gebaut mit `python3 fonts/pixel_bauen.py` (braucht `pip install fonttools`); im Quelltext steht nur `@@FONT@@`, `bauen.py`/`bauen_test.py` setzen sie ein. Für Text in Canvas gilt: Schriftgröße 10 oder 20 px (1 bzw. 2 Bildschirmpixel pro Schriftpixel), Koordinaten ganzzahlig.
 - Neue Sounds: eigene `.b64`-Datei in `sounds/`, im Quelltext nur der Platzhalter `@@SND:name@@`; im 8-Bit-Stil der vorhandenen Sounds (mono, 11025 Hz, 4 Bit).
 - Getestet wird über die `index.html` in diesem Branch.
 

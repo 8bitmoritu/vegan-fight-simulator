@@ -9,7 +9,9 @@ k=lies(R+'level/klassenzimmer.html')
 k=ers(k,'run++;redet=false;c.style.display="none";c2.style.display="none"}','run++;redet=false;c.style.display="none";c2.style.display="none";'+W+'}')
 k=k.replace('@@SND:beamer@@',lies(R+'sounds/beamer.b64').strip())
 k=ers(k,'<button id="go">','<button id="go" style="display:none">')
-f=lies(R+'level/fahrrad.html')
+FONT=lies(R+'fonts/pixel.b64').strip()
+k=k.replace('@@FONT@@',FONT)
+f=lies(R+'level/fahrrad.html').replace('@@FONT@@',FONT)
 for n_ in('rad_oben','rad_unten','rad_glitzer','rad_knall'):f=ers(f,'@@SND:'+n_+'@@',lies(R+'sounds/'+n_+'.b64').strip())
 f=ers(f,'Tippen für neuen Versuch','Tippen für weiter')
 f=ers(f,'k==="enter"&&S.fertig&&S.ende>E_FERTIG)neu()','k==="enter"&&S.fertig&&S.ende>E_FERTIG)'+W)
@@ -29,22 +31,23 @@ html=r'''<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Vegan Fight Simulator (Testfassung mit Menü)</title>
 <style>
+@font-face{font-family:VFSPixel;src:url(data:font/woff;base64,@@FONT@@) format("woff");font-weight:100 900;font-display:block}
 html,body{margin:0;height:100%;overflow:hidden}
-body{position:fixed;inset:0;height:auto;background:#141816;font-family:"Courier New",monospace}
+body{position:fixed;inset:0;height:auto;background:#141816;font-family:VFSPixel,"Courier New",monospace}
 iframe{display:block;border:0;width:100%;height:100%}
-#mbtn{position:fixed;top:6px;right:6px;z-index:2147483646;background:rgba(20,24,22,.78);color:#ffd54a;border:2px solid #ffd54a;border-radius:6px;font:bold 14px "Courier New",monospace;padding:4px 9px;cursor:pointer;opacity:.75}
+#mbtn{position:fixed;top:6px;right:6px;z-index:2147483646;background:rgba(20,24,22,.78);color:#ffd54a;border:2px solid #ffd54a;border-radius:6px;font:bold 14px VFSPixel,"Courier New",monospace;padding:4px 9px;cursor:pointer;opacity:.75}
 #mbtn:hover{opacity:1}
 #home{position:fixed;inset:0;z-index:2147483640;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:12px;box-sizing:border-box;background:#7fd0ff;overflow:hidden}
 #home.auf{display:flex}
 #hbg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 #titel{width:min(96vw,calc(36vh*2.18),900px);image-rendering:pixelated;display:block;position:relative}
 #hknoepfe{display:flex;flex-direction:column;gap:14px;width:min(80vw,340px);position:relative}
-#hknoepfe button{font:bold 20px "Courier New",monospace;letter-spacing:.08em;color:#141816;background:#ffd54a;border:4px solid #141816;box-shadow:0 5px 0 #7a4e00,0 0 0 3px #ffd54a;padding:14px 10px;cursor:pointer;text-transform:uppercase}
+#hknoepfe button{font:bold 20px VFSPixel,"Courier New",monospace;letter-spacing:.08em;color:#141816;background:#ffd54a;border:4px solid #141816;box-shadow:0 5px 0 #7a4e00,0 0 0 3px #ffd54a;padding:14px 10px;cursor:pointer;text-transform:uppercase}
 #hknoepfe button:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4e00,0 0 0 3px #ffd54a}
 #hknoepfe button.aus{background:#6b726c;color:#3a403b;box-shadow:0 5px 0 #353a36,0 0 0 3px #6b726c;cursor:not-allowed}
-#hhinweis{position:relative;min-height:1.4em;font:bold 14px "Courier New",monospace;color:#eef0e8;text-align:center}
-#hmute{position:absolute;right:10px;bottom:10px;z-index:3;font:bold 12px "Courier New",monospace;color:#141816;background:#fff;border:3px solid #141816;padding:5px 10px;cursor:pointer}
-#hgate{position:fixed;inset:0;z-index:2147483641;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:bold 20px "Courier New",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease}
+#hhinweis{position:relative;min-height:1.4em;font:bold 14px VFSPixel,"Courier New",monospace;color:#eef0e8;text-align:center}
+#hmute{position:absolute;right:10px;bottom:10px;z-index:3;font:bold 12px VFSPixel,"Courier New",monospace;color:#141816;background:#fff;border:3px solid #141816;padding:5px 10px;cursor:pointer}
+#hgate{position:fixed;inset:0;z-index:2147483641;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:bold 20px VFSPixel,"Courier New",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease}
 #hgate span{animation:bitteT 1.2s ease-in-out infinite alternate}
 @keyframes bitteT{from{opacity:.35}to{opacity:1}}
 #hgate.weg{opacity:0;pointer-events:none}
@@ -52,8 +55,8 @@ iframe{display:block;border:0;width:100%;height:100%}
 #hmini{position:absolute;inset:0;background:rgba(14,18,16,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:2}
 #hmini.auf{display:flex}
 @media (orientation:landscape) and (max-height:520px){#home{gap:2vh}#hknoepfe{flex-direction:row;width:min(88vw,640px);gap:12px}#hknoepfe button{flex:1;font-size:15px;padding:10px 6px}#titel{width:min(96vw,calc(52vh*2.18),900px)}}
-#hmini h2{margin:0;color:#ffd54a;font:bold 22px "Courier New",monospace}
-#hmini button{font:bold 18px "Courier New",monospace;color:#eef0e8;background:#1f2a24;border:3px solid #eef0e8;padding:10px 22px;cursor:pointer}
+#hmini h2{margin:0;color:#ffd54a;font:bold 22px VFSPixel,"Courier New",monospace}
+#hmini button{font:bold 18px VFSPixel,"Courier New",monospace;color:#eef0e8;background:#1f2a24;border:3px solid #eef0e8;padding:10px 22px;cursor:pointer}
 @media (orientation:landscape){iframe{width:calc(100% - 40px)}#mbtn{font-size:0;width:32px;padding:3px 0}#mbtn::before{content:"☰";font-size:16px}}
 @media (orientation:portrait){iframe{height:calc(100% - 40px);margin-top:40px}}
 #menue{position:fixed;inset:0;z-index:2147483647;background:rgba(14,18,16,.97);color:#eef0e8;display:none;overflow:auto;padding:18px;box-sizing:border-box}
@@ -62,12 +65,12 @@ iframe{display:block;border:0;width:100%;height:100%}
 #menue p{margin:0 0 14px;font-size:13px;color:#9aa49c}
 #menue h2{font-size:13px;color:#8ed8d0;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.08em}
 .raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-width:900px}
-.raster button{font:bold 15px "Courier New",monospace;color:#eef0e8;background:#1f2a24;border:2px solid #eef0e8;border-radius:6px;padding:10px;text-align:left;cursor:pointer}
+.raster button{font:bold 15px VFSPixel,"Courier New",monospace;color:#eef0e8;background:#1f2a24;border:2px solid #eef0e8;border-radius:6px;padding:10px;text-align:left;cursor:pointer}
 .raster button:hover{background:#2c3d34;border-color:#ffd54a}
 .raster button small{display:block;font-weight:normal;color:#9aa49c;margin-top:3px;font-size:12px}
-#zhome{position:sticky;top:0;float:right;margin-right:8px;font:bold 14px "Courier New",monospace;color:#ffd54a;background:#141816;border:2px solid #ffd54a;border-radius:6px;padding:6px 12px;cursor:pointer}
-#zu{position:sticky;top:0;float:right;font:bold 14px "Courier New",monospace;color:#141816;background:#ffd54a;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
-</style>
+#zhome{position:sticky;top:0;float:right;margin-right:8px;font:bold 14px VFSPixel,"Courier New",monospace;color:#ffd54a;background:#141816;border:2px solid #ffd54a;border-radius:6px;padding:6px 12px;cursor:pointer}
+#zu{position:sticky;top:0;float:right;font:bold 14px VFSPixel,"Courier New",monospace;color:#141816;background:#ffd54a;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+</style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head><body>
 <button id="mbtn" type="button" title="Hauptmenü (Esc)">☰ Menü</button>
 <div id="hfade"></div><div id="hgate"><span>Bitte tippen</span></div><div id="home"><canvas id="hbg" width="160" height="100"></canvas><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div><button type="button" id="hmute"></button>
@@ -219,6 +222,7 @@ zeigeHome();
 </script>
 </body></html>
 '''
+html=html.replace('@@FONT@@',FONT)
 html=html.replace('@@SND:klick@@',lies(R+'sounds/klick.b64').strip())
 html=html.replace('@@SND:musik_start@@',lies(R+'sounds/musik_start.b64').strip())
 schreib('/home/claude/neu/index_test.html',html)

@@ -7,12 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fahrrad Minigame</title>
-<style>
-body{margin:0;background:#141816;color:#eef0e8;font:bold 15px "Courier New",monospace;display:flex;flex-direction:column;align-items:center;padding:8px;user-select:none;-webkit-user-select:none}
+<style>@font-face{font-family:VFSPixel;src:url(data:font/woff;base64,@@FONT@@) format("woff");font-weight:100 900;font-display:block}
+body{margin:0;background:#141816;color:#eef0e8;font:bold 15px VFSPixel,"Courier New",monospace;display:flex;flex-direction:column;align-items:center;padding:8px;user-select:none;-webkit-user-select:none}
 #b{position:relative;width:min(100%,760px);aspect-ratio:8/5;border:3px solid #eef0e8;touch-action:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .p{position:absolute;bottom:8px;display:flex;gap:8px}
-.p button{width:clamp(44px,10vw,66px);height:clamp(44px,10vw,66px);border-radius:50%;border:3px solid #eef0e8;background:rgba(0,0,0,.55);color:#eef0e8;font:bold 22px "Courier New",monospace;touch-action:none;cursor:pointer;padding:0}
+.p button{width:clamp(44px,10vw,66px);height:clamp(44px,10vw,66px);border-radius:50%;border:3px solid #eef0e8;background:rgba(0,0,0,.55);color:#eef0e8;font:bold 22px VFSPixel,"Courier New",monospace;touch-action:none;cursor:pointer;padding:0}
 
 #b{container-type:inline-size}
 #start{position:absolute;inset:0;z-index:2;cursor:pointer;font-size:clamp(8px,2.4cqw,17px);line-height:1.25;text-align:center;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
@@ -31,7 +31,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 @keyframes schweben{to{transform:translate(9cqw,-4cqw) scale(1.25)}}
 #traum b{position:absolute;width:4px;height:4px;background:#fff;box-shadow:0 0 8px 3px #fff6c8;animation:funkeln 1.8s ease-in-out infinite alternate}
 @keyframes funkeln{from{opacity:.1}}
-#jahr{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font:bold clamp(16px,7cqw,54px) Courier New,monospace;letter-spacing:.08em;transition:opacity .7s}
+#jahr{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font:bold clamp(16px,7cqw,54px) VFSPixel,Courier New,monospace;letter-spacing:.08em;transition:opacity .7s}
 #jahr span{animation:jahr 6s ease-in-out both}
 body:not(.ton) #jahr span,body:not(.ton) #jahr u{animation-play-state:paused}
 @keyframes jahr{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
@@ -82,7 +82,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
  #quer.weg{display:none}
  @keyframes dreh{to{transform:rotate(-90deg)}}
 }
-</style>
+</style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head>
 <body>
 <div id="quer"><span>📱</span>Bitte das Handy quer halten<button type="button" id="querOk">Trotzdem spielen</button></div>
@@ -271,7 +271,7 @@ function startJahr(){if(startJahr.ok)return;startJahr.ok=1;document.body.classLi
  if(Ton.ctx()&&Ton.geteilt){Promise.race([Ton.laden(),new Promise(r=>setTimeout(r,2000))]).then(()=>{Ton.start();startJahr()})}
  else if(!Ton.ctx()){startJahr()}
  else{const st=document.createElement("style");st.textContent="@keyframes bitteT{from{opacity:.35}to{opacity:1}}";document.head.appendChild(st);
-  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px \"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
+  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px VFSPixel,\"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
   o.innerHTML='<span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span>';
   let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;e.stopPropagation();
    ["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));Ton.start();startJahr();o.style.pointerEvents="none";o.style.opacity="0";setTimeout(()=>o.remove(),1000)};
@@ -602,10 +602,10 @@ function chat(){const t=S.ende,R=(x,y,w,h,f)=>re(x,y,w,h,f),x=96,w=128;
  for(let i=0;i<40;i++)R(x+6+(i*47)%116,40+(i*31)%122,2,2,"#ddd4c8");
  const getippt=NACHRICHT.slice(0,Math.max(0,Math.floor((t-E_TIPP)*14))),weg=t>E_SENDEN;
  R(x,168,w,24,"#d8d2c8");R(x+4,171,100,18,"#fff");
- g.font="bold 10px Courier New";g.textAlign="left";g.textBaseline="middle";g.fillStyle="#222";
+ g.font="bold 10px VFSPixel,Courier New,monospace";g.textAlign="left";g.textBaseline="middle";g.fillStyle="#222";
  if(!weg){g.fillText(getippt,x+7,180);if(Math.floor(t*3)%2)R(x+7+g.measureText(getippt).width,175,1,10,"#222")}
  g.fillStyle=getippt&&!weg?"#1f9c6a":"#8a948f";g.beginPath();g.arc(x+115,180,9,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.moveTo(x+111,175);g.lineTo(x+121,180);g.lineTo(x+111,185);g.fill();
- if(weg){const y=142+Math.max(0,1-(t-E_SENDEN)*5)*20;R(x+14,y,110,22,"#c9f2b8");R(x+120,y+18,7,4,"#c9f2b8");g.font="bold 10px Courier New";g.fillStyle="#1a2a14";g.fillText(NACHRICHT,x+18,y+9);g.fillStyle="#2a8ad8";g.fillText("✓✓",x+106,y+17)}
+ if(weg){const y=142+Math.max(0,1-(t-E_SENDEN)*5)*20;R(x+14,y,110,22,"#c9f2b8");R(x+120,y+18,7,4,"#c9f2b8");g.font="bold 10px VFSPixel,Courier New,monospace";g.fillStyle="#1a2a14";g.fillText(NACHRICHT,x+18,y+9);g.fillStyle="#2a8ad8";g.fillText("✓✓",x+106,y+17)}
  if(t>E_FERTIG){R(0,0,W,H,"rgba(0,0,0,.7)");txt("GESCHAFFT!",W/2,70,26,"#7dff7a");txt(S.punkte+" Punkte",W/2,102,15,"#ffd54a");txt(S.zeit.toFixed(1)+" s",W/2,122,12,"#fff");txt("Tippen für neuen Versuch",W/2,150,11,"#fff")}}
 function endeUeber(){const t=S.ende;
  if(t<E_ZOOM+.3){if(t<E_ROLL+.4)txt("GESCHAFFT!",W/2,58,22+Math.sin(t*10)*2,"#7dff7a");
@@ -634,7 +634,7 @@ function rad(){if(S.intro){anlaufBild();return}
  g.restore()}
 function bogen(d){const a=P(-3.6,0,d),b=P(3.6,0,d),t=P(0,3.2,d),s=a[2];
  for(const q of[a,b])ln(q[0],q[1],q[0],t[1],Math.max(1,.18*s),"#ddd");
- re(a[0],t[1],b[0]-a[0],.7*s,"#e3182d");g.fillStyle="#fff";g.font="bold "+Math.max(4,.55*s)+"px Courier New";g.textAlign="center";g.textBaseline="middle";g.fillText("ZIEL",t[0],t[1]+.36*s)}
+ re(a[0],t[1],b[0]-a[0],.7*s,"#e3182d");g.fillStyle="#fff";g.font="bold "+Math.max(4,.55*s)+"px VFSPixel,Courier New,monospace";g.textAlign="center";g.textBaseline="middle";g.fillText("ZIEL",t[0],t[1]+.36*s)}
 /* Dinge hinter dem Horizont nur oberhalb der Bodenkante zeigen */
 function hinterKugel(d,fn){if(d<=DH){fn();return}g.save();const k=kante();g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,H);for(let i=k.length-1;i>=0;i--)g.lineTo(k[i][0],k[i][1]);g.lineTo(0,H);g.closePath();g.clip();fn();g.restore()}
 function gleisZeichnen(){
@@ -692,7 +692,7 @@ function zeichne(){g.save();
  if(S.tot&&S.sturz&&S.tot<.15)re(0,0,W,H,"rgba(255,255,255,.6)");
  if(warte)re(0,0,W,H,"rgba(0,0,0,.62)");
  if(S.fertig)endeUeber();else hud()}
-function txt(t,x,y,s,f,a="center"){g.font="bold "+s+"px Courier New";g.textAlign=a;g.textBaseline="middle";g.lineWidth=3;g.lineJoin="round";g.strokeStyle="#000";g.strokeText(t,x,y);g.fillStyle=f;g.fillText(t,x,y)}
+function txt(t,x,y,s,f,a="center"){const p=s<17?10:s<36?20:Math.round(s/10)*10;g.font="bold "+p+"px VFSPixel,Courier New,monospace";g.textBaseline="middle";g.textAlign="left";const w=g.measureText(t).width;let X=a==="center"?x-w/2:a==="right"?x-w:x;X=Math.round(X);y=Math.round(y);g.lineWidth=p/5;g.lineJoin="miter";g.miterLimit=4;g.strokeStyle="#000";g.strokeText(t,X,y);g.fillStyle=f;g.fillText(t,X,y)}
 /* pulsierender Schriftzug zur Kombo, je hoeher desto groesser */
 function komboBild(){const mal=malNehmen(S.combo);if(mal<2||S.tot||S.fertig||S.since>.9)return;
  const ultra=mal===10,puls=1+Math.sin(S.uhr*(ultra?18:11))*(ultra?.2:.13);

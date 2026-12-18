@@ -42,7 +42,8 @@ body{display:flex;justify-content:center;align-items:center}
 #menu small{display:block;opacity:.7;font-size:.8em}
 #again{grid-column:1/-1}
 canvas{image-rendering:pixelated;width:100%;height:auto;display:block}
-html,body{font-family:"Courier New",ui-monospace,monospace;font-weight:700}
+@font-face{font-family:VFSPixel;src:url(data:font/woff;base64,@@FONT@@) format("woff");font-weight:100 900;font-display:block}
+html,body{font-family:VFSPixel,"Courier New",ui-monospace,monospace;font-weight:700}
 #sEn{width:26%;right:11%;top:4%}#sPl{width:30%;left:9%;bottom:8%}
 #scene,#ui,.box,#menu button{border-radius:0}
 #scene{background:linear-gradient(var(--sky1) 0 55%,var(--ground) 55%)}
@@ -113,7 +114,7 @@ body{position:fixed;inset:0;height:auto}
 #world,#game{position:fixed;left:50%;top:calc(50% + (env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/2);transform-origin:50% 50%;transform:translate(-50%,-50%);padding:8px}
 body:not(.quer) #ui{min-height:230px}
 body.breit #world{width:692px;padding:8px 96px}
-body.breit #world .mute{position:absolute;right:6px;bottom:8px;width:84px;margin:0;font-size:11px;padding:4px 6px}
+body.breit #world .mute{position:absolute;right:6px;bottom:8px;width:auto;white-space:nowrap;margin:0;font-size:10px;padding:4px 6px}
 body.quer #game{width:734px}
 body.quer #scene{float:left;width:440px}
 body.quer #ui{float:right;width:270px;height:292px;margin:0;display:flex;flex-direction:column;min-height:0;overflow:auto}
@@ -122,7 +123,7 @@ body.quer #menu{padding:6px;gap:5px}
 body.quer #menu button{font-size:12px;padding:5px 3px}
 body.quer #game .mute{float:right;margin:6px 0 0;font-size:11px;padding:5px 10px}
 body.quer #intro b{font-size:22px}
-</style>
+</style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head>
 <body>
 <div id="world">
@@ -351,7 +352,7 @@ addEventListener("keyup",e=>{K[e.key.toLowerCase()]=0});
  const up=e=>{id=null;J.x=J.y=0;kn.style.transform=""};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up)}
 //@@TEIL 16
 function fadeTo(v,ms,cb){const f=$("#fade");f.style.transition="opacity "+ms+"ms";f.style.opacity=v;if(cb)setTimeout(cb,ms+40)}
-function labelTex(txt,w,h,bg,fg){const k=4,c=document.createElement("canvas");c.width=w*k;c.height=h*k;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;let fs=h*k*.72;g.font="bold "+fs+"px Arial,Helvetica,sans-serif";const mw=g.measureText(txt).width,lim=c.width*.92;if(mw>lim){fs*=lim/mw;g.font="bold "+fs+"px Arial,Helvetica,sans-serif"}g.textAlign="center";g.textBaseline="middle";g.fillText(txt,c.width/2,c.height/2+fs*.04);const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.LinearFilter;return t}
+function labelTex(txt,w,h,bg,fg){const k=4,c=document.createElement("canvas");c.width=w*k;c.height=h*k;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;let fs=h*k*.72;g.font="bold "+fs+"px VFSPixel,Arial,Helvetica,sans-serif";const mw=g.measureText(txt).width,lim=c.width*.92;if(mw>lim){fs*=lim/mw;g.font="bold "+fs+"px VFSPixel,Arial,Helvetica,sans-serif"}g.textAlign="center";g.textBaseline="middle";g.fillText(txt,c.width/2,c.height/2+fs*.04);const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.LinearFilter;return t}
 function birdTex(goose){const c=document.createElement("canvas");c.width=24;c.height=24;const g=c.getContext("2d");
  if(goose){el(g,12,17,7,5,"#e4e4e0");px(g,10,7,4,10,"#e4e4e0");el(g,12,6,3,3,"#e4e4e0");px(g,9,6,3,2,"#f0a020");px(g,13,5,1,1,"#111");px(g,10,9,4,1,"#333")}
  else{el(g,12,16,7,5,"#8a6b3f");el(g,12,8,3.5,3.5,"#2f7a45");px(g,9,9,6,2,"#f0a020");px(g,11,7,1,1,"#111");px(g,13,7,1,1,"#111");px(g,9,11,6,1,"#fff")}
@@ -370,7 +371,7 @@ load();laura();
 function starteSpiel(){try{if(H0!==undefined||typeof THREE==="undefined")showBattle(H0||0,true);else if(location.hash==="#karlsaue"){showWorld(false);toPark()}else if(location.hash==="#bahn"){showWorld(false);startTram()}else showWorld(true)}catch(e){showErr(e);try{showBattle(0,true)}catch(e2){}}}
 /* Start erst nach einem Tippen: dann blendet der Schirm ein und Bild und Ton beginnen zusammen (Browser erlaubt Ton erst nach Tippen) */
 {const st=document.createElement("style");st.textContent="@keyframes bitteT{from{opacity:.35}to{opacity:1}}";document.head.appendChild(st);
- const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px \"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
+ const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px VFSPixel,\"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
  o.innerHTML='<span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span>';
  let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));entsperre();starteSpiel();o.style.pointerEvents="none";o.style.opacity="0";setTimeout(()=>o.remove(),1000)};
  document.body.appendChild(o);if(geteilterTon()){void o.offsetWidth;go({type:"auto"})}else ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}

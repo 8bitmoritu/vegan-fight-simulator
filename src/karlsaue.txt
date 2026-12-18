@@ -467,7 +467,7 @@ function parkChat(fertig){document.querySelectorAll(".parkChat").forEach(e=>e.re
  const T_WEISS=.4,T_BLENDE=1.2,T_TIPP=T_WEISS+T_BLENDE+.6,TEMPO=8,T_SEND=T_TIPP+ANTW_N/TEMPO+.35,T_ZOOM=T_SEND+2.2,T_ZEND=T_ZOOM+2.5,T_HALT=T_ZEND+.7,T_ENDE=T_HALT+.85,x=96,w=128,t0=performance.now();
  let skip=0,aus=0,ton=0,buch=0,sent=0;
  const R=(a,b,cw,ch,f)=>{g.fillStyle=f;g.fillRect(a,b,cw,ch)},
-  txt=(s,a,b,sz,f,al="center")=>{g.font="bold "+sz+"px Courier New";g.textAlign=al;g.textBaseline="middle";g.lineWidth=3;g.lineJoin="round";g.strokeStyle="#000";g.strokeText(s,a,b);g.fillStyle=f;g.fillText(s,a,b)},
+  txt=(s,a,b,sz,f,al="center")=>{const p=sz<17?10:sz<36?20:Math.round(sz/10)*10;g.font="bold "+p+"px VFSPixel,Courier New,monospace";g.textBaseline="middle";g.textAlign="left";const w=g.measureText(s).width;let X=al==="center"?a-w/2:al==="right"?a-w:a;X=Math.round(X);b=Math.round(b);g.lineWidth=p/5;g.lineJoin="miter";g.miterLimit=4;g.strokeStyle="#000";g.strokeText(s,X,b);g.fillStyle=f;g.fillText(s,X,b)},
   kreis=(a,b,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(a,b,r,0,7);g.fill()};
  const bild=t=>{
   R(0,0,320,200,"#101218");R(x-8,2,w+16,196,"#05060a");R(x-6,4,w+12,192,"#2a2d36");R(x,8,w,184,"#ece5dc");R(x+44,4,40,5,"#05060a");
@@ -475,7 +475,7 @@ function parkChat(fertig){document.querySelectorAll(".parkChat").forEach(e=>e.re
   txt("‹",x+8,21,16,"#fff");txt("Moritz",x+39,21,12,"#fff","left");
   for(let i=0;i<40;i++)R(x+6+(i*47)%116,40+(i*31)%122,2,2,"#ddd4c8");
   const weg=t>=T_SEND,rutsch=weg?Math.max(0,1-(t-T_SEND)*5):1,yM=116+26*rutsch;
-  g.font="bold 10px Courier New";g.textAlign="left";g.textBaseline="middle";
+  g.font="bold 10px VFSPixel,Courier New,monospace";g.textAlign="left";g.textBaseline="middle";
   /* Moritz' Nachricht: Laura bekommt sie, also weiss und links */
   R(x+4,yM,110,22,"#fff");R(x+1,yM+18,7,4,"#fff");g.fillStyle="#1a2a14";g.fillText("bin gleich da :)",x+8,yM+9);
   /* Laura tippt in die Eingabeleiste; langer Text laeuft nach links aus dem Feld */

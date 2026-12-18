@@ -103,7 +103,7 @@ function bahnWolke(){const w=$("#cloud");
  bilder.forEach((b,n)=>TRAM.T.push(setTimeout(()=>bilder.forEach((x,j)=>x.style.display=j===n?"block":"none"),n*400)))}
 // weisser Bildschirm nach dem Zoom in die Wolke
 function bahnWeiss(){let e=$("#tjahr");if(!e){e=document.createElement("div");e.id="tjahr";e.textContent="AUCH VOR EINEM JAHR";
-  e.style.cssText="position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center;text-align:center;background:#fff;color:#111;white-space:nowrap;font:bold clamp(14px,4.6vw,34px) Courier New,monospace;letter-spacing:.06em";$("#tramscene").appendChild(e)}return e}
+  e.style.cssText="position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center;text-align:center;background:#fff;color:#111;white-space:nowrap;font:bold clamp(14px,4.6vw,34px) VFSPixel,Courier New,monospace;letter-spacing:.06em";$("#tramscene").appendChild(e)}return e}
 function tramLoop(t){if(!TRAM)return;zeichneBahn(t-TRAM.t0);requestAnimationFrame(tramLoop)}
 function startTram(){MODE="tram";music(false);showBtn(null);document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");
  const ts=$("#tramscene"),tz=$("#tz");ts.style.display="block";tz.style.transition="none";tz.style.transform="scale(1)";tz.style.transformOrigin="75.7% 23.8%";$("#tbub").style.display="none";$("#cloud").style.display="none";bahnWeiss().style.display="none";
