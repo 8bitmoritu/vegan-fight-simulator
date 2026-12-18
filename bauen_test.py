@@ -10,6 +10,7 @@ k=ers(k,'run++;redet=false;c.style.display="none";c2.style.display="none"}','run
 k=k.replace('@@SND:beamer@@',lies(R+'sounds/beamer.b64').strip())
 k=ers(k,'<button id="go">','<button id="go" style="display:none">')
 f=lies(R+'level/fahrrad.html')
+for n_ in('rad_oben','rad_unten','rad_glitzer'):f=ers(f,'@@SND:'+n_+'@@',lies(R+'sounds/'+n_+'.b64').strip())
 f=ers(f,'Tippen für neuen Versuch','Tippen für weiter')
 f=ers(f,'k==="enter"&&S.fertig&&S.ende>E_FERTIG)neu()','k==="enter"&&S.fertig&&S.ende>E_FERTIG)'+W)
 f=ers(f,'{if(S.fertig&&S.ende>E_FERTIG)neu()});','{if(S.fertig&&S.ende>E_FERTIG)'+W+'});')
@@ -196,7 +197,7 @@ document.getElementById("hfahrrad").onclick=()=>{modus="mini";oeffne(1)};
 
 const menue=document.getElementById("menue");
 let KETTE=false;
-function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
+function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");if(e[3]===1)q=q.replace("<head>","<head><script>window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
 function oeffne(i,ein,kette){KETTE=!!kette;musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
  if(ein)n.addEventListener("load",()=>setTimeout(()=>{hf.style.transition="opacity 10s ease";hf.style.opacity="0";hf.style.pointerEvents="none"},3300));
  n.onload=()=>{n.focus();try{n.contentWindow.focus();n.contentWindow.addEventListener("keydown",k=>{if(k.key==="Escape")umschalten()})}catch(x){}};

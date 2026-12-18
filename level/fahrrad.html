@@ -33,6 +33,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 @keyframes funkeln{from{opacity:.1}}
 #jahr{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font:bold clamp(16px,7cqw,54px) Courier New,monospace;letter-spacing:.08em;transition:opacity .7s}
 #jahr span{animation:jahr 6s ease-in-out both}
+body:not(.ton) #jahr span,body:not(.ton) #jahr u{animation-play-state:paused}
 @keyframes jahr{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
 #jahr u{position:absolute;width:var(--g);height:var(--g);background:#fff6c8;opacity:0;filter:drop-shadow(0 0 4px #ffd54a);animation:glitzer 1.1s ease-in-out infinite;
  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
@@ -232,7 +233,42 @@ function weiterDenken(){if(!traum)return;if(jahr){jahrVorbei();return}
  if(zeichen<GEDANKEN[satz].length){clearInterval(tipper);zeichen=GEDANKEN[satz].length;schreib()}
  else if(++satz<GEDANKEN.length)neuerSatz();else{traum=0;traumEl.classList.add("weg");kalZeigen()}}
 traumEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();weiterDenken()});
-jahrUhr=setTimeout(jahrVorbei,6000);
+/* Musik: obere Spur (Schlagzeug-Loop, 32 Beats) ab "VOR EINEM JAHR" mit Glitzer, untere Spur (Klangteppich, 24 Beats) ab Spielstart.
+   Beide laufen mit genau 180 BPM; die untere setzt auf dem naechsten Takt (4 Beats) der oberen ein, also immer im selben Beat. */
+const RAD_OBEN="@@SND:rad_oben@@",RAD_UNTEN="@@SND:rad_unten@@",RAD_GLITZER="@@SND:rad_glitzer@@";
+const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0,laeuft=0,aus=0,gO=null,gU=null,gG=null,sO=null,sU=null,sG=null,untenOffen=0;
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
+ function ctx(){if(a)return a;try{const P=(window.VFS_KETTE&&window.parent!==window&&window.parent.mCtx)?window.parent:null;
+  if(P){const c=P.mCtx();if(c.state==="running"){a=c;teil=P;return a}}a=new(window.AudioContext||window.webkitAudioContext)()}catch(e){a=null}return a}
+ function dec(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Promise((ok,nok)=>{const p=a.decodeAudioData(u.buffer,ok,nok);if(p&&p.catch)p.catch(nok)})}
+ function laden(){if(bereit)return bereit;if(!ctx())return bereit=Promise.resolve(false);return bereit=Promise.resolve().then(()=>Promise.all([dec(RAD_OBEN),dec(RAD_UNTEN),dec(RAD_GLITZER)])).then(b=>{buf=b;return true},()=>false)}
+ function quelle(b,loop,g,t){const q=a.createBufferSource();q.buffer=b;q.loop=loop;q.connect(g);q.start(t);return q}
+ function beginne(){const c=a;T0=c.currentTime+.08;
+  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26,T0+2);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
+  gG=c.createGain();gG.gain.value=.5;gG.connect(c.destination);sG=quelle(buf[2],false,gG,T0+2*BEAT);
+  if(teil&&teil.fremdReg)teil.fremdReg(stopp);
+  if(untenOffen)unten()}
+ /* mit dem Tippen bzw. sofort (Story): Ton freischalten und starten */
+ function start(){if(laeuft)return;laeuft=1;const c=ctx();if(!c)return;const r=(c.state!=="running"&&c.resume)?c.resume():0;
+  Promise.all([laden(),r]).then(x=>{if(x[0]&&!aus)beginne()}).catch(()=>{})}
+ /* Spielstart: untere Spur auf dem naechsten Takt der oberen, sanft eingeblendet */
+ function unten(){if(sU)return;if(!T0){untenOffen=1;return}const c=a,bar=4*BEAT,k=Math.max(1,Math.ceil((c.currentTime+.12-T0)/bar)),t=T0+k*bar;
+  gU=c.createGain();gU.gain.setValueAtTime(0,t);gU.gain.linearRampToValueAtTime(.24,t+1);gU.connect(c.destination);sU=quelle(buf[1],true,gU,t)}
+ function stopp(){if(aus)return;aus=1;try{const t=a.currentTime;[gO,gU,gG].forEach(g=>{if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t,.2)}});
+  setTimeout(()=>{[sO,sU,sG].forEach(q=>{try{q&&q.stop()}catch(e){}});[gO,gU,gG].forEach(g=>{try{g&&g.disconnect()}catch(e){}})},900)}catch(e){}}
+ addEventListener("pagehide",stopp);
+ return{ctx,laden,start,unten,stopp,get geteilt(){return !!teil},get T0(){return T0},get laeuft(){return laeuft}}})();
+/* Eroeffnung "VOR EINEM JAHR" beginnt erst, wenn der Ton bereit ist: Story = sofort, Menue = nach "Bitte tippen" */
+function startJahr(){if(startJahr.ok)return;startJahr.ok=1;document.body.classList.add("ton");jahrUhr=setTimeout(jahrVorbei,6000)}
+{Ton.laden();
+ if(Ton.ctx()&&Ton.geteilt){Promise.race([Ton.laden(),new Promise(r=>setTimeout(r,2000))]).then(()=>{Ton.start();startJahr()})}
+ else if(!Ton.ctx()){startJahr()}
+ else{const st=document.createElement("style");st.textContent="@keyframes bitteT{from{opacity:.35}to{opacity:1}}";document.head.appendChild(st);
+  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px \"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
+  o.innerHTML='<span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span>';
+  let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;e.stopPropagation();
+   ["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));Ton.start();startJahr();o.style.pointerEvents="none";o.style.opacity="0";setTimeout(()=>o.remove(),1000)};
+  document.body.appendChild(o);["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}}
 const startEl=document.getElementById("start");
 const grob=matchMedia("(pointer:coarse)").matches;
 /* Handy: Bild (8:5) so gross wie moeglich, ganz im sichtbaren Bereich, nichts abgeschnitten */
@@ -266,7 +302,7 @@ document.getElementById("querOk").addEventListener("click",()=>document.getEleme
 addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("orientationchange",()=>{neutral=null});
 if(screen.orientation)screen.orientation.addEventListener("change",()=>{neutral=null});
-function los(){vollbild();kalOn=0;kalibriert=true;kalEl.style.display="none";if(!warte)return;warte=0;traum=0;jahr=0;clearTimeout(jahrUhr);clearInterval(tipper);traumEl.style.display="none";startEl.style.display="none"}
+function los(){vollbild();kalOn=0;kalibriert=true;kalEl.style.display="none";if(!warte)return;warte=0;Ton.unten();traum=0;jahr=0;clearTimeout(jahrUhr);clearInterval(tipper);traumEl.style.display="none";startEl.style.display="none"}
 startEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();los()});
 function step(dt){
  leuteStep(dt);if(warte)return;
@@ -680,7 +716,7 @@ addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(e.repeat)return;
  if(k==="arrowleft")lenk(-1);else if(k==="arrowright")lenk(1);else if(k==="a")tritt("L");else if(k==="d")tritt("R");else if(k==="enter"&&S.fertig&&S.ende>E_FERTIG)neu();else return;e.preventDefault()});
 document.getElementById("b").addEventListener("pointerdown",()=>{if(S.fertig&&S.ende>E_FERTIG)neu()});
 neu();requestAnimationFrame(frame);
-return{los,neu,tritt,lenk,step,zeichne,get S(){return S}}
+return{los,neu,tritt,lenk,step,zeichne,Ton,get S(){return S}}
 })();
 </script>
 </body>
