@@ -172,8 +172,9 @@ function raeumen(){const ab=S.z+DH+2,a=S.rail.filter(q=>q.z<ab),n=S.rail[a.lengt
  let{z,l}=a[a.length-1];if(z<ab+2){z=ab+2;a.push({z,l})}
  S.rail=weiter(weiter(a,S.z+SCHUTZ,true),ZIEL+40);
  S.park=S.park.filter(p=>p.z<ab||freiNeben(p.s,p.z))}
+let KHT=0; /* Kopfhoerer schon einmal aufgesetzt: bei neuen Versuchen behaelt Moritz sie auf */
 function neu(){halten=0;neuS();S.x=GX;S.camX=GX*.7}
-function neuS(){S={z:0,v:0,dir:0,x:0,camX:0,rail:gleise(),foot:null,since:9,msg:"",msgT:0,q:"#fff",combo:0,inRill:0,tot:0,fertig:0,kurbel:0,kurbelZiel:0,zeit:0,kreuz:kreuzungen(),park:null,bahn:null,bahnUhr:0,geraeumt:0,langsam:0,los:0,schnell:0,sturz:0,ende:0,e0:null,e1:0,ex:0,neig:0,punkte:0,uhr:0,leute:passanten(),intro:.001,roll:0,grund:""};S.park=parker(S.kreuz,freiNeben)}
+function neuS(){S={z:0,v:0,dir:0,x:0,camX:0,rail:gleise(),foot:null,since:9,msg:"",msgT:0,q:"#fff",combo:0,inRill:0,tot:0,fertig:0,kurbel:0,kurbelZiel:0,zeit:0,kreuz:kreuzungen(),park:null,bahn:null,bahnUhr:0,geraeumt:0,langsam:0,los:0,schnell:0,sturz:0,ende:0,e0:null,e1:0,ex:0,neig:0,punkte:0,uhr:0,leute:passanten(),intro:.001,roll:0,grund:"",kopf:KHT?9:0,kh:KHT};S.park=parker(S.kreuz,freiNeben)}
 /* Kombo: ab 5 Perfekten doppelt, ab 10 dreifach, ab 30 zehnfach */
 const malNehmen=c=>c>=30?10:c>=10?3:c>=5?2:1;
 /* Moritz tritt genau im Takt der Taps: jeder Tritt dreht die Kurbel eine halbe Umdrehung, der getretene Fuss steht dabei unten */
@@ -208,7 +209,9 @@ const parkt=()=>S.park.some(a=>S.z+.6>a.z&&S.z-.6<a.z+2.3&&Math.abs(S.x-a.s*2*LW
 /* Anlauf: auf dem Gehweg Schwung holen, aufsteigen, auf die Fahrbahn einschwenken */
 const LAUF=1.9,SPRUNG=2.6,START=3.8,GX=4.1;
 const weich=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
-function anlauf(dt){S.intro+=dt;const t=S.intro,v=1.8+(VMIN-1.8)*Math.min(1,t/SPRUNG);
+/* Vor dem Losfahren: Moritz setzt die schwarzen Kopfhoerer auf, dann wird die Musik laut */
+const KOPF=1.5,KH_T=.95;
+function anlauf(dt){if(S.kopf<KOPF){const a=S.kopf;S.kopf+=dt;if(a<KH_T&&S.kopf>=KH_T){S.kh=KHT=1;Ton.laut()}return}S.intro+=dt;const t=S.intro,v=1.8+(VMIN-1.8)*Math.min(1,t/SPRUNG);
  S.z+=v*dt;S.v=v;S.kurbel+=v*dt*1.6;S.x=GX*(1-weich((t-SPRUNG)/(START-SPRUNG)));S.camX=S.x*.7;
  if(t>=START){S.intro=0;S.kurbelZiel=S.kurbel;S.x=0;S.camX=0;S.v=VMIN;S.schnell=1;S.roll=2;S.msg="Tritt los: L oder R";S.msgT=2.5}}
 function leuteStep(dt){S.uhr+=dt;for(const p of S.leute){p.z+=p.sp*dt;
@@ -236,7 +239,7 @@ traumEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation(
 /* Musik: obere Spur (Schlagzeug-Loop, 32 Beats) ab "VOR EINEM JAHR" mit Glitzer, untere Spur (Klangteppich, 24 Beats) ab Spielstart.
    Beide laufen mit genau 180 BPM; die untere setzt auf dem naechsten Takt (4 Beats) der oberen ein, also immer im selben Beat. */
 const RAD_OBEN="@@SND:rad_oben@@",RAD_UNTEN="@@SND:rad_unten@@",RAD_GLITZER="@@SND:rad_glitzer@@",RAD_KNALL="@@SND:rad_knall@@";
-const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0,laeuft=0,aus=0,gO=null,gU=null,gG=null,sO=null,sU=null,sG=null,untenOffen=0,pause=0;
+const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0,vol=.6,uStart=0,laeuft=0,aus=0,gO=null,gU=null,gG=null,sO=null,sU=null,sG=null,untenOffen=0,pause=0;
  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
  function ctx(){if(a)return a;try{const P=(window.VFS_KETTE&&window.parent!==window&&window.parent.mCtx)?window.parent:null;
   if(P){const c=P.mCtx();if(c.state==="running"){a=c;teil=P;return a}}a=new(window.AudioContext||window.webkitAudioContext)()}catch(e){a=null}return a}
@@ -244,7 +247,7 @@ const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0
  function laden(){if(bereit)return bereit;if(!ctx())return bereit=Promise.resolve(false);return bereit=Promise.resolve().then(()=>Promise.all([dec(RAD_OBEN),dec(RAD_UNTEN),dec(RAD_GLITZER),dec(RAD_KNALL)])).then(b=>{buf=b;return true},()=>false)}
  function quelle(b,loop,g,t){const q=a.createBufferSource();q.buffer=b;q.loop=loop;q.connect(g);q.start(t);return q}
  function beginne(){const c=a;T0=c.currentTime+.08;
-  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26,T0+2);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
+  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26*vol,T0+2);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
   gG=c.createGain();gG.gain.value=.5;gG.connect(c.destination);sG=quelle(buf[2],false,gG,T0+2*BEAT);
   if(teil&&teil.fremdReg)teil.fremdReg(stopp);
   if(untenOffen)unten()}
@@ -253,18 +256,22 @@ const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0
   Promise.all([laden(),r]).then(x=>{if(x[0]&&!aus)beginne()}).catch(()=>{})}
  /* Spielstart: untere Spur auf dem naechsten Takt der oberen, sanft eingeblendet */
  function unten(){if(sU)return;if(!T0){untenOffen=1;return}const c=a,bar=4*BEAT,k=Math.max(1,Math.ceil((c.currentTime+.12-T0)/bar)),t=T0+k*bar;
-  gU=c.createGain();gU.gain.setValueAtTime(0,t);gU.gain.linearRampToValueAtTime(.24,t+1);gU.connect(c.destination);sU=quelle(buf[1],true,gU,t)}
+  uStart=t;gU=c.createGain();gU.gain.setValueAtTime(0,t);gU.gain.linearRampToValueAtTime(.24*vol,t+1);gU.connect(c.destination);sU=quelle(buf[1],true,gU,t)}
  /* Sturz: kleiner Knall, Musik bricht ab; erst nach dem Wegdruecken des Startbildschirms geht sie wieder los (beide Spuren zusammen auf Beat 1) */
  function sturz(){if(!T0||aus||pause)return;pause=1;try{const c=a,t=c.currentTime;[gO,gU].forEach(g=>{if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t,.04)}});
   const o=sO,u=sU;sO=sU=null;setTimeout(()=>{[o,u].forEach(q=>{try{q&&q.stop()}catch(e){}})},400);
   const g=c.createGain();g.gain.value=.7;g.connect(c.destination);quelle(buf[3],false,g,t)}catch(e){}}
  function weiter(){if(!pause){unten();return}pause=0;if(aus)return;const c=a;T0=c.currentTime+.08;
-  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26,T0+.3);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
-  gU=c.createGain();gU.gain.setValueAtTime(0,T0);gU.gain.linearRampToValueAtTime(.24,T0+.3);gU.connect(c.destination);sU=quelle(buf[1],true,gU,T0)}
+  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26*vol,T0+.3);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
+  uStart=T0;gU=c.createGain();gU.gain.setValueAtTime(0,T0);gU.gain.linearRampToValueAtTime(.24*vol,T0+.3);gU.connect(c.destination);sU=quelle(buf[1],true,gU,T0)}
+ /* Kopfhoerer sitzen: Musik wird auf volle Lautstaerke geholt */
+ function laut(){vol=1;if(!a||aus||pause)return;const t=a.currentTime;
+  if(gO){gO.gain.cancelScheduledValues(t);gO.gain.setValueAtTime(gO.gain.value,t);gO.gain.linearRampToValueAtTime(.26,t+.6)}
+  if(gU){gU.gain.cancelScheduledValues(t);if(t<uStart){gU.gain.setValueAtTime(0,uStart);gU.gain.linearRampToValueAtTime(.24,uStart+1)}else{gU.gain.setValueAtTime(gU.gain.value,t);gU.gain.linearRampToValueAtTime(.24,t+.6)}}}
  function stopp(){if(aus)return;aus=1;try{const t=a.currentTime;[gO,gU,gG].forEach(g=>{if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t,.2)}});
   setTimeout(()=>{[sO,sU,sG].forEach(q=>{try{q&&q.stop()}catch(e){}});[gO,gU,gG].forEach(g=>{try{g&&g.disconnect()}catch(e){}})},900)}catch(e){}}
  addEventListener("pagehide",stopp);
- return{ctx,laden,start,unten,sturz,weiter,stopp,get geteilt(){return !!teil},get T0(){return T0},get laeuft(){return laeuft}}})();
+ return{ctx,laden,start,unten,sturz,weiter,laut,stopp,get geteilt(){return !!teil},get T0(){return T0},get laeuft(){return laeuft}}})();
 /* Eroeffnung "VOR EINEM JAHR" beginnt erst, wenn der Ton bereit ist: Story = sofort, Menue = nach "Bitte tippen" */
 function startJahr(){if(startJahr.ok)return;startJahr.ok=1;document.body.classList.add("ton");jahrUhr=setTimeout(jahrVorbei,6000)}
 {Ton.laden();
@@ -343,9 +350,11 @@ function outline(c,[r,gr,b]){const w=c.canvas.width,h=c.canvas.height,a=c.getIma
  c.putImageData(new ImageData(o,w,h),0,0)}
 /* Linie aus Pixelbloecken, ohne Glaettung */
 function pl(c,x0,y0,x1,y1,w,f){const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))||1;for(let i=0;i<=n;i++)px(c,x0+(x1-x0)*i/n-w/2,y0+(y1-y0)*i/n-w/2,w,w,f)}
+/* schwarze Kopfhoerer von hinten: m = Kopfmitte, T = Oberkante der Haare, R = Zeichenfunktion, dy = Hoehe (fuer das Aufsetzen) */
+function kopfH(R,m,T,dy=0){const k="#16161a";T+=dy;R(m-5,T+1,10,1,k);R(m-7,T+2,2,5,k);R(m+5,T+2,2,5,k);R(m-9,T+6,4,7,k);R(m+5,T+6,4,7,k);R(m-9,T+8,1,4,"#3c3c46");R(m+8,T+8,1,4,"#3c3c46")}
 /* Moritz auf dem Rennrad von hinten, 8 Trittphasen */
 /* teil: "rad" oder "er" fuer die einzelnen Ebenen, ohne Angabe beides */
-const radBilder=teil=>[...Array(8)].map((_,n)=>tcv(48,64,c=>{const k=n/8*Math.PI*2,m=24;let ebene="rad";
+const radBilder=(teil,kh)=>[...Array(8)].map((_,n)=>tcv(48,64,c=>{const k=n/8*Math.PI*2,m=24;let ebene="rad";
  const an=()=>!teil||teil===ebene,R=(x,y,w,h,f)=>{if(an())px(c,x,y,w,h,f)},L=(a,b,d,e,w,f)=>{if(an())pl(c,a,b,d,e,w,f)};
  const w=Math.round(Math.sin(k));
  /* Rennbuegel */
@@ -369,8 +378,9 @@ const radBilder=teil=>[...Array(8)].map((_,n)=>tcv(48,64,c=>{const k=n/8*Math.PI
  R(22+w,17,4,4,"#d69f80");R(17+w,10,2,4,"#f0c3a4");R(29+w,10,2,4,"#f0c3a4");
  R(20+w,4,8,1,"#c4471f");R(19+w,5,10,1,"#c4471f");R(18+w,6,12,10,"#c4471f");R(19+w,16,10,2,"#c4471f");R(21+w,18,6,1,"#c4471f");
  R(21+w,8,1,7,"#96320f");R(26+w,9,1,8,"#96320f");R(23+w,6,4,1,"#dd6532");
+ if(kh)kopfH(R,24+w,4);
  outline(c,[30,24,22])}));
-const RADS=radBilder(),NUR_RAD=radBilder("rad"),NUR_ER=radBilder("er");
+const RADS=radBilder(),NUR_RAD=radBilder("rad"),NUR_ER=radBilder("er"),RADSk=radBilder(0,1),NUR_ERk=radBilder("er",1);
 /* Hausfassaden: Altbauten mit Stuck und Dach, dazwischen Nachkriegsbauten */
 const LADEN=["DÖNER","CAFÉ","BÄCKER","KIOSK","FRISEUR","APOTHEKE","BÜCHER","SPÄTI"];
 function haus_tex(i){const alt=i%4!==3,st=alt?3+i%2:4,h=st*20+(alt?40:24);
@@ -468,10 +478,10 @@ function bahnTeil(z0,z1,heck){const d0=Math.max(-2.2,z0-S.z),d1=z1-S.z;if(d1<=d0
 const WRACK=tcv(48,36,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),ring=(x,y)=>{for(let i=0;i<40;i++){const a=i/40*6.283;px(c,x+9*Math.cos(a)-1,y+9*Math.sin(a)-1,2,2,"#15161a")}L(x-7,y,x+7,y,1,"#c9ced4");L(x,y-7,x,y+7,1,"#c9ced4")};
  ring(11,23);ring(36,23);L(11,23,20,13,2,"#3a3d44");L(20,13,32,13,2,"#3a3d44");L(20,13,24,25,2,"#3a3d44");L(24,25,32,13,2,"#3a3d44");L(11,23,24,25,2,"#3a3d44");L(32,13,36,23,2,"#3a3d44");
  px(c,17,10,7,2,"#111114");L(32,13,34,8,2,"#222228");L(34,8,39,8,2,"#222228");L(39,8,39,13,2,"#222228");outline(c,[30,24,22])});
-const FLUG=tcv(48,56,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
+const flugBild=kh=>tcv(48,56,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
  L(20,34,12,50,6,"#18181c");L(28,34,37,49,6,"#18181c");R(8,48,8,5,"#2a2a2e");R(34,47,8,5,"#2a2a2e");
  R(16,18,16,18,"#80848a");R(23,19,1,16,"#5d6066");L(17,21,5,11,5,"#5d6066");L(31,21,43,11,5,"#5d6066");R(2,7,5,5,"#f0c3a4");R(41,7,5,5,"#f0c3a4");
- R(20,6,9,12,"#c4471f");R(18,8,13,8,"#c4471f");R(22,9,1,7,"#96320f");R(26,8,1,8,"#96320f");outline(c,[30,24,22])});
+ R(20,6,9,12,"#c4471f");R(18,8,13,8,"#c4471f");R(22,9,1,7,"#96320f");R(26,8,1,8,"#96320f");if(kh)kopfH(R,24,6);outline(c,[30,24,22])}),FLUG=flugBild(0),FLUGk=flugBild(1);
 const STERN=tcv(7,7,c=>{px(c,3,0,1,7,"#ffd54a");px(c,0,3,7,1,"#ffd54a");px(c,2,2,3,3,"#fff2a8")});
 function sturzBild(){const[sx,sy,s]=P(S.x,0,0),t=S.tot,e=Math.min(1,t/.8),M=1.75*s,R=S.x>0?-1:1;
  const bild=(img,x,y,h,w)=>{const b=h*img.width/img.height;g.save();g.translate(Math.round(x),Math.round(y));g.rotate(w);g.drawImage(img,-b/2,-h/2,b,h);g.restore()};
@@ -487,7 +497,7 @@ function sturzBild(){const[sx,sy,s]=P(S.x,0,0),t=S.tot,e=Math.min(1,t/.8),M=1.75
  const f=Math.min(1,t/.9),nach=t>.9&&t<1.2?Math.sin((t-.9)/.3*Math.PI)*8:0,
   mx=sx+R*f*48,my=sy-M*.45*(1-f)-Math.sin(f*Math.PI)*55-8*f-nach;
  g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(mx,sy-2,16+f*6,4,0,0,7);g.fill();
- bild(FLUG,mx,my,M*(.8-f*.12),R*f*(Math.PI*2+1.5));
+ bild(S.kh?FLUGk:FLUG,mx,my,M*(.8-f*.12),R*f*(Math.PI*2+1.5));
  if(t>1.1)for(let i=0;i<4;i++){const a=t*5+i*Math.PI/2;bild(STERN,mx+14+Math.cos(a)*14,my-14+Math.sin(a)*5,7,0)}}
 /* Rad ohne Fahrer und der laufende Moritz, beide von hinten */
 const LEER=tcv(48,64,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
@@ -495,7 +505,7 @@ const LEER=tcv(48,64,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=
  R(22,44,4,18,"#15161a");R(23,45,2,16,"#c9ced4");L(24,50,21,40,1,"#3a3d44");L(24,50,27,40,1,"#3a3d44");R(23,33,2,20,"#3a3d44");R(23,33,1,20,"#9aa0a8");
  L(24,49,16,52,1,"#9aa0a8");L(24,49,32,46,1,"#9aa0a8");R(13,52,6,3,"#ddd");R(29,45,6,3,"#ddd");R(21,34,6,3,"#111114");outline(c,[30,24,22])});
 /* Spurwechsel: Rad und Moritz etwa 30 Grad zur Fahrtrichtung gedreht (rechts; links gespiegelt) */
-const schraegBilder=nurRad=>[1,-1].map(dir=>[...Array(8)].map((_,n)=>tcv(64,64,c=>{if(dir<0){c.translate(64,0);c.scale(-1,1)}
+const schraegBilder=(nurRad,kh)=>[1,-1].map(dir=>[...Array(8)].map((_,n)=>tcv(64,64,c=>{if(dir<0){c.translate(64,0);c.scale(-1,1)}
  const k=n/8*Math.PI*2,L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
  const rad_=(x,y,a,b)=>{for(let i=0;i<48;i++){const q=i/48*6.283;R(x+a*Math.cos(q)-1,y+b*Math.sin(q)-1,2,2,"#15161a")}for(let i=0;i<4;i++){const q=k/2+i*Math.PI/4;L(x-(a-2)*Math.cos(q),y-(b-2)*Math.sin(q),x+(a-2)*Math.cos(q),y+(b-2)*Math.sin(q),1,"#8a9097")}};
  const bein=(hx,hy,x1,y1,x2,y2,f)=>{L(hx,hy,x1,y1,5,f);L(x1,y1,x2,y2-2,4,f);R(x2-3,y2-3,7,4,"#2a2a2e");R(x2-3,y2,7,1,"#d8d8d8")};
@@ -512,14 +522,16 @@ const schraegBilder=nurRad=>[1,-1].map(dir=>[...Array(8)].map((_,n)=>tcv(64,64,c
  L(44+w,22,47,26,3,"#5d6066");L(47,26,46,29,3,"#5d6066");R(44,29,4,3,"#f0c3a4");
  L(29+w,23,30,29,4,"#5d6066");L(30,29,31,31,3,"#5d6066");R(30,30,4,3,"#f0c3a4");
  const m=38+w;R(m-2,15,4,5,"#d69f80");R(m-4,3,8,1,"#c4471f");R(m-5,4,10,1,"#c4471f");R(m-6,5,12,10,"#c4471f");R(m-5,15,9,2,"#c4471f");R(m+5,9,2,5,"#f0c3a4");R(m-3,7,1,7,"#96320f");R(m+1,6,1,8,"#96320f");R(m-1,5,4,1,"#dd6532");
+ if(kh)kopfH(R,m,3);
  }
  outline(c,[30,24,22])})));
-const SCHRAEG=schraegBilder(false),SCHRAEG_LEER=schraegBilder(true);
+const SCHRAEG=schraegBilder(false),SCHRAEG_LEER=schraegBilder(true),SCHRAEGk=schraegBilder(false,1);
 /* Aufsteigen: Haende am Lenker, linker Fuss auf dem linken Pedal, rechts anschubsen,
    dann das rechte Bein ueber den Sattel. [Koerpermitte, rechter Fuss x, y, Knie x, y] */
 const AUF=[[17,16,61,18,48],[16,6,59,11,47],[17,11,53,10,43],   /* Anschwung */
  [20,6,40,13,36],[26,44,26,33,25],[31,43,47,43,35]];          /* Bein ueber den Sattel */
-const AUFB=AUF.map(([bx,fx,fy,kx,ky],n)=>tcv(64,64,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
+/* hand: 0 = Haende am Lenker, 1 = Haende am Kopf; hp: Kopfhoerer {dy}; oben: Platz ueber dem Kopf */
+const aufBild=([bx,fx,fy,kx,ky],n,hand=0,hp=null,oben=0)=>tcv(64,64+oben,c=>{c.translate(0,oben);const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
  const bein=(hx,hy,x1,y1,x2,y2)=>{L(hx,hy,x1,y1,6,"#18181c");L(x1,y1,x2,y2-2,5,"#18181c");R(x2-3,y2-3,7,4,"#2a2a2e");R(x2-3,y2,7,1,"#d8d8d8")};
  const t=tcv(64,64,d=>d.drawImage(LEER,8,0));c.drawImage(t,0,0);
  const links=()=>bein(bx-3,34,n<5?(n<3?24:bx+1):24,43,24,52);            /* linker Fuss auf dem Pedal */
@@ -528,10 +540,12 @@ const AUFB=AUF.map(([bx,fx,fy,kx,ky],n)=>tcv(64,64,c=>{const L=(a,b,d,e,w,f)=>pl
  const y0=n===1?1:0;
  for(let y=17;y<36;y++){const h=Math.round(9-(y-17)*.2),m=bx+Math.round((35-y)*.12);R(m-h,y+y0,h*2,1,"#80848a");R(m,y+y0,1,1,"#5d6066")}
  const m=bx+2;R(m-7,17+y0,4,1,"#a4a8ae");R(m+3,17+y0,4,1,"#a4a8ae");
- for(const[a,hx]of[[m-8,22],[m+8,42]]){L(a,20+y0,(a+hx)/2+(a<m?-3:3),27+y0,4,"#5d6066");L((a+hx)/2+(a<m?-3:3),27+y0,hx,31,3,"#5d6066");R(hx-2,30,4,3,"#f0c3a4")}
+ for(const[a,hx0]of[[m-8,22],[m+8,42]]){const hx=hx0+((a<m?m-11:m+11)-hx0)*hand,hy=31-23*hand,ex=(a+hx)/2+(a<m?-3:3),ey=27+y0+(hy-31)*.55;L(a,20+y0,ex,ey,4,"#5d6066");L(ex,ey,hx,hy,3,"#5d6066");R(hx-2,hy-1,4,3,"#f0c3a4")}
  R(m-2,13+y0,4,5,"#d69f80");R(m-4,y0,8,1,"#c4471f");R(m-5,1+y0,10,1,"#c4471f");R(m-6,2+y0,12,10,"#c4471f");R(m-5,12+y0,10,2,"#c4471f");R(m-3,4+y0,1,7,"#96320f");R(m+2,5+y0,1,8,"#96320f");R(m-1,2+y0,4,1,"#dd6532");
+ if(hp)kopfH(R,m,y0,hp.dy);
  if(n>=3)bein(bx+3,34,kx,ky,fx,fy);
- outline(c,[30,24,22])}));
+ outline(c,[30,24,22])});
+const AUFB=AUF.map((a,n)=>aufBild(a,n)),AUFBk=AUF.map((a,n)=>aufBild(a,n,0,{dy:0}));
 /* Passanten wie in der Koenigsstrasse */
 function person(seed,back){return tcv(48,64,g=>{
  const r=n=>{seed=(seed*9301+49297)%233280;return Math.floor(seed/233280*n)},R=(x,y,w,h,f)=>px(g,x,y,w,h,f);
@@ -585,7 +599,7 @@ const handyPunkt={x:W/2,y:H/2};
 function endeBild(){const[sx,sy,s]=P(S.x,0,0),h=1.75*s,w=h*3/4,t=S.ende,n=((Math.floor(S.kurbel/(Math.PI/4))%8)+8)%8;
  const bild=(img,x,b=w)=>g.drawImage(img,Math.round(x-b/2),Math.round(sy-h*62/64),Math.round(b),Math.round(h));
  g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(sx,sy,w*.45,w*.1,0,0,7);g.fill();
- if(t<E_ROLL){bild(RADS[n],sx);return}
+ if(t<E_ROLL){bild((S.kh?RADSk:RADS)[n],sx);return}
  bild(LEER,sx);
  const mx=sx-w*.78;g.beginPath();g.fillStyle="rgba(0,0,0,.3)";g.ellipse(mx,sy,w*.35,w*.08,0,0,7);g.fill();
  if(t<E_SCHLOSS){bild(HOCKT[t<E_SCHLOSS-.7?Math.floor(t*5)%2:0],mx);
@@ -610,12 +624,20 @@ function chat(){const t=S.ende,R=(x,y,w,h,f)=>re(x,y,w,h,f),x=96,w=128;
 function endeUeber(){const t=S.ende;
  if(t<E_ZOOM+.3){if(t<E_ROLL+.4)txt("GESCHAFFT!",W/2,58,22+Math.sin(t*10)*2,"#7dff7a");
   const a=(t-E_ZOOM+.3)/.6;if(a>0){g.globalAlpha=Math.min(1,a);chat();g.globalAlpha=1}}else chat()}
-function anlaufBild(){const[sx,sy,s]=P(S.x,0,0),h=1.75*s,t=S.intro;
+const kopfCache={};
+function kopfBild(){const[sx,sy,s]=P(S.x,0,0),h=1.75*s,t=S.kopf,w=h,OB=12;
+ let hand=0,hp=null;
+ if(t>=.25&&t<.7){hand=weich((t-.25)/.45)*1.3}else if(t>=.7&&t<KH_T){hand=1.3-.3*weich((t-.7)/(KH_T-.7))}else if(t>=KH_T&&t<1.15){hand=1}else if(t>=1.15){hand=1-weich((t-1.15)/(KOPF-1.15))}
+ if(t>=.25&&t<KH_T)hp={dy:Math.round(31-23*hand-9)};else if(t>=KH_T)hp={dy:0};
+ const key=Math.round(hand*30)+"|"+(hp?hp.dy:"-"),img=kopfCache[key]||(kopfCache[key]=aufBild(AUF[0],0,hand,hp,OB));
+ g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(sx-h*.08,sy,h*.34,h*.07,0,0,7);g.fill();
+ g.drawImage(img,Math.round(sx-w/2),Math.round(sy-h*62/64-OB*h/64),Math.round(w),Math.round(h*(64+OB)/64))}
+function anlaufBild(){if(S.kopf<KOPF){kopfBild();return}const[sx,sy,s]=P(S.x,0,0),h=1.75*s,t=S.intro;
  let img,w=h,hops=0;
- if(t<LAUF){const n=Math.floor(t*7)%4;img=AUFB[[0,1,2,1][n]];hops=n===1?0:h*.015}
- else if(t<SPRUNG){const u=(t-LAUF)/(SPRUNG-LAUF);img=AUFB[3+Math.min(2,Math.floor(u*3))];hops=Math.sin(u*Math.PI)*h*.04}
+ if(t<LAUF){const n=Math.floor(t*7)%4;img=(S.kh?AUFBk:AUFB)[[0,1,2,1][n]];hops=n===1?0:h*.015}
+ else if(t<SPRUNG){const u=(t-LAUF)/(SPRUNG-LAUF);img=(S.kh?AUFBk:AUFB)[3+Math.min(2,Math.floor(u*3))];hops=Math.sin(u*Math.PI)*h*.04}
  else{const n=((Math.floor(S.kurbel/(Math.PI/4))%8)+8)%8;
-  if(S.x>.15&&S.x<GX-.05)img=SCHRAEG[1][n];else{img=RADS[n];w=h*3/4}}
+  if(S.x>.15&&S.x<GX-.05)img=(S.kh?SCHRAEGk:SCHRAEG)[1][n];else{img=(S.kh?RADSk:RADS)[n];w=h*3/4}}
  g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(sx-(t<SPRUNG?h*.08:0),sy,h*.34,h*.07,0,0,7);g.fill();
  g.drawImage(img,Math.round(sx-w/2),Math.round(sy-h*62/64-hops),Math.round(w),Math.round(h))}
 function rad(){if(S.intro){anlaufBild();return}
@@ -627,10 +649,10 @@ function rad(){if(S.intro){anlaufBild();return}
  /* zu langsam: Moritz bleibt stehen und kippt zur Seite um (immer schneller), prallt auf, huepft kurz und bleibt liegen */
  const tt=S.tot,fall=tt?(S.x>0?-1:1)*(Math.PI/2*Math.min(1,tt/.75)**2-(tt>.75&&tt<.95?Math.sin((tt-.75)/.2*Math.PI)*.07:0)):0;
  g.rotate(tt?fall:Math.max(-.07,Math.min(.07,quer_*.035)));
- const schraeg=Math.abs(quer_)>.4&&!S.tot,img=schraeg?SCHRAEG[quer_>0?0:1][n]:RADS[n],b=schraeg?h:w;
+ const schraeg=Math.abs(quer_)>.4&&!S.tot,img=schraeg?(S.kh?SCHRAEGk:SCHRAEG)[quer_>0?0:1][n]:(S.kh?RADSk:RADS)[n],b=schraeg?h:w;
  const male=i=>g.drawImage(i,Math.round(-b/2),Math.round(-h*62/64),Math.round(b),Math.round(h));
  if(schraeg||S.tot)male(img);
- else{g.save();g.rotate(S.neig);male(NUR_RAD[n]);g.restore();male(NUR_ER[n])}
+ else{g.save();g.rotate(S.neig);male(NUR_RAD[n]);g.restore();male((S.kh?NUR_ERk:NUR_ER)[n])}
  g.restore()}
 function bogen(d){const a=P(-3.6,0,d),b=P(3.6,0,d),t=P(0,3.2,d),s=a[2];
  for(const q of[a,b])ln(q[0],q[1],q[0],t[1],Math.max(1,.18*s),"#ddd");
