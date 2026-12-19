@@ -64,7 +64,7 @@ function box(x0,x1,y0,y1,z0,z1,c,top,side,tex={}){
 /* Bild auf ein Viereck legen, ganz ohne Clipping (360 Clips pro Bild waren der Hauptgrund fuers Ruckeln):
    hohe Vierecke mit waagerechter Ober- und Unterkante (Boden, Seitenwaende) werden in waagerechte Streifen zerlegt, alles andere als eine einzige affine Abbildung */
 function quad(img,tl,tr,br,bl){const w=img.width,h=img.height,p=P(...tl),q=P(...tr),r=P(...br),s=P(...bl),hoch=Math.max(Math.abs(s[1]-p[1]),Math.abs(r[1]-q[1]));
- if(hoch>=40&&Math.abs(p[1]-q[1])<.75&&Math.abs(s[1]-r[1])<.75){
+ if(false&&Math.abs(p[1]-q[1])<.75&&Math.abs(s[1]-r[1])<.75){
   const L=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),N=Math.min(10,Math.ceil(hoch/8));let A=p,B=q;
   for(let j=1;j<=N;j++){const b=j/N,D=j===N?s:P(...L(tl,bl,b)),C=j===N?r:P(...L(tr,br,b)),y0=Math.round(A[1]),y1=Math.round(D[1]),x0=Math.round((A[0]+D[0])/2),x1=Math.round((B[0]+C[0])/2);
    if(y1!==y0&&x1>x0)g.drawImage(img,0,(j-1)/N*h,w,h/N,x0,Math.min(y0,y1),x1-x0,Math.abs(y1-y0));A=D;B=C}
@@ -279,11 +279,17 @@ function streifen(seed,kies){return tcv(480,20,(c,w,h)=>{let q=seed*7919+13;cons
  for(let n=0;n<60;n++){const x=R(w-4),y=R(h-2),k=E(["#8a5a2b","#a0713a","#6d4522","#b08a50"]);Q(k,x,y,3,2);Q(k,x+1,y-1,2,1);Q("#4a2f18",x+3,y+1,2,1)}
  for(let n=0;n<50;n++)Q("#f2f6f8",R(w),R(h))})}
 const GRAS=[1,2,3].map(n=>streifen(n,0)),KIES=streifen(9,1);
-function gras(i,z,z0,z1){quad(i<=0?KIES:GRAS[((i%3)+3)%3],[-30,0,z1],[30,0,z1],[30,0,z0],[-30,0,z0]);
+/* Boden: jede Bildschirmzeile bekommt genau ihre Texturzeile (perspektivisch richtig, ohne Streifen, die umspringen) */
+function boden(img,z0,z1){const w=img.width,h=img.height,c=-DIST*SN,zc=camZ-DIST*CS,Y0=H*.54,yOf=z=>{const dz=z-zc;return Y0-F*(c*CS+dz*SN)/(dz*CS-c*SN)};
+ const ya=Math.max(0,Math.round(yOf(z1))),yb=Math.min(H,Math.round(yOf(z0)));
+ for(let y=ya;y<yb;y++){const q=(Y0-y-.5)/F,dz=c*(CS+q*SN)/(q*CS-SN),dp=dz*CS-c*SN,t=(z1-(zc+dz))/(z1-z0),vy=Math.min(h-1,Math.max(0,Math.floor(t*h))),xa=Math.round(W/2+F*(-30-camX)/dp),xb=Math.round(W/2+F*(30-camX)/dp);
+  g.drawImage(img,0,vy,w,1,xa,y,xb-xa,1)}}
+function gras(i,z,z0,z1){boden(i<=0?KIES:GRAS[((i%3)+3)%3],z0,z1);
 }
 /* Schneefall ueber dem Park */
+/* Schnee gehoert zur Welt (nicht zum Bildschirm): rieselt senkrecht, bleibt beim Laufen an seinem Platz, Moritz springt durch ihn hindurch */
 let FLOCKEN=[];
-function flocken(){FLOCKEN=Array.from({length:Math.round(110*W*H/64000)},()=>({x:Math.random()*W,y:Math.random()*H,v:14+Math.random()*22,a:Math.random()*6,s:Math.random()<.25?2:1}))}
+function flocken(){FLOCKEN=Array.from({length:260},()=>({x:Math.random()*32,z:Math.random()*56,y:Math.random()*14,v:1.2+Math.random()*1.8,a:Math.random()*6,s:Math.random()<.25?2:1}))}
 const DK=tcv(24,24,c=>{el(c,12,16,7,5,"#8a6b3f");el(c,12,8,3.5,3.5,"#2f7a45");px(c,9,9,6,2,"#f0a020");px(c,11,7,1,1,"#111");px(c,13,7,1,1,"#111");px(c,9,11,6,1,"#fff")});
 function ente(d,z){const s=P(d.x,.02,z),w=Math.abs(P(d.x+.9,.02,z)[0]-P(d.x-.9,.02,z)[0]);g.save();g.translate(Math.round(s[0]),0);if(d.v>0)g.scale(-1,1);
  g.drawImage(DK,Math.round(-w/2),Math.round(s[1]-w*.85+Math.sin(tNow/400+d.x)),Math.round(w),Math.round(w));g.restore()}
@@ -331,7 +337,7 @@ function pfuetze(x,z){quad(MV,[x-2,0,z+.75],[x+2,0,z+.75],[x+2,0,z-.75],[x-2,0,z
 function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,W,H);
  const iz=m.fz+(m.z-m.fz)*m.k,ix=m.fx+(m.x-m.fx)*m.k,hi=Math.sin(PI*Math.min(1,m.k))*.9;
  const a=Math.max(-5,Math.floor(iz)-6),b=Math.floor(iz)+22;
- for(let i=b;i>=a;i--){const r=row(i),z=i*RD,z0=z-RD/2,z1=z+RD/2;
+ for(let i=b;i>=a;i--){const r=row(i),z=i*RD,z0=z-RD/2,z1=z+RD/2+.06;
   if(z<camZ-12)continue; /* Boden hinter der Kamera wuerde das Bild verzerren */
   if(r.t==="f")wasser(r,i,z,z0,z1);
   else if(r.t==="g"&&!r.u)gras(i,z,z0,z1);
@@ -355,7 +361,8 @@ function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,W,H);
     const x=ix,mz=iz*RD,u=Math.min(1,(tNow-tot)/700),s=P(x,.03,mz),hh=HREF,w=hh*3/4,img=m.vorn?MV:MB,vis=1-u;
     if(vis>.02)g.drawImage(img,0,0,img.width,img.height*vis,Math.round(s[0]-w/2),Math.round(s[1]-hh*vis),Math.round(w),Math.max(1,Math.round(hh*vis)));
     for(let q=0;q<3;q++){const e=(tNow-tot)/1000*1.6+q*.45,p=e%1.4;ring(x,mz,.5+p,Math.max(0,1-p/1.4))}}}
- if(!row(Math.round(iz)).u){g.fillStyle="#fff";g.globalAlpha=.9;for(const f of FLOCKEN)g.fillRect(Math.round(f.x+Math.sin(f.a+tNow/700)*4),Math.round(f.y),f.s,f.s);g.globalAlpha=1}
+ if(!row(Math.round(iz)).u){g.fillStyle="#fff";g.globalAlpha=.9;const fx=camX-16,fz=camZ-14;for(const f of FLOCKEN){const X=fx+(((f.x-fx)%32)+32)%32+Math.sin(f.a+tNow/900)*.4,Z=fz+(((f.z-fz)%56)+56)%56,q=P(X,f.y,Z);g.fillRect(Math.round(q[0]),Math.round(q[1]),f.s,f.s)}
+ g.globalAlpha=1}
  for(const h of herzen)herz(h);
  {let bz=-1,T;const ri=Math.round(iz);
   if(sprech>0&&!tot&&schritte<1&&row(0).l.includes(-STEP)){bz=0;T=["Mein Schatz, du musst doch","aufpassen, hier ist","überall Wasser!"]}
@@ -371,7 +378,7 @@ function tick(t){if(!an)return;requestAnimationFrame(tick);tNow=t;const dt=Math.
  const ci=Math.round(m.fz+(m.z-m.fz)*m.k)+5,n0=Math.max(0,ci-8),n1=Math.min(rows.length,ci+30); /* nur Reihen rund um Moritz bewegen (die Liste waechst mit jedem Schritt) */
  for(let n=n0;n<n1;n++){const r=rows[n];for(const v of r.v){v.x+=v.v*dt;if(v.x>r.W/2)v.x-=r.W;if(v.x<-r.W/2)v.x+=r.W}}
  const k0=m.k,tot0=tot;if(m.k<1)m.k=Math.min(1,m.k+dt/.17);
- for(const f of FLOCKEN){f.y+=f.v*dt;if(f.y>H){f.y-=H;f.x=Math.random()*W}}
+ for(const f of FLOCKEN){f.y-=f.v*dt;if(f.y<0)f.y+=14}
  for(let n=n0;n<n1;n++){const r=rows[n];if(r.du)for(const d of r.du){d.x+=d.v*dt;if(Math.abs(d.x)>14)d.v=-d.v}}
  Ton.enten(dt,m.fx+(m.x-m.fx)*m.k,m.fz+(m.z-m.fz)*m.k,rows,RD);
  sprech-=dt;for(const h of herzen)h.t+=dt;herzen=herzen.filter(h=>h.t<1.8);
