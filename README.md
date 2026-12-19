@@ -19,3 +19,7 @@ Seit 10.12.2026 ist dieses Repository der maßgebliche Stand. Die Dateien im cla
 
 Stand 09.12.2026 (Branch `test`): Karlsaue mit Sounds. Neue Sounds in `sounds/`: `musik_karlsaue` (startet mit dem Schriftzug), `handy_an`, `senden`, `tippen`, `gras`, `weg`
 (Schritte auf Wiese und auf Kiesweg, auch bei Spaziergängern in der Nähe). Alle im 8-Bit-Stil (mono, 11025 Hz, 4 Bit), nur `tippen` ist der Originalton.
+
+Stand 19.12.2026 (Branch `test`): Fahrrad mit Welt-Ton und Chat-Sounds. Neu in `sounds/`: `rad_bahn` (Schleife aus Rollen und Motorbrummen der Bahn, 8-Bit-Stil mit 4 Bit) und `tippen_hell` (`tippen` etwas höher und heller, wie das Original unbearbeitet).
+Die Bahn ist ab dem Warnzeichen zu hören: Lautstärke und Dumpfheit folgen dem Abstand, die Tonhöhe dem Doppler-Effekt (Spiel-Schallgeschwindigkeit `CS=100` in `level/fahrrad.html`), und neben einem parkenden Auto kommen kurze Spiegelungen dazu. Der Chat am Ende nutzt `handy_an`, `tippen_hell` und `senden`.
+Neue Sounds in `level/fahrrad.html` müssen in `bauen_test.py` in der Namensliste der Fahrrad-Sounds stehen.
