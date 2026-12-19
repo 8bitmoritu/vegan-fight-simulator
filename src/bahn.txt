@@ -106,7 +106,10 @@ function bahnWeiss(){let e=$("#tjahr");if(!e){e=document.createElement("div");e.
   e.style.cssText="position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center;text-align:center;background:#fff;color:#111;white-space:nowrap;font:bold clamp(14px,4.6vw,34px) VFSPixel,Courier New,monospace;letter-spacing:.06em";$("#tramscene").appendChild(e)}return e}
 /* Bahn-Geraeusch in der Bahn (rad_bahn, Funktionen und Ton aus koenigsstrasse.txt): setzt mit dem Anfahren ein (Szenenzeit 4000, wie das Bild draussen),
    wird mit dem Tempo schneller und lauter; mit den Kopfhoerern (ab 6000) klingt es gedaempfter. Szenenzeit u = echte Zeit * .65 */
-function tramRollen(ms){const a=btBereit();if(!a)return;const u=ms*.65,v=u<4000?0:u<6500?(u-4000)/2500:1,kopf=u<6000?0:u<6600?(u-6000)/600:1,t=a.currentTime;
+/* Lauras Schritte im Wagen, genau beim Auftreten im Laufbild (wie in drawTram: Bild = Szenenzeit/76; nach vorn Bild 1 und 3, zur Seite Bild 0 und 2) */
+function tramSchritt(u){if(u<1800||u>=5000){TRAM.bild=-1;return}const i=Math.floor(u/76)%4;if(i===TRAM.bild)return;const alt=TRAM.bild;TRAM.bild=i;
+ if(alt!==undefined&&alt!==-1&&(u<=3200?i%2===1:i%2===0))schrittTon("stein")}
+function tramRollen(ms){tramSchritt(ms*.65);const a=btBereit();if(!a)return;const u=ms*.65,v=u<4000?0:u<6500?(u-4000)/2500:1,kopf=u<6000?0:u<6600?(u-6000)/600:1,t=a.currentTime;
  if(v<=0)return;if(!BT.fahrt)BT.fahrt=bahnKette(a,BT.buf,BT.out);const s=BT.fahrt;
  s.q.playbackRate.setTargetAtTime(.8+.2*v,t,.1);s.tp.frequency.setTargetAtTime(900-480*kopf,t,.2);s.gn.gain.setTargetAtTime(v*(1-.4*kopf),t,.15)}
 function tramLoop(t){if(!TRAM){bahnTonAus();return}zeichneBahn(t-TRAM.t0);try{tramRollen(t-TRAM.t0)}catch(e){}requestAnimationFrame(tramLoop)}
