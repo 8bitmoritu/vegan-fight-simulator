@@ -40,8 +40,8 @@ const Ton=(()=>{let a=null,mg=null,cd=0;const B={};
   wasser(){spiel("wasser_plumps",.5,1)},
   kuss(){spiel("kuss",.5,1)},
   /* Enten: je naeher Moritz kommt, desto oefter und lauter quacken sie (und von der Seite, auf der sie schwimmen) */
-  enten(dt,ix,iz,rows,RD){if(!a)return;const RW=14;cd-=dt;
-   for(let n=0;n<rows.length;n++){const r=rows[n];if(!r.du||!r.du.length)continue;const dz=((n-5)-iz)*RD;if(Math.abs(dz)>=RW)continue;
+  enten(dt,ix,iz,rows,RD){if(!a)return;const RW=14,c=Math.round(iz)+5;cd-=dt;
+   for(let n=Math.max(0,c-7);n<Math.min(rows.length,c+8);n++){const r=rows[n];if(!r.du||!r.du.length)continue;const dz=((n-5)-iz)*RD;if(Math.abs(dz)>=RW)continue;
     for(const d of r.du){const di=Math.hypot(d.x-ix,dz);if(di>=RW){d.q=null;continue}
      if(d.q==null)d.q=.2+Math.random()*2.5;d.q-=dt*(1+(1-di/RW)*1.5);
      if(d.q<=0){d.q=2+Math.random()*3.5;if(cd<=0){cd=.4+Math.random()*.4;const v=.2*Math.pow(1-di/RW,1.6),rt=.85+Math.random()*.35,pan=Math.max(-.8,Math.min(.8,(d.x-ix)/10));
@@ -61,13 +61,15 @@ function box(x0,x1,y0,y1,z0,z1,c,top,side,tex={}){
  if(camX>x1){if(tex.r)quad(tex.r,[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[x1,y0,z0],tex.N||4);else poly([[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[x1,y0,z0]],side,"#1a1d22")}
  if(tex.t)quad(tex.t,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],tex.N||4);else poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],top,"#1a1d22");
  if(tex.s)quad(tex.s,[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[x0,y0,z0],tex.N||4);else poly([[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[x0,y0,z0]],c,"#1a1d22")}
-function tri(img,s,d){const[[a,b],[c,e],[f,h]]=s,[[A,B],[C,E],[Fx,H]]=d,den=(c-a)*(h-b)-(f-a)*(e-b);
- const m11=((C-A)*(h-b)-(Fx-A)*(e-b))/den,m21=((Fx-A)*(c-a)-(C-A)*(f-a))/den,m12=((E-B)*(h-b)-(H-B)*(e-b))/den,m22=((H-B)*(c-a)-(E-B)*(f-a))/den;
- g.save();const mx=(A+C+Fx)/3,my=(B+E+H)/3;g.beginPath();d.forEach(([x,y],i)=>{const l=Math.hypot(x-mx,y-my)||1,X=x+(x-mx)/l*.6,Y=y+(y-my)/l*.6;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.clip();
- g.setTransform(m11,m12,m21,m22,A-m11*a-m21*b,B-m12*a-m22*b);g.drawImage(img,0,0);g.restore()}
-function quad(img,tl,tr,br,bl,N=4){const w=img.width,h=img.height,L=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
- for(let j=0;j<N;j++){const a=j/N,b=(j+1)/N,p=P(...L(tl,bl,a)),q=P(...L(tr,br,a)),r=P(...L(tr,br,b)),s=P(...L(tl,bl,b));
-  tri(img,[[0,a*h],[w,a*h],[w,b*h]],[p,q,r]);tri(img,[[0,a*h],[w,b*h],[0,b*h]],[p,r,s])}}
+/* Bild auf ein Viereck legen, ganz ohne Clipping (360 Clips pro Bild waren der Hauptgrund fuers Ruckeln):
+   hohe Vierecke mit waagerechter Ober- und Unterkante (Boden, Seitenwaende) werden in waagerechte Streifen zerlegt, alles andere als eine einzige affine Abbildung */
+function quad(img,tl,tr,br,bl){const w=img.width,h=img.height,p=P(...tl),q=P(...tr),r=P(...br),s=P(...bl),hoch=Math.max(Math.abs(s[1]-p[1]),Math.abs(r[1]-q[1]));
+ if(hoch>=40&&Math.abs(p[1]-q[1])<.75&&Math.abs(s[1]-r[1])<.75){
+  const L=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),N=Math.min(10,Math.ceil(hoch/8));let A=p,B=q;
+  for(let j=1;j<=N;j++){const b=j/N,D=j===N?s:P(...L(tl,bl,b)),C=j===N?r:P(...L(tr,br,b)),y0=Math.round(A[1]),y1=Math.round(D[1]),x0=Math.round((A[0]+D[0])/2),x1=Math.round((B[0]+C[0])/2);
+   if(y1!==y0&&x1>x0)g.drawImage(img,0,(j-1)/N*h,w,h/N,x0,Math.min(y0,y1),x1-x0,Math.abs(y1-y0));A=D;B=C}
+  return}
+ g.setTransform((q[0]-p[0])/w,(q[1]-p[1])/w,(s[0]-p[0])/h,(s[1]-p[1])/h,p[0],p[1]);g.drawImage(img,0,0);g.setTransform(1,0,0,1,0,0)}
 /* Bahn: Texturen und Masse aus der Unteren Koenigsstrasse */
 const tcv=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);return c};
 const BL="#1b63c6",BLd="#124a99",TEAL="#8ed8d0",YEL="#f2b81c",GL="#25374d",GLh="#4a6f94",LED="#ff8a1e",STC={};
@@ -172,6 +174,7 @@ const LA=tcv(48,64,g=>{
  px(g,14,40,4,3,S);px(g,30,40,4,3,S);px(g,13,39,5,1,F);px(g,30,39,5,1,F);
  fell(19,25,3,3);fell(26,25,3,3);px(g,23,28,1,13,'#4a4a54');
  outline(g,[38,30,26])});
+const HREF=32; /* Moritz und Laura sind auf dem Bildschirm immer gleich gross (32 px hoch), egal wo sie stehen */
 const SW=50; /* ab dieser Reihe beginnt die Stadt */
 let puffer=null,trotzdem=false,tNow=0,szene=false,fprev="g",fc=0,sprech=0,bonus=0,herzen=[],rows,m,schritte,an=false,tot=0,last=0,bag=[],offen=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -199,7 +202,7 @@ function neu(){rows=[];bag=[];offen=[];szene=false;fprev="g";for(let i=-5;i<4;i+
  m={x:0,z:0,fx:0,fz:0,k:1,vorn:false,tod:""};puffer=null;herzen=[];bonus=0;sprech=6;schritte=0;tot=0;camX=0;camZ=CO}
 /* Lauras stehen zufaellig auf Inseln, Strassen und Schienen, ohne Kollision mit Fahrzeugen */
 function verteile(r){if(r.t==="f"&&r.mode==="r")return r; /* auf Floss-Reihen keine Lauras */
- const n=Math.random()<.4?0:Math.random()<.75?1:2;
+ const n=Math.random()<.7?0:Math.random()<.75?1:2; /* halb so oft wie vorher (vorher .4) */
  while(r.l.length<n){const x=(Math.floor(Math.random()*9)-4)*STEP;if(!r.l.includes(x))r.l.push(x)}
  if(r.t==="f")for(const x of r.l)if(!r.ly.some(q=>Math.abs(q-x)<.1))r.ly.push(x); /* auf Fluessen steht Laura auf einer Seerose */
  return r}
@@ -223,7 +226,7 @@ function schritt(dx,dz){if(!an||tot||m.k<1)return;const x=Math.round(m.x/STEP)*S
 /* rotes dickes Herz steigt in den Himmel */
 const HERZ=["..XXX...XXX..",".XRRRX.XRRRX.","XRWWRRXRRRRRX","XRWRRRRRRRRRX","XRRRRRRRRRRRX",".XRRRRRRRRRX.","..XRRRRRRRX..","...XRRRRRX...","....XRRRX....",".....XRX.....","......X......"];
 const HB=tcv(13,11,g=>HERZ.forEach((z,y)=>[...z].forEach((c,x)=>{if(c===".")return;g.fillStyle={X:"#5a0a10",R:"#e3182d",W:"#ffb3ba"}[c];g.fillRect(x,y,1,1)})));
-function herz(h){const s=P(h.x,2.6,h.z),w=26,x=s[0]+Math.sin(h.t*6)*4,y=s[1]-h.t*h.t*55-h.t*20;
+function herz(h){const f=P(h.x,0,h.z),s=[f[0],f[1]-HREF*2.6/2.8],w=26,x=s[0]+Math.sin(h.t*6)*4,y=s[1]-h.t*h.t*55-h.t*20;
  g.globalAlpha=Math.min(1,(1.8-h.t)*2);g.drawImage(HB,Math.round(x-w/2),Math.round(y-11),w,22);
  /* 50-Punkte-Zeichen steigt mit */
  ptxt("+50",Math.round(x+w/2+3),Math.round(y-3),1,"#ffd54a","#000");g.globalAlpha=1}
@@ -260,7 +263,7 @@ const LILYB=[0,1,2].map(v=>tcv(24,24,(c,w,h)=>{const R=rng(v*31+5),Q=(k,x,y,ww=1
 const LILY=LILYB.map(b=>Array.from({length:8},(_,k)=>tcv(24,24,c=>{c.imageSmoothingEnabled=false;c.translate(12,12);c.rotate(k*Math.PI/4);c.drawImage(b,-12,-12)})));
 function seerose(x,z){const L=.7,im=LILY[Math.abs(Math.round(x*10))%3][Math.abs(Math.round(x*7)+Math.round(z*3))%8];quad(im,[x-L,.03,z+L],[x+L,.03,z+L],[x+L,.03,z-L],[x-L,.03,z-L],2)}
 function wasser(r,i,z,z0,z1){const T=tNow/1000;flat(-30,30,z0,z1,"hsl(209,55%,"+(45+2*Math.sin(T/.9))+"%)");
- for(let k=-8;k<8;k++){const x=(((k*7.3+i*3.1+T*(.7+((i*13)&3)*.25))%48)+48)%48-24;flat(x,x+1.3,z+((k*5+i)%5-2)*.3-.04,z+((k*5+i)%5-2)*.3+.04,"#7fb6e8")}
+ g.fillStyle="#7fb6e8";for(let k=-8;k<8;k++){const x=(((k*7.3+i*3.1+T*(.7+((i*13)&3)*.25))%48)+48)%48-24;if(Math.abs(x+.65-camX)>15)continue;const zz=z+((k*5+i)%5-2)*.3,A=P(x,0,zz-.04),B=P(x+1.3,0,zz+.04);g.fillRect(Math.round(A[0]),Math.round(B[1]),Math.max(1,Math.round(B[0]-A[0])),Math.max(1,Math.round(A[1]-B[1])))}
  if((i>-5?row(i-1).t:"g")!=="f")flat(-30,30,z0,z0+.22,"#8a7a5a");if(row(i+1).t!=="f")flat(-30,30,z1-.22,z1,"#8a7a5a");
  for(const d of r.dc||[])treib(d,z,T);for(const lx of r.ly)seerose(lx,z)}
 /* Winterwiese und Kies wie in der Karlsaue: gemalte Streifen, die ueber eine Reihe gespannt werden */
@@ -333,8 +336,8 @@ function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,W,H);
   if(r.t==="f")wasser(r,i,z,z0,z1);
   else if(r.t==="g"&&!r.u)gras(i,z,z0,z1);
   else if(r.t==="g"){flat(-30,30,z0,z1,"#b9b6ae");}
-  else if(r.t==="s"){flat(-30,30,z0,z1,"#4a4d52");const o=row(i+1).t;if(o==="s")for(let x=-24;x<24;x+=3)flat(x,x+1.4,z1-.07,z1+.07,"#e8e8e0");else flat(-30,30,z1-.1,z1,"#c9c9c2")}
-  else{flat(-30,30,z0,z1,"#6a6e75");for(let x=-24;x<24;x+=1)flat(x,x+.35,z-.95,z+.95,"#555a61");for(const q of [-.7,.7])flat(-30,30,z+q-.07,z+q+.07,"#d0d3d8")}}
+  else if(r.t==="s"){flat(-30,30,z0,z1,"#4a4d52");const o=row(i+1).t;if(o==="s")for(let x=Math.floor((camX-16)/3)*3;x<camX+16;x+=3)flat(x,x+1.4,z1-.07,z1+.07,"#e8e8e0");else flat(-30,30,z1-.1,z1,"#c9c9c2")}
+  else{flat(-30,30,z0,z1,"#6a6e75");for(let x=Math.floor(camX-16);x<camX+16;x+=1)flat(x,x+.35,z-.95,z+.95,"#555a61");for(const q of [-.7,.7])flat(-30,30,z+q-.07,z+q+.07,"#d0d3d8")}}
  /* Fahrzeuge und Moritz von hinten nach vorne */
  for(let i=b;i>=a;i--){const r=row(i),z=i*RD;
   const mrow=Math.round(iz)===i;
@@ -342,14 +345,14 @@ function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,W,H);
   if(tot&&mrow&&m.tod==="a")pfuetze(ix,iz*RD);
    if(z>camZ-9.5){g.globalAlpha=i<Math.round(iz)?.35:1;for(const q of v)if(Math.abs(q.x-camX)<q.hl+18)(r.t==="b"?tram:r.t==="f"?floss:auto)(q,z);for(const q of r.tr||[])baum(q,z);if(r.bk)bank(r.bk.x,z);for(const d of r.du||[])ente(d,z);g.globalAlpha=1} /* nah an der Kamera nichts, hinter Moritz durchsichtig */
 
-  for(const lx of z>camZ-9.5?r.l:[]){const s=P(lx,0,z),h=P(lx,2.8,z),hh=s[1]-h[1],w=hh*3/4;
+  for(const lx of z>camZ-9.5?r.l:[]){const s=P(lx,0,z),hh=HREF,w=hh*3/4;
     g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(s[0],s[1],w*.38,w*.14,0,0,7);g.fill();
     g.drawImage(LA,Math.round(s[0]-w/2),Math.round(s[1]-hh),Math.round(w),Math.round(hh))}
-   if(mrow&&!tot){const x=ix,mz=iz*RD,st=stand(r,x),by=st?st.h:0,s=P(x,by,mz),k=P(x,hi+by,mz),h=P(x,hi+by+2.8,mz),hh=k[1]-h[1],w=hh*3/4;
+   if(mrow&&!tot){const x=ix,mz=iz*RD,st=stand(r,x),by=st?st.h:0,s=P(x,by,mz),k=P(x,hi+by,mz),hh=HREF,w=hh*3/4;
    g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(s[0],s[1],w*.38,w*.14,0,0,7);g.fill();
    g.drawImage(m.vorn?MV:MB,Math.round(k[0]-w/2),Math.round(k[1]-hh),Math.round(w),Math.round(hh))}
    else if(mrow&&m.tod==="w"){/* ertrunken: Moritz versinkt, Ringe laufen aus */
-    const x=ix,mz=iz*RD,u=Math.min(1,(tNow-tot)/700),s=P(x,.03,mz),h=P(x,2.83,mz),hh=s[1]-h[1],w=hh*3/4,img=m.vorn?MV:MB,vis=1-u;
+    const x=ix,mz=iz*RD,u=Math.min(1,(tNow-tot)/700),s=P(x,.03,mz),hh=HREF,w=hh*3/4,img=m.vorn?MV:MB,vis=1-u;
     if(vis>.02)g.drawImage(img,0,0,img.width,img.height*vis,Math.round(s[0]-w/2),Math.round(s[1]-hh*vis),Math.round(w),Math.max(1,Math.round(hh*vis)));
     for(let q=0;q<3;q++){const e=(tNow-tot)/1000*1.6+q*.45,p=e%1.4;ring(x,mz,.5+p,Math.max(0,1-p/1.4))}}}
  if(!row(Math.round(iz)).u){g.fillStyle="#fff";g.globalAlpha=.9;for(const f of FLOCKEN)g.fillRect(Math.round(f.x+Math.sin(f.a+tNow/700)*4),Math.round(f.y),f.s,f.s);g.globalAlpha=1}
@@ -358,17 +361,18 @@ function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,W,H);
   if(sprech>0&&!tot&&schritte<1&&row(0).l.includes(-STEP)){bz=0;T=["Mein Schatz, du musst doch","aufpassen, hier ist","überall Wasser!"]}
   else if(!tot&&rows.length-5>SW&&ri>=SW-1&&ri<=SW+1&&rows[SW+5].l.includes(-STEP)){bz=SW;T=["Mein Schatz, du musst doch","aufpassen, hier fahren","überall Bahnen!"]}
   if(bz>=0){/* Sprechblase */
-  const s=P(-STEP,2.9,bz*RD),bw=Math.max(...T.map(ftw))+12,bh=T.length*11+7,bx=Math.round(Math.max(4,Math.min(W-4-bw,s[0]-bw/2+30))),by=Math.round(s[1]-bh-10),sx=Math.round(s[0]);
+  const f=P(-STEP,0,bz*RD),s=[f[0],f[1]-HREF*2.9/2.8],bw=Math.max(...T.map(ftw))+12,bh=T.length*11+7,bx=Math.round(Math.max(4,Math.min(W-4-bw,s[0]-bw/2+30))),by=Math.round(s[1]-bh-10),sx=Math.round(s[0]);
   g.fillStyle="#000";g.fillRect(bx-2,by-2,bw+4,bh+4);g.fillRect(sx-7,by+bh,14,5);g.fillRect(sx-5,by+bh+5,10,3);g.fillRect(sx-3,by+bh+8,4,2);
   g.fillStyle="#fff";g.fillRect(bx,by,bw,bh);g.fillRect(sx-5,by+bh,10,3);g.fillRect(sx-3,by+bh+3,6,2);g.fillRect(sx-1,by+bh+5,2,2);
   T.forEach((t,i)=>ftxt(t,bx+6,by+4+i*11,"#000"))}}
  anzeige();
  if(tot){const tx=m.tod==="w"?"Blub blub blub, gleich nochmal!":"Autsch! Gleich nochmal ...",tl=ftw(tx),bw=tl+28,bx=Math.round(W/2-bw/2),by=Math.round(H*.36);g.fillStyle="#000";g.fillRect(bx,by,bw,28);g.fillStyle="#f2b81c";g.fillRect(bx+1,by+1,bw-2,26);g.fillStyle="#1a1d22";g.fillRect(bx+2,by+2,bw-4,24);ftxt(tx,Math.round(W/2-tl/2),by+9,"#fff")}}
 function tick(t){if(!an)return;requestAnimationFrame(tick);tNow=t;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(pausiert())return;
- for(const r of rows)for(const v of r.v){v.x+=v.v*dt;if(v.x>r.W/2)v.x-=r.W;if(v.x<-r.W/2)v.x+=r.W}
+ const ci=Math.round(m.fz+(m.z-m.fz)*m.k)+5,n0=Math.max(0,ci-8),n1=Math.min(rows.length,ci+30); /* nur Reihen rund um Moritz bewegen (die Liste waechst mit jedem Schritt) */
+ for(let n=n0;n<n1;n++){const r=rows[n];for(const v of r.v){v.x+=v.v*dt;if(v.x>r.W/2)v.x-=r.W;if(v.x<-r.W/2)v.x+=r.W}}
  const k0=m.k,tot0=tot;if(m.k<1)m.k=Math.min(1,m.k+dt/.17);
  for(const f of FLOCKEN){f.y+=f.v*dt;if(f.y>H){f.y-=H;f.x=Math.random()*W}}
- for(const r of rows)if(r.du)for(const d of r.du){d.x+=d.v*dt;if(Math.abs(d.x)>14)d.v=-d.v}
+ for(let n=n0;n<n1;n++){const r=rows[n];if(r.du)for(const d of r.du){d.x+=d.v*dt;if(Math.abs(d.x)>14)d.v=-d.v}}
  Ton.enten(dt,m.fx+(m.x-m.fx)*m.k,m.fz+(m.z-m.fz)*m.k,rows,RD);
  sprech-=dt;for(const h of herzen)h.t+=dt;herzen=herzen.filter(h=>h.t<1.8);
  const iz=m.fz+(m.z-m.fz)*m.k,ix=m.fx+(m.x-m.fx)*m.k;
