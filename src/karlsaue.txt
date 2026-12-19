@@ -518,9 +518,10 @@ SND.musik_karlsaue="@@SND:musik_karlsaue@@";
 SND.senden="@@SND:senden@@";
 async function sendTon(){try{const a=actx(),buf=await sbuf("senden"),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.8;s.connect(g);g.connect(MG);s.start()}catch(e){}}
 SND.handy_an="@@SND:handy_an@@";
-// Schritt-Sounds (8-Bit-Stil): "gras" auf der Wiese, "weg" (knirschend, wie kalter Kies) auf Kiesweg und Kiesstreifen
+// Schritt-Sounds (8-Bit-Stil): "gras" auf der Wiese, "weg" (knirschend, wie kalter Kies) auf Kiesweg und Kiesstreifen, "stein" (dumpf, steinig) auf der Steinplattform und in der Koenigsstrasse
 SND.gras="@@SND:gras@@";
 SND.weg="@@SND:weg@@";
+SND.stein="@@SND:stein@@";
 async function schrittTon(k,v=1){try{const a=actx(),buf=await sbuf(k),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.playbackRate.value=.94+Math.random()*.12;g.gain.value=.1*v;s.connect(g);g.connect(MG);s.start()}catch(e){}}
 // Spaziergaenger: Schrittsound wie bei Laura (Fuss setzt im selben Laufbild auf), nur hoerbar in der Naehe, mit der Entfernung leiser
 function laeuferSchritt(o,st,x,z){const geht=performance.now()-(st.t||-999)<=120,i=Math.floor((st.weg||0)/.7)%4;
@@ -608,7 +609,7 @@ function wBild(st,satz,x,z){const dx=x-(st.x??x),dz=z-(st.z??z),d=Math.hypot(dx,
     PK.lau.position.y=PP.y;let tex=wBild(wParkSt,wPark,PP.x,PP.z);
     /* Schritt-Sound genau beim Auftreten: Vorn/hinten setzt der Fuss in Bild 1 und 3 auf, von der Seite (und schraeg) in Bild 0 und 2 */
     {const st=wParkSt,geht=performance.now()-(st.t||-999)<=120,i=Math.floor((st.weg||0)/.7)%4;
-     if(!geht)PK.bild=-1;else if(i!==PK.bild){PK.bild=i;if((st.dir==='v'||st.dir==='h'?i%2===1:i%2===0)&&!PK.inP(PK.plp,PP.x,PP.z))schrittTon(PK.stein(PP.x,PP.z)?"weg":"gras")}}
+     if(!geht)PK.bild=-1;else if(i!==PK.bild){PK.bild=i;if((st.dir==='v'||st.dir==='h'?i%2===1:i%2===0))schrittTon(PK.inP(PK.plp,PP.x,PP.z)?"stein":PK.stein(PP.x,PP.z)?"weg":"gras")}}
    if(Object.values(wPark).some(l=>l[4]===tex))tex=atem(tex,0);PK.lau.material.map=PK.handyTex?atem(PK.handyTex,0):tex}
    zeichne(sc,cam)}};
  // Bahn: Laura geht Schritt fuer Schritt durch den Wagen

@@ -142,8 +142,8 @@ function tick0(t){if(MODE==="tram")return;if(MODE==="park"){parkTick(t);return}
   if(Math.abs(P.x-tr.x)<1.9&&Math.abs(P.z-tr.z)<tr.hl)P.x=tr.x+(P.x>=tr.x?1.9:-1.9)});
  clampP();w.hideB.forEach(b=>b.visible=!(w.cam.position.x<-8.5));
  w.lau.position.set(P.x,mv?Math.abs(Math.sin(t/110))*.25:0,P.z);w.sh[0].position.x=P.x;w.sh[0].position.z=P.z;
- /* Schritt-Sound: gleicher steiniger Ton wie in der Karlsaue (weg, schrittTon aus karlsaue.txt), bei jedem Aufsetzen des huepfenden Gehens */
- {const n=Math.floor(t/(110*Math.PI));if(!mv)w.stp=-1;else{if(w.stp>=0&&n!==w.stp&&typeof schrittTon==="function")schrittTon("weg");w.stp=n}}
+ /* Schritt-Sound: dumpf-steiniger Ton wie auf der Steinplattform der Karlsaue (stein, schrittTon aus karlsaue.txt), bei jedem Aufsetzen des huepfenden Gehens */
+ {const n=Math.floor(t/(110*Math.PI));if(!mv)w.stp=-1;else{if(w.stp>=0&&n!==w.stp&&typeof schrittTon==="function")schrittTon("stein");w.stp=n}}
  if(CUT&&CUT.shot>=3){const q=(t-CUT.t0-9000)/1000,k=CUT.k||0,a=1-Math.min(1,k*3);w.lau.position.y=Math.abs(Math.sin(q*3.2))*.5*a;w.lau.material.rotation=Math.sin(q*2.1)*.14*a;w.lau.scale.x=k>.2&&k<.6?3*Math.max(.05,Math.abs(Math.cos((k-.2)/.4*Math.PI))):3}else{w.lau.material.rotation=0;w.lau.scale.x=3}
  if(CUT)cutCam(t);else{w.cx+=(P.x-w.cx)*.12;w.cz+=(P.z-w.cz)*.12;
  w.zk=(w.zk||0)+((t<stopT?1:0)-(w.zk||0))*(1-Math.exp(-3.5*dt));
