@@ -53,6 +53,10 @@ iframe{display:block;border:0;width:100%;height:100%}
 #hgate span{animation:bitteT 1.2s ease-in-out infinite alternate}
 @keyframes bitteT{from{opacity:.35}to{opacity:1}}
 #hgate.weg{opacity:0;pointer-events:none}
+#hhint{position:absolute;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(90vw,460px);text-align:center;color:#ffd54a;font:bold 13px/1.5 VFSPixel,"Courier New",monospace;letter-spacing:.06em;pointer-events:none}
+#hhint svg{display:block;margin:0 auto 8px;width:40px;height:40px;fill:#ffd54a;shape-rendering:crispEdges;animation:hpfeil .9s ease-in-out infinite alternate}
+#hhint b{color:#eef0e8}
+@keyframes hpfeil{from{transform:translateY(6px)}to{transform:translateY(-4px)}}
 #hfade{position:fixed;inset:0;z-index:2147483642;background:#000;opacity:0;pointer-events:none}
 #hmini{position:absolute;inset:0;background:rgba(14,18,16,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:2}
 #hmini.auf{display:flex}
@@ -75,7 +79,7 @@ iframe{display:block;border:0;width:100%;height:100%}
 </style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head><body>
 <button id="mbtn" type="button" title="Hauptmenü (Esc)">☰ Menü</button>
-<div id="hfade"></div><div id="hgate"><span>Bitte tippen</span></div><div id="home"><canvas id="hbg" width="160" height="100"></canvas><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div><button type="button" id="hmute"></button>
+<div id="hfade"></div><div id="hgate"><div id="hhint"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v1H2zM1 3h7v1H1zM0 4h9v1H0zM3 5h3v4H3z"/></svg>Für mehr Immersion:<br><b>Blende die Symbolleiste deines Browsers aus.</b></div><span>Bitte tippen</span></div><div id="home"><canvas id="hbg" width="160" height="100"></canvas><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div><button type="button" id="hmute"></button>
 <div id="hmini"><h2>Minispiele</h2><button type="button" id="hfahrrad">Fahrrad</button><button type="button" id="hzurueck">Zurück</button></div></div>
 <div id="menue"><button id="zu" type="button">Weiter spielen ✕</button><button id="zhome" type="button">⌂ Startbildschirm</button>
 <h1>Hauptmenü</h1><p>Testfassung: jedes Level und jeden Kampf einzeln starten. Ein Klick startet das Level neu und frisch. Tastenkürzel: Esc.</p>
@@ -102,12 +106,12 @@ let nr=0,rahmen=null;
 /* Startbildschirm */
 /* Musik des Startbildschirms (Ton startet nach dem ersten Tippen, so erlaubt es der Browser) */
 const MSTART="@@SND:musik_start@@";
-let mAC=null,mBuf=null,mSrc=null,mGain=null,mWill=false,mStumm=false;
+let mAC=null,mBuf=null,mSrc=null,mGain=null,mWill=false,mStumm=false,GATE=1;   /* GATE: der Schirm "Bitte tippen" steht noch, dann gibt es noch keine Musik */
 try{mStumm=localStorage.getItem("laura-mute-home")==="1"}catch(x){}
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(x){}
 function mCtx(){if(!mAC){const C=window.AudioContext||window.webkitAudioContext;mAC=new C();mGain=mAC.createGain();mGain.gain.value=0;mGain.connect(mAC.destination)}return mAC}
 function mLade(){if(!mBuf){const b=atob(MSTART),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);mBuf=new Promise((ok,no)=>{const p=mCtx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return mBuf}
-async function musikAn(){mWill=true;try{kLade().catch(()=>{});const a=mCtx();if(a.state!=="running")a.resume();const buf=await mLade();if(!mWill||mSrc)return;mSrc=a.createBufferSource();mSrc.buffer=buf;mSrc.loop=true;mSrc.connect(mGain);mSrc.start();mGain.gain.cancelScheduledValues(a.currentTime);mGain.gain.setTargetAtTime(mStumm?0:.3,a.currentTime,.4)}catch(x){}}
+async function musikAn(){if(GATE){try{mLade().catch(()=>{});kLade().catch(()=>{})}catch(x){}return}mWill=true;try{kLade().catch(()=>{});const a=mCtx();if(a.state!=="running")a.resume();const buf=await mLade();if(!mWill||mSrc)return;mSrc=a.createBufferSource();mSrc.buffer=buf;mSrc.loop=true;mSrc.connect(mGain);mSrc.start();mGain.gain.cancelScheduledValues(a.currentTime);mGain.gain.setTargetAtTime(mStumm?0:.3,a.currentTime,.4)}catch(x){}}
 function musikAus(){mWill=false;if(!mSrc)return;const sr=mSrc;mSrc=null;try{mGain.gain.cancelScheduledValues(mAC.currentTime);mGain.gain.setTargetAtTime(0,mAC.currentTime,.15);setTimeout(()=>{try{sr.stop()}catch(x){}},700)}catch(x){}}
 function mTaste(){document.getElementById("hmute").textContent="Musik: "+(mStumm?"aus":"an")+" (M)"}
 function mUmschalten(){mStumm=!mStumm;try{localStorage.setItem("laura-mute-home",mStumm?"1":"0")}catch(x){}mTaste();if(mAC&&mSrc)mGain.gain.setTargetAtTime(mStumm?0:.3,mAC.currentTime,.2)}
@@ -223,7 +227,10 @@ addEventListener("keydown",e=>{if(e.key==="Escape")umschalten()});
 /* Nach Klassenzimmer und Fahrrad geht es von selbst weiter, wie im normalen Spiel */
 addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}const nx=WEITER[nr];if(nx===undefined)return;oeffne(nx,false,true)});
 const hgate=document.getElementById("hgate");
-{let weg=0;const gg=e=>{if(weg)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;weg=1;["click","touchend","keydown"].forEach(v=>removeEventListener(v,gg,true));if(mAC&&mAC.state!=="running")mAC.resume();if(!mSrc&&home.classList.contains("auf"))musikAn();hgate.classList.add("weg");setTimeout(()=>hgate.remove(),1000)};["click","touchend","keydown"].forEach(v=>addEventListener(v,gg,true))}
+/* Startschirm "Bitte tippen": zuerst geht der Schirm ganz weg, erst danach beginnt die Musik. Das Tippen gehoert nur dem Schirm. */
+{let weg=0;const gg=e=>{if(weg)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;weg=1;e.stopPropagation();if(e.type!=="keydown"&&e.cancelable)e.preventDefault();
+ ["click","touchend","keydown"].forEach(v=>removeEventListener(v,gg,true));try{const a=mCtx();if(a.state!=="running")a.resume()}catch(x){}   /* Ton freischalten: nur direkt im Tippen */
+ hgate.classList.add("weg");setTimeout(()=>{hgate.remove();GATE=0;if(home.classList.contains("auf")&&!mSrc)musikAn()},950)};["click","touchend","keydown"].forEach(v=>addEventListener(v,gg,true))}
 zeigeHome();
 </script>
 </body></html>

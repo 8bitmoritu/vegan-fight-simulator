@@ -315,8 +315,10 @@ function startJahr(){if(startJahr.ok)return;startJahr.ok=1;document.body.classLi
  else{const st=document.createElement("style");st.textContent="@keyframes bitteT{from{opacity:.35}to{opacity:1}}";document.head.appendChild(st);
   const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px VFSPixel,\"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
   o.innerHTML='<span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span>';
-  let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;e.stopPropagation();
-   ["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));Ton.start();startJahr();o.style.pointerEvents="none";o.style.opacity="0";setTimeout(()=>o.remove(),1000)};
+  /* Der Schirm geht zuerst ganz weg (er blendet ueber den schwarzen Eroeffnungsschirm aus); erst dann beginnen Musik und Inhalt. Das Tippen gehoert nur dem Schirm. */
+  let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;e.stopPropagation();if(e.type!=="keydown"&&e.cancelable)e.preventDefault();
+   ["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));const c=Ton.ctx();try{if(c&&c.state!=="running"&&c.resume)c.resume()}catch(x){}   /* Ton freischalten: nur direkt im Tippen */
+   o.style.pointerEvents="none";o.style.opacity="0";setTimeout(()=>{o.remove();Ton.start();startJahr()},950)};
   document.body.appendChild(o);["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}}
 const startEl=document.getElementById("start");
 const grob=matchMedia("(pointer:coarse)").matches;

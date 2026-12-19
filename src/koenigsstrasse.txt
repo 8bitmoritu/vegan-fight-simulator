@@ -129,6 +129,33 @@ function toStreet(){showBtn(null);MODE="street";music(true);BOARD=null;trig=fals
  last=performance.now();fadeTo(0,900)}
 const RECTS=[[-8,8,-160,24],[-24,-8,-94.4,-89.6],[-50,-24,-110,-84]];
 function clampP(){let bx=P.x,bz=P.z,bd=1e9;for(const [x0,x1,z0,z1] of RECTS){const qx=Math.max(x0,Math.min(x1,P.x)),qz=Math.max(z0,Math.min(z1,P.z)),d=(qx-P.x)**2+(qz-P.z)**2;if(d<bd){bd=d;bx=qx;bz=qz}}P.x=bx;P.z=bz}
+/* ===== Bahn-Geraeusch (gleicher Ton wie im Fahrrad-Level: rad_bahn, Schleife aus Rollen und Motorbrummen) =====
+   Jede fahrende Bahn hat eine eigene Schleife: Lautstaerke und Dumpfheit nach Abstand, Tonhoehe nach Doppler-Effekt (BT.CS = Schallgeschwindigkeit im Spiel,
+   so gewaehlt, dass der Effekt bei 6 Einheiten/s so deutlich ist wie bei der Bahn im Fahrrad-Level), Seite nach Lage. Eine stehende Bahn verstummt.
+   Hoert das Aktualisieren auf (Kampf, Bahnfahrt, Park), blendet der Ton nach 0,6 s aus. */
+SND.rad_bahn="@@SND:rad_bahn@@";
+const BT={CS:43,buf:null,lade:0,aus:0,out:null,s:new Map(),uhr:0,px:null,pz:null,vx:0,vz:0,fahrt:null};
+const btK=(lo,hi,x)=>Math.max(lo,Math.min(hi,x));
+function bahnKette(a,buf,aus){const q=a.createBufferSource(),tp=a.createBiquadFilter(),gn=a.createGain();q.buffer=buf;q.loop=true;tp.type="lowpass";tp.frequency.value=600;tp.Q.value=.5;gn.gain.value=0;
+ let pn=null;q.connect(tp);tp.connect(gn);if(a.createStereoPanner){pn=a.createStereoPanner();gn.connect(pn);pn.connect(aus)}else gn.connect(aus);q.start();return{q,tp,gn,pn}}
+function btBereit(){if(BT.aus)return null;const a=actx();if(!BT.buf){if(!BT.lade){BT.lade=1;sbuf("rad_bahn").then(b=>{BT.buf=b},()=>{BT.aus=1})}return null}
+ if(!BT.out){BT.out=a.createGain();BT.out.gain.value=.22;BT.out.connect(MG)}return a}
+function btWeg(s,a){try{const t=a.currentTime;s.gn.gain.cancelScheduledValues(t);s.gn.gain.setValueAtTime(s.gn.gain.value,t);s.gn.gain.setTargetAtTime(0,t,.1)}catch(e){}
+ setTimeout(()=>{try{s.q.stop()}catch(e){}[s.tp,s.gn,s.pn].forEach(n=>{try{n&&n.disconnect()}catch(e){}})},800)}
+function bahnTonAus(){clearTimeout(BT.uhr);BT.uhr=0;if(!BT.s.size&&!BT.fahrt)return;const a=AC;BT.px=null;
+ BT.s.forEach(s=>btWeg(s,a));BT.s.clear();if(BT.fahrt){btWeg(BT.fahrt,a);BT.fahrt=null}}
+/* Strasse: alle Bahnen der Koenigsstrasse, Hoerer ist Laura (P) */
+function bahnTon(w,dt){const a=btBereit();if(!a||!(dt>0))return;const t=a.currentTime;
+ if(BT.px!==null){const rx=(P.x-BT.px)/dt,rz=(P.z-BT.pz)/dt,k=Math.min(1,dt*8);if(Math.hypot(rx,rz)<14){BT.vx+=(rx-BT.vx)*k;BT.vz+=(rz-BT.vz)*k}else BT.vx=BT.vz=0}BT.px=P.x;BT.pz=P.z;
+ w.trams.forEach(tr=>{let v=0;if(tr.zl!==undefined){const r=(tr.z-tr.zl)/dt;if(Math.abs(r)<20)v=r}tr.zl=tr.z;tr.vs=(tr.vs||0)+(v-(tr.vs||0))*Math.min(1,dt*10);
+  const dx=tr.x-P.x,dz=tr.z-P.z,ab=Math.hypot(dx,dz)||1,ux=dx/ab,uz=dz/ab,
+   r=Math.hypot(Math.max(.5,Math.abs(dx)-1.1),Math.max(0,Math.abs(dz)-5.85)),     /* Abstand zur Bahn (Seite bzw. naechstes Ende; sie ist 11,7 lang) */
+   g=btK(0,1,Math.abs(tr.vs)/3)/(1+Math.pow(r/7,1.5));
+  let s=BT.s.get(tr);if(g<.03){if(s){s.still=(s.still||0)+dt;s.gn.gain.setTargetAtTime(0,t,.07);if(s.still>1.5){btWeg(s,a);BT.s.delete(tr)}}return}
+  if(!s){s=bahnKette(a,BT.buf,BT.out);BT.s.set(tr,s)}s.still=0;
+  s.q.playbackRate.setTargetAtTime(btK(.7,1.45,(BT.CS+BT.vx*ux+BT.vz*uz)/(BT.CS+tr.vs*uz)),t,.03);
+  s.tp.frequency.setTargetAtTime(btK(380,2400,2600/(1+r/7)),t,.05);s.gn.gain.setTargetAtTime(g,t,.07);if(s.pn)s.pn.pan.setTargetAtTime(btK(-.7,.7,dx/6),t,.1)});
+ clearTimeout(BT.uhr);BT.uhr=setTimeout(bahnTonAus,600)}
 function tick(t){raf=requestAnimationFrame(tick);try{tick0(t)}catch(e){showErr(e)}}
 function tick0(t){if(MODE==="tram")return;if(MODE==="park"){parkTick(t);return}
  const dt=Math.min(.05,(t-last)/1000),w=W;last=t;
@@ -140,10 +167,8 @@ function tick0(t){if(MODE==="tram")return;if(MODE==="park"){parkTick(t);return}
  w.en.forEach(e=>{if(!e.visible)return;const dx=P.x-e.position.x,dz=P.z-e.position.z,d=Math.hypot(dx,dz);if(d<1.3&&d>0){P.x=e.position.x+dx/d*1.3;P.z=e.position.z+dz/d*1.3}});
  w.trams.forEach(tr=>{if(BOARD&&tr.x===w.trams[1].x)return;tr.z+=tr.v*dt;if(tr.z<-165)tr.z=28;if(tr.z>28)tr.z=-165;tr.g.position.z=tr.z;
   if(Math.abs(P.x-tr.x)<1.9&&Math.abs(P.z-tr.z)<tr.hl)P.x=tr.x+(P.x>=tr.x?1.9:-1.9)});
- clampP();w.hideB.forEach(b=>b.visible=!(w.cam.position.x<-8.5));
+ clampP();w.hideB.forEach(b=>b.visible=!(w.cam.position.x<-8.5));try{bahnTon(w,dt)}catch(e){}
  w.lau.position.set(P.x,mv?Math.abs(Math.sin(t/110))*.25:0,P.z);w.sh[0].position.x=P.x;w.sh[0].position.z=P.z;
- /* Schritt-Sound: dumpf-steiniger Ton wie auf der Steinplattform der Karlsaue (stein, schrittTon aus karlsaue.txt), bei jedem Aufsetzen des huepfenden Gehens */
- {const n=Math.floor(t/(110*Math.PI));if(!mv)w.stp=-1;else{if(w.stp>=0&&n!==w.stp&&typeof schrittTon==="function")schrittTon("stein");w.stp=n}}
  if(CUT&&CUT.shot>=3){const q=(t-CUT.t0-9000)/1000,k=CUT.k||0,a=1-Math.min(1,k*3);w.lau.position.y=Math.abs(Math.sin(q*3.2))*.5*a;w.lau.material.rotation=Math.sin(q*2.1)*.14*a;w.lau.scale.x=k>.2&&k<.6?3*Math.max(.05,Math.abs(Math.cos((k-.2)/.4*Math.PI))):3}else{w.lau.material.rotation=0;w.lau.scale.x=3}
  if(CUT)cutCam(t);else{w.cx+=(P.x-w.cx)*.12;w.cz+=(P.z-w.cz)*.12;
  w.zk=(w.zk||0)+((t<stopT?1:0)-(w.zk||0))*(1-Math.exp(-3.5*dt));

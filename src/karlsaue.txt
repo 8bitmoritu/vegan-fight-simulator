@@ -537,6 +537,14 @@ function laeuferSchritt(o,st,x,z){const geht=performance.now()-(st.t||-999)<=120
  if(!geht){o.fr=-1;return}if(i===o.fr)return;o.fr=i;
  if(!(st.dir==='v'||st.dir==='h'?i%2===1:i%2===0))return;
  const d=Math.hypot(x-PP.x,z-PP.z);if(d<16)schrittTon("weg",Math.pow(1-d/16,1.5))}
+// Koenigsstrasse: Schritt-Sound genau zum Laufbild. Laura und die Passanten wechseln ihre Laufbilder nach der zurueckgelegten Strecke (Laura) bzw. nach ihrem Tempo (Passanten); der Ton haengt am Bildwechsel und ist damit immer so schnell wie die Animation.
+// Laura: st = Laufzustand aus wBild; Fuss setzt vorn/hinten in Bild 1 und 3 auf, von der Seite (und schraeg) in Bild 0 und 2
+function schrittNachBild(st,k,v){const geht=performance.now()-(st.t||-999)<=120,i=Math.floor((st.weg||0)/.7)%4;
+ if(!geht){st.bild=-1;return}if(i===st.bild)return;st.bild=i;
+ if(st.dir==='v'||st.dir==='h'?i%2===1:i%2===0)schrittTon(k,v)}
+// Passanten (gehen nur vorn/hinten): Schritt bei Bild 1 und 3, nur in der Naehe von Laura hoerbar und mit dem Abstand leiser
+function passantSchritt(n,i){const alt=n.bild;n.bild=i;if(MODE!=="street"||alt===undefined||alt===i||i%2!==1)return;
+ const d=Math.hypot(n.m.position.x-P.x,n.m.position.z-P.z);if(d<16)schrittTon("stein",Math.pow(1-d/16,1.5))}
 // Tipp-Sound: bei jedem Buchstaben (Originalton, nur Stille vorn abgeschnitten)
 SND.tippen="@@SND:tippen@@";
 // Moritz redet (Sprechblase an der Bank): Grundsound im 8-Bit-Stil, auf die Laenge des Textes gekuerzt (laenger als der Sound: geloopt), weich ein- und ausgeblendet
@@ -608,12 +616,12 @@ function wBild(st,satz,x,z){const dx=x-(st.x??x),dz=z-(st.z??z),d=Math.hypot(dx,
   R.render=(sc,cam)=>{
    if(sc===W.sc){
     if(!CUT&&W.lau.visible){if(!wStr){laura();const c=wCv();c.getContext("2d").drawImage($("#cPl"),0,0);wStr=wSatz(c,lauraBack(),W_LAURA)}
-     W.lau.position.y=0;let tex=wBild(wLauraSt,wStr,P.x,P.z);if(Object.values(wStr).some(l=>l[4]===tex))tex=atem(tex,0);W.lau.material.map=tex}
+     W.lau.position.y=0;let tex=wBild(wLauraSt,wStr,P.x,P.z);if(MODE==="street")schrittNachBild(wLauraSt,"stein");if(Object.values(wStr).some(l=>l[4]===tex))tex=atem(tex,0);W.lau.material.map=tex}
     W.en.forEach((m,k)=>{m.position.y=0;const q=m.material.userData||(m.material.userData={});q.ruhe=q.ruhe||m.material.map;m.material.map=atem(q.ruhe,k*2+1)});
     W.npcs.forEach((n,i)=>{if(!n.hop)n.m.position.y=0;
      if(n.hop||!n.sp){const a=n.m.material,t=atem(a.map,i*1.3);if(t!==a.map)n.m.material=a.atemM||(a.atemM=new THREE.SpriteMaterial({map:t,transparent:true,alphaTest:.1}));return}
      let e=wLeute.get(n.f);if(!e){const s=wSatz(n.f.map.image,n.b.map.image,wPerson((i%12)*37+5)),mat=a=>a.map(t=>new THREE.SpriteMaterial({map:t,transparent:true,alphaTest:.1}));e={v:mat(s.v),h:mat(s.h)};wLeute.set(n.f,e)}
-     const vorn=!((n.sp<0)&&performance.now()>=n.until);n.m.material=e[vorn?'v':'h'][Math.floor(performance.now()*Math.abs(n.sp)/700+i)%4]})}
+     const vorn=!((n.sp<0)&&performance.now()>=n.until);const bild=Math.floor(performance.now()*Math.abs(n.sp)/700+i)%4;n.m.material=e[vorn?'v':'h'][bild];passantSchritt(n,bild)})}
    else if(PK&&sc===PK.sc){if(!wPark)wPark=kopfSchnee(wSatz(PK.lauF.image,PK.lauB.image,W_WINTER));
     PK.lau.position.y=PP.y;let tex=wBild(wParkSt,wPark,PP.x,PP.z);
     /* Schritt-Sound genau beim Auftreten: Vorn/hinten setzt der Fuss in Bild 1 und 3 auf, von der Seite (und schraeg) in Bild 0 und 2 */

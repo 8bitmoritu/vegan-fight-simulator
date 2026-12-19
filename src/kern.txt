@@ -375,12 +375,19 @@ async function flee(){if(busy)return;busy=true;menu(false);await say("Laura flie
 const H0={"#herbert":0,"#dietrich":1,"#lars":2}[location.hash];
 load();laura();
 function starteSpiel(){try{if(H0!==undefined||typeof THREE==="undefined")showBattle(H0||0,true);else if(location.hash==="#karlsaue"){showWorld(false);toPark()}else if(location.hash==="#bahn"){showWorld(false);startTram()}else showWorld(true)}catch(e){showErr(e);try{showBattle(0,true)}catch(e2){}}}
-/* Start erst nach einem Tippen: dann blendet der Schirm ein und Bild und Ton beginnen zusammen (Browser erlaubt Ton erst nach Tippen) */
+/* Start erst nach einem Tippen (Browser erlaubt Ton erst nach Tippen). Der Schirm geht zuerst ganz weg; erst dann beginnen Musik und Inhalt, aus Schwarz eingeblendet.
+   Das Tippen, das den Schirm wegnimmt, gehoert nur dem Schirm und geht nicht ans Spiel weiter (sonst wuerde z. B. Enter gleich die Anfangsszene ueberspringen). */
 {const st=document.createElement("style");st.textContent="@keyframes bitteT{from{opacity:.35}to{opacity:1}}";document.head.appendChild(st);
  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px VFSPixel,\"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
- o.innerHTML='<span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span>';
- let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));entsperre();starteSpiel();o.style.pointerEvents="none";o.style.opacity="0";setTimeout(()=>o.remove(),1000)};
- document.body.appendChild(o);if(geteilterTon()){void o.offsetWidth;go({type:"auto"})}else ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}
+ o.innerHTML='<div style="transition:opacity .4s ease"><span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span></div>';
+ let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;
+  if(e.stopPropagation){e.stopPropagation();if(e.type!=="keydown"&&e.cancelable)e.preventDefault()}
+  ["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));entsperre();o.style.pointerEvents="none";
+  if(e.type==="auto"){starteSpiel();o.style.opacity="0";setTimeout(()=>o.remove(),1000);return}   /* Story-Kette: Ton laeuft schon, kein Schirm noetig */
+  o.firstChild.style.opacity="0";
+  setTimeout(()=>{const f=$("#fade");f.style.transition="none";f.style.opacity="1";void f.offsetWidth;o.remove();starteSpiel();
+   if($("#world").style.display!=="block")f.style.opacity="0";else if(f.style.opacity==="1")setTimeout(()=>fadeTo(0,700),60)},450)};
+ document.body.appendChild(o);if(geteilterTon()){o.firstChild.style.visibility="hidden";void o.offsetWidth;go({type:"auto"})}else ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}
 </script>
 </body>
 </html>

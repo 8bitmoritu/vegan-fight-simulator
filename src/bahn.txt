@@ -104,7 +104,12 @@ function bahnWolke(){const w=$("#cloud");
 // weisser Bildschirm nach dem Zoom in die Wolke
 function bahnWeiss(){let e=$("#tjahr");if(!e){e=document.createElement("div");e.id="tjahr";e.textContent="AUCH VOR EINEM JAHR";
   e.style.cssText="position:absolute;inset:0;z-index:1;display:none;align-items:center;justify-content:center;text-align:center;background:#fff;color:#111;white-space:nowrap;font:bold clamp(14px,4.6vw,34px) VFSPixel,Courier New,monospace;letter-spacing:.06em";$("#tramscene").appendChild(e)}return e}
-function tramLoop(t){if(!TRAM)return;zeichneBahn(t-TRAM.t0);requestAnimationFrame(tramLoop)}
+/* Bahn-Geraeusch in der Bahn (rad_bahn, Funktionen und Ton aus koenigsstrasse.txt): setzt mit dem Anfahren ein (Szenenzeit 4000, wie das Bild draussen),
+   wird mit dem Tempo schneller und lauter; mit den Kopfhoerern (ab 6000) klingt es gedaempfter. Szenenzeit u = echte Zeit * .65 */
+function tramRollen(ms){const a=btBereit();if(!a)return;const u=ms*.65,v=u<4000?0:u<6500?(u-4000)/2500:1,kopf=u<6000?0:u<6600?(u-6000)/600:1,t=a.currentTime;
+ if(v<=0)return;if(!BT.fahrt)BT.fahrt=bahnKette(a,BT.buf,BT.out);const s=BT.fahrt;
+ s.q.playbackRate.setTargetAtTime(.8+.2*v,t,.1);s.tp.frequency.setTargetAtTime(900-480*kopf,t,.2);s.gn.gain.setTargetAtTime(v*(1-.4*kopf),t,.15)}
+function tramLoop(t){if(!TRAM){bahnTonAus();return}zeichneBahn(t-TRAM.t0);try{tramRollen(t-TRAM.t0)}catch(e){}requestAnimationFrame(tramLoop)}
 function startTram(){MODE="tram";music(false);showBtn(null);document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");
  const ts=$("#tramscene"),tz=$("#tz");ts.style.display="block";tz.style.transition="none";tz.style.transform="scale(1)";tz.style.transformOrigin="75.7% 23.8%";$("#tbub").style.display="none";$("#cloud").style.display="none";bahnWeiss().style.display="none";
  TRAM={t0:performance.now(),T:[],geh:bahnGang(),imgs:[person(7),person(19),person(31)]};const at=(ms,f)=>TRAM.T.push(setTimeout(f,ms));
@@ -114,6 +119,6 @@ function startTram(){MODE="tram";music(false);showBtn(null);document.querySelect
  at(18400,()=>{tz.style.transition="transform 8.5s cubic-bezier(.5,0,.9,.6)";tz.style.transform="scale(11)"});
  at(27000,()=>{const e=bahnWeiss();e.style.display="flex";e.animate([{color:"#fff"},{color:"#111"}],{duration:900})});
  at(30500,endTram);requestAnimationFrame(tramLoop)}
-function endTram(){if(!TRAM)return;TRAM.T.forEach(clearTimeout);TRAM=null;const f=$("#fade");f.style.background="#fff";
+function endTram(){if(!TRAM)return;TRAM.T.forEach(clearTimeout);TRAM=null;bahnTonAus();const f=$("#fade");f.style.background="#fff";
  fadeTo(1,800,()=>{$("#tramscene").style.display="none";toPark();setTimeout(()=>{f.style.background="#000"},1100)})}
 $("#tskip").onclick=()=>endTram();
