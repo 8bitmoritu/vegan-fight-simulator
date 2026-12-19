@@ -543,7 +543,7 @@ async function parkMusik(){const key="musik_karlsaue",ctx="world",t=++MT;
 // Parkmusik ist leiser als die Stadtmusik: setMute (kern.txt) schaltet sonst auf .3 zurueck, hier wieder auf die Lautstaerke der Parkmusik
 {const sm=setMute;setMute=function(ctx,v,keep){sm(ctx,v,keep);if(!v&&MUS&&MUS.vol&&MUS.ctx===ctx)MUS.g.gain.setTargetAtTime(MUS.vol,MUS.a.currentTime,.02)}}
 function toPark(){MODE="park";music(false);if(!PK)initPark();PP.x=0;PP.z=PK.sp+4;PP.y=.75;PK.cx=0;PK.cz=PK.sp+4;PK.cy=.75;PK.lock=false;if(PK.sitz){if(PK.sitz.ph==='blick')parkSitzBlick(PK,false);PK.sitz=null;PK.sitzM.visible=false;PK.lau.visible=PK.sh.visible=true}if(PK.bank){PK.bank.t=-1;PK.bank.vor.forEach(q=>q.gr.visible=true)}parkText(null);showBtn(null);W.cam.fov=55;W.cam.updateProjectionMatrix();
- document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");$("#hud").textContent="Karlsaue";last=performance.now();
+ document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");last=performance.now();
  PK.lock=true;fadeTo(0,900);parkChat(()=>{const pt=$("#ptitle");pt.style.opacity=1;parkMusik();setTimeout(()=>pt.style.opacity=0,2800)})}
 
 // ===== GEMEINSAM fuer alle Level: Laufanimation (Laura und gehende Menschen) =====

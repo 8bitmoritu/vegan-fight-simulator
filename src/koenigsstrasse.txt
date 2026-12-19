@@ -126,7 +126,7 @@ function initWorld(){
  W={sc,cam,R,lau,tF,tB,en,sh:shs,obs,pos,npcs,trams,hideB,stop:[-5.5,-122],cx:P.x,cz:P.z}}
 //@@TEIL 19
 function toStreet(){showBtn(null);MODE="street";music(true);BOARD=null;trig=false;const w=W;w.lau.visible=true;w.sh[0].visible=true;P.x=-5.5;P.z=-117;w.cx=P.x;w.cz=P.z;w.trams[1].z=-90;
- $("#hud").textContent="Besiegt: "+ENEMIES.filter(e=>e.done).length+" / "+ENEMIES.length;last=performance.now();fadeTo(0,900)}
+ last=performance.now();fadeTo(0,900)}
 const RECTS=[[-8,8,-160,24],[-24,-8,-94.4,-89.6],[-50,-24,-110,-84]];
 function clampP(){let bx=P.x,bz=P.z,bd=1e9;for(const [x0,x1,z0,z1] of RECTS){const qx=Math.max(x0,Math.min(x1,P.x)),qz=Math.max(z0,Math.min(z1,P.z)),d=(qx-P.x)**2+(qz-P.z)**2;if(d<bd){bd=d;bx=qx;bz=qz}}P.x=bx;P.z=bz}
 function tick(t){raf=requestAnimationFrame(tick);try{tick0(t)}catch(e){showErr(e)}}

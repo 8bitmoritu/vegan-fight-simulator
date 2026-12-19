@@ -76,11 +76,9 @@ html,body{font-family:VFSPixel,"Courier New",ui-monospace,monospace;font-weight:
 #world{display:none;width:min(100%,520px);padding:10px}
 #wbox{position:relative;border:3px solid var(--line);background:#9fd6e8}
 #w3{width:100%;aspect-ratio:8/5;display:block;image-rendering:pixelated}
-#hud{position:absolute;left:8px;top:6px;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:2px 8px;font-size:13px}
 #wmsg{position:absolute;left:8px;right:8px;top:40px;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:6px 10px;font-size:clamp(12px,3.2vw,15px);display:none}
 #stick{position:absolute;left:12px;bottom:12px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(0,0,0,.4);touch-action:none}
 #knob{position:absolute;left:27px;top:27px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55)}
-#wnew{position:absolute;right:8px;top:6px;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}
 .npcb{position:absolute;background:#fff;color:#111;border:2px solid #111;padding:2px 6px;font-size:clamp(11px,3.2vw,14px);white-space:nowrap;transform:translate(-50%,-100%);display:none;pointer-events:none;z-index:2}
 .bar2{position:absolute;left:0;right:0;height:11%;background:#000;display:none;z-index:2;transition:height 1.5s cubic-bezier(.45,0,.2,1)}.bar2.out{height:0}
 #bt{top:0}#bb{bottom:0}
@@ -91,8 +89,8 @@ html,body{font-family:VFSPixel,"Courier New",ui-monospace,monospace;font-weight:
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .npcb{animation:fadein .3s}
 #cap{transition:opacity .35s}
-#wbox.cut #hud,#wbox.cut #stick,#wbox.cut #wnew{display:none}
-#hud,#stick,#wnew{animation:fadein 1.2s}
+#wbox.cut #stick{display:none}
+#stick{animation:fadein 1.2s}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:6}
 #ptitle{position:absolute;left:0;right:0;top:42%;text-align:center;color:#fff;font-size:clamp(22px,7vw,40px);letter-spacing:.15em;text-shadow:3px 3px 0 #000;opacity:0;transition:opacity 1s;z-index:7;pointer-events:none}
 #bbtn{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);display:none;z-index:4;background:var(--panel);color:var(--ink);border:3px solid var(--line);padding:8px 16px;font:inherit;font-size:clamp(13px,3.6vw,17px);cursor:pointer}
@@ -127,7 +125,7 @@ body.quer #intro b{font-size:22px}
 </head>
 <body>
 <div id="world">
- <div id="wbox"><canvas id="w3" width="320" height="200"></canvas><div id="hud"></div><button id="wnew">Neues Spiel</button><div id="wmsg"></div><div class="bar2" id="bt"></div><div class="bar2" id="bb"></div><div id="cap"></div><div class="npcb" id="lsay">Was glotzt der mich eigentlich so an?</div><button id="cskip">Überspringen ▸</button><div id="fade"></div><div id="ptitle">KARLSAUE</div><button id="bbtn"></button>
+ <div id="wbox"><canvas id="w3" width="320" height="200"></canvas><div id="wmsg"></div><div class="bar2" id="bt"></div><div class="bar2" id="bb"></div><div id="cap"></div><div class="npcb" id="lsay">Was glotzt der mich eigentlich so an?</div><button id="cskip">Überspringen ▸</button><div id="fade"></div><div id="ptitle">KARLSAUE</div><button id="bbtn"></button>
 <div id="tramscene"><div id="tz"><canvas id="tc" width="320" height="200"></canvas><div id="tbub" class="tb">Oh man, was war das denn heute....</div><div id="cloud"><canvas id="cc" width="64" height="40"></canvas><i class="d1"></i><i class="d2"></i></div></div><button id="tskip">Überspringen ▸</button></div><div id="stick"><div id="knob"></div></div></div>
  <button class="mute" data-ctx="world" type="button"></button>
 </div>
@@ -336,7 +334,6 @@ function showWorld(reset){voiceStop();
  if(!W){try{initWorld()}catch(err){showBattle(0,true);return}}
  if(reset){P.x=0;P.z=20}
  W.en.forEach((m,k)=>{m.visible=!ENEMIES[k].done;W.sh[k+1].visible=m.visible});
- $("#hud").textContent="Besiegt: "+ENEMIES.filter(e=>e.done).length+" / "+ENEMIES.length;
  if(ENEMIES.every(e=>e.done))wmsg("Alle besiegt! Auf der linken Straßenseite wartet die Bahn.",4500);
  trig=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
  if(reset&&!ENEMIES.some(e=>e.done))startCut();else if(CUT)endCut();else if(MODE==="street")music(true)}
@@ -364,8 +361,6 @@ function save(){try{localStorage.setItem(SAVE,JSON.stringify(ENEMIES.map(e=>!!e.
 function load(){try{const d=JSON.parse(localStorage.getItem(SAVE)||"null");if(Array.isArray(d))ENEMIES.forEach((e,k)=>e.done=!!d[k])}catch(e){}}
 async function flee(){if(busy)return;busy=true;menu(false);await say("Laura flieht aus dem Kampf!");
  $("#bubble").style.display="none";immune=performance.now()+4500;showWorld()}
-$("#wnew").onclick=function(){const b=this;if(b.dataset.s){clearTimeout(b.t);b.dataset.s="";b.textContent="Neues Spiel";resetGame()}
- else{b.dataset.s=1;b.textContent="Wirklich löschen?";b.t=setTimeout(()=>{b.dataset.s="";b.textContent="Neues Spiel"},3000)}};
 const H0={"#herbert":0,"#dietrich":1,"#lars":2}[location.hash];
 load();laura();
 function starteSpiel(){try{if(H0!==undefined||typeof THREE==="undefined")showBattle(H0||0,true);else if(location.hash==="#karlsaue"){showWorld(false);toPark()}else if(location.hash==="#bahn"){showWorld(false);startTram()}else showWorld(true)}catch(e){showErr(e);try{showBattle(0,true)}catch(e2){}}}
