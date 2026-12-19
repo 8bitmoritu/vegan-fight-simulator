@@ -2,33 +2,57 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Moritz Minigame</title>
-<style>
-body{margin:0;background:#141816;color:#eef0e8;font:bold 15px "Courier New",monospace;display:flex;flex-direction:column;align-items:center;padding:10px}
-#b{position:relative;width:min(100%,640px);aspect-ratio:8/5;overflow:hidden;border:3px solid #eef0e8}
-#mg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
-#pad{display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:40px;gap:4px;margin-top:8px;touch-action:none}
-button{font:inherit;cursor:pointer}
-#neu{margin-top:8px;padding:6px 14px}
-</style>
+<style>@font-face{font-family:VFSPixel;src:url(data:font/woff;base64,@@FONT@@) format("woff");font-weight:100 900;font-display:block}
+html,body{margin:0;height:100%;background:#141816;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;color:#eef0e8;font:bold 15px VFSPixel,"Courier New",monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+/* Hochformat: das Bild fuellt die Hoehe, Steuerung nur per Wischen und Tippen */
+#b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
+#mg{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#hoch{display:none}
+@media (pointer:coarse) and (orientation:landscape){
+ #hoch{display:flex;position:fixed;inset:0;z-index:99;background:rgba(10,12,11,.94);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:18px;padding:24px}
+ #hoch span{font-size:56px;display:block;transform:rotate(-90deg);animation:hoch 1.6s ease-in-out infinite alternate}
+ #hoch button{font:inherit;color:#ffd54a;background:none;border:2px solid #ffd54a;padding:10px 16px;border-radius:8px}
+ #hoch.weg{display:none}
+ @keyframes hoch{to{transform:rotate(0)}}
+}
+</style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head>
 <body>
-<div id="b"><canvas id="mg" width="320" height="200"></canvas></div>
-<div id="pad">
-<button data-x="0" data-z="1" style="grid-area:1/2">▲</button>
-<button data-x="-1" data-z="0" style="grid-area:2/1">◀</button>
-<button data-x="0" data-z="-1" style="grid-area:2/2">▼</button>
-<button data-x="1" data-z="0" style="grid-area:2/3">▶</button>
-</div>
-<button id="neu">Neu starten</button>
+<div id="hoch"><span>📱</span>Bitte das Handy hochkant halten<button type="button" id="hochOk">Trotzdem spielen</button></div>
+<div id="b"><canvas id="mg" width="240" height="420"></canvas></div>
 <script>
+/* Sounds im 8-Bit-Stil der Karlsaue (eigene .b64-Dateien in sounds/) */
+const SND={gras:"@@SND:gras@@",weg:"@@SND:weg@@",stein:"@@SND:stein@@",wasser_plumps:"@@SND:wasser_plumps@@",kuss:"@@SND:kuss@@",ente_quack:"@@SND:ente_quack@@"};
+const Ton=(()=>{let a=null,mg=null,cd=0;const B={};
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
+ function buf(k){if(!B[k])B[k]=new Promise((ok,no)=>{try{const t=atob(SND[k]),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);const q=a.decodeAudioData(u.buffer,ok,no);if(q&&q.catch)q.catch(no)}catch(e){no(e)}}).catch(()=>null);return B[k]}
+ /* erst nach dem ersten Tippen/Wischen/Tastendruck (Browser erlauben vorher keinen Ton) */
+ function frei(){try{if(!a){a=new(window.AudioContext||window.webkitAudioContext)();mg=a.createGain();mg.gain.value=1;mg.connect(a.destination);Object.keys(SND).forEach(buf)}if(a.state==="suspended")a.resume()}catch(e){a=null}}
+ async function spiel(k,v,rate,pan){try{if(!a)return;const b=await buf(k);if(!b)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=v;s.connect(g);let n=g;
+  if(pan&&a.createStereoPanner){const q=a.createStereoPanner();q.pan.value=pan;g.connect(q);n=q}n.connect(mg);s.start()}catch(e){}}
+ return{frei,
+  /* Aufkommen nach dem Sprung: Schritt je nach Untergrund (gras/weg/stein wie in der Karlsaue) */
+  schritt(k,v,rate){spiel(k,.13*(v||1),(rate||1)*(.94+Math.random()*.12))},
+  /* ins Wasser gefallen: Platschen, Plaetschern, zum Schluss drei Blubs */
+  wasser(){spiel("wasser_plumps",.5,1)},
+  kuss(){spiel("kuss",.5,1)},
+  /* Enten: je naeher Moritz kommt, desto oefter und lauter quacken sie (und von der Seite, auf der sie schwimmen) */
+  enten(dt,ix,iz,rows,RD){if(!a)return;const RW=14;cd-=dt;
+   for(let n=0;n<rows.length;n++){const r=rows[n];if(!r.du||!r.du.length)continue;const dz=((n-5)-iz)*RD;if(Math.abs(dz)>=RW)continue;
+    for(const d of r.du){const di=Math.hypot(d.x-ix,dz);if(di>=RW){d.q=null;continue}
+     if(d.q==null)d.q=.2+Math.random()*2.5;d.q-=dt*(1+(1-di/RW)*1.5);
+     if(d.q<=0){d.q=2+Math.random()*3.5;if(cd<=0){cd=.4+Math.random()*.4;const v=.2*Math.pow(1-di/RW,1.6),rt=.85+Math.random()*.35,pan=Math.max(-.8,Math.min(.8,(d.x-ix)/10));
+      spiel("ente_quack",v,rt,pan);if(Math.random()<.35)setTimeout(()=>spiel("ente_quack",v*.8,rt*(.95+Math.random()*.2),pan),150+Math.random()*60)}}}}}}})();
 /* Minigame: Moritz ueber Strassen und Schienen */
 const MG=(()=>{
 const cv=document.getElementById("mg"),g=cv.getContext("2d");g.imageSmoothingEnabled=false;
-const RD=2.4,STEP=1.6,PI=Math.PI,PITCH=38*PI/180,CS=Math.cos(PITCH),SN=Math.sin(PITCH),F=330,DIST=17;
+const RD=2.4,STEP=1.6,PI=Math.PI,PITCH=50*PI/180,CS=Math.cos(PITCH),SN=Math.sin(PITCH),F=340,DIST=17,CO=6.5; /* CO: wie weit der Blickpunkt vor Moritz liegt (Moritz steht im unteren Drittel) */
+const W=240;let H=420; /* Hochformat: Breite fest, Hoehe je nach Bildschirm (400 bis 480) */
 let camX=0,camZ=0;
-function P(x,y,z){const dy=y-DIST*SN,dz=z-(camZ-DIST*CS),dp=dz*CS-dy*SN,up=dy*CS+dz*SN;return[160+F*(x-camX)/dp,100-F*up/dp]}
+function P(x,y,z){const dy=y-DIST*SN,dz=z-(camZ-DIST*CS),dp=dz*CS-dy*SN,up=dy*CS+dz*SN;return[W/2+F*(x-camX)/dp,H*.54-F*up/dp]}
 function poly(pts,f,o){g.beginPath();pts.forEach((p,i)=>{const q=P(...p);i?g.lineTo(...q):g.moveTo(...q)});g.closePath();g.fillStyle=f;g.fill();if(o){g.strokeStyle=o;g.lineWidth=1;g.stroke()}}
 const flat=(x0,x1,z0,z1,f,y=0)=>poly([[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],f);
 /* Quader: nur die sichtbaren Seiten. tex: {s:Seite, l:linkes Ende, r:rechtes Ende} */
@@ -149,7 +173,7 @@ const LA=tcv(48,64,g=>{
  fell(19,25,3,3);fell(26,25,3,3);px(g,23,28,1,13,'#4a4a54');
  outline(g,[38,30,26])});
 const SW=50; /* ab dieser Reihe beginnt die Stadt */
-let tNow=0,szene=false,fprev="g",fc=0,sprech=0,bonus=0,herzen=[],rows,m,schritte,an=false,tot=0,last=0,bag=[],offen=[];
+let puffer=null,trotzdem=false,tNow=0,szene=false,fprev="g",fc=0,sprech=0,bonus=0,herzen=[],rows,m,schritte,an=false,tot=0,last=0,bag=[],offen=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* Gefahrenzeilen: im Park Fluesse, in der Stadt aus einem Beutel (auf 2 Strassen kommt 1 Bahn) */
 function naechste(u){if(u!==szene){szene=u;offen=[];bag=[];return "g"}if(!offen.length){offen.push("g");if(Math.random()<.35)offen.push("g");
@@ -172,7 +196,7 @@ function zeile(t,u,nr){const zweite=t==="B";if(zweite)t="b";const r={t,u,v:[],l:
  fprev=t==="f"?"f"+r.mode:t;return r}
 function neu(){rows=[];bag=[];offen=[];szene=false;fprev="g";for(let i=-5;i<4;i++){const r=zeile(i<1?"g":naechste(false),false,i);rows[i+5]=i<1?r:verteile(r);if(i===0)r.l.push(-STEP)}
  if(rows[6].t==="g")rows[6].l=[]; /* auf der Startinsel steht nur die eine Laura */
- m={x:0,z:0,fx:0,fz:0,k:1,vorn:false,tod:""};herzen=[];bonus=0;sprech=6;schritte=0;tot=0;camX=0;camZ=4.2}
+ m={x:0,z:0,fx:0,fz:0,k:1,vorn:false,tod:""};puffer=null;herzen=[];bonus=0;sprech=6;schritte=0;tot=0;camX=0;camZ=CO}
 /* Lauras stehen zufaellig auf Inseln, Strassen und Schienen, ohne Kollision mit Fahrzeugen */
 function verteile(r){if(r.t==="f"&&r.mode==="r")return r; /* auf Floss-Reihen keine Lauras */
  const n=Math.random()<.4?0:Math.random()<.75?1:2;
@@ -180,6 +204,20 @@ function verteile(r){if(r.t==="f"&&r.mode==="r")return r; /* auf Floss-Reihen ke
  if(r.t==="f")for(const x of r.l)if(!r.ly.some(q=>Math.abs(q-x)<.1))r.ly.push(x); /* auf Fluessen steht Laura auf einer Seerose */
  return r}
 const row=i=>{while(rows.length<=i+5){const ix=rows.length-5,u=ix>=SW,r=verteile(zeile(naechste(u),u,ix));if(ix===SW&&u)r.l=[-STEP];rows.push(r)}return rows[i+5]};
+/* Untergrund fuer den Schritt-Ton: [Sound, Lautstaerke, Tonhoehe] */
+function bodenTon(r,idx,x){if(r.t==="f"){const st=stand(r,x);return st&&st.k==="r"?["stein",.8,.8]:["gras",.7,.85]}
+ if(r.t==="s"||r.u)return["stein",1,1];if(r.t==="b")return["weg",1,1];return idx<=0?["weg",1,1]:["gras",1,1]}
+/* waehrend eines Sprungs gewischt/getippt: der naechste Schritt wird kurz gemerkt */
+function wunsch(dx,dz){if(!an||tot)return;if(m.k<1)puffer={dx,dz,t:performance.now()};else schritt(dx,dz)}
+/* Bild an den Bildschirm anpassen: Breite fest, Hoehe 400 bis 480 je nach Seitenverhaeltnis */
+function fit(){const nh=Math.round(Math.max(400,Math.min(480,W*innerHeight/Math.max(1,innerWidth))));
+ if(nh!==H||cv.width!==W||cv.height!==nh){H=nh;cv.width=W;cv.height=H;g.imageSmoothingEnabled=false;flocken()}
+ const sc=Math.min(innerWidth/W,innerHeight/H),b=document.getElementById("b");b.style.width=Math.floor(W*sc)+"px";b.style.height=Math.floor(H*sc)+"px"}
+addEventListener("resize",()=>{fit()});addEventListener("orientationchange",()=>{setTimeout(fit,150)});
+/* Handy quer gehalten: Hinweis, Spiel pausiert (ausser "Trotzdem spielen") */
+const QUER=window.matchMedia?matchMedia("(pointer:coarse) and (orientation:landscape)"):{matches:false};
+const pausiert=()=>QUER.matches&&!trotzdem;
+document.getElementById("hochOk").addEventListener("click",()=>{trotzdem=true;document.getElementById("hoch").classList.add("weg")});
 function schritt(dx,dz){if(!an||tot||m.k<1)return;const x=Math.round(m.x/STEP)*STEP+dx*STEP,z=m.z+dz; /* immer mitten in ein Bodenkaestchen */if(Math.abs(x)>STEP*5+.1||z<-2)return;
  m.fx=m.x;m.fz=m.z;m.x=x;m.z=z;m.k=0;m.vorn=dz<0;schritte=Math.max(schritte,z)}
 /* rotes dickes Herz steigt in den Himmel */
@@ -190,19 +228,13 @@ function herz(h){const s=P(h.x,2.6,h.z),w=26,x=s[0]+Math.sin(h.t*6)*4,y=s[1]-h.t
  /* 50-Punkte-Zeichen steigt mit */
  ptxt("+50",Math.round(x+w/2+3),Math.round(y-3),1,"#ffd54a","#000");g.globalAlpha=1}
 /* Pixel-Schrift 5x7 */
-const FONT={"0":"01110 10001 10011 10101 11001 10001 01110","1":"00100 01100 00100 00100 00100 00100 01110","2":"01110 10001 00001 00010 00100 01000 11111","3":"11110 00001 00001 01110 00001 00001 11110","4":"00010 00110 01010 10010 11111 00010 00010","5":"11111 10000 11110 00001 00001 10001 01110","6":"00110 01000 10000 11110 10001 10001 01110","7":"11111 00001 00010 00100 01000 01000 01000","8":"01110 10001 10001 01110 10001 10001 01110","9":"01110 10001 10001 01111 00001 00010 01100","P":"11110 10001 10001 11110 10000 10000 10000","U":"10001 10001 10001 10001 10001 10001 01110","N":"10001 11001 10101 10011 10001 10001 10001","K":"10001 10010 10100 11000 10100 10010 10001","T":"11111 00100 00100 00100 00100 00100 00100","E":"11111 10000 10000 11110 10000 10000 11111","S":"01111 10000 10000 01110 00001 00001 11110","C":"01110 10001 10000 10000 10000 10001 01110","H":"10001 10001 10001 11111 10001 10001 10001","R":"11110 10001 10001 11110 10100 10010 10001","I":"01110 00100 00100 00100 00100 00100 01110","+":"00000 00100 00100 11111 00100 00100 00000"};
-const FT={};(()=>{const d=(c,y,w)=>{FT[c]={y,r:w.split(" ")}};
- const L={a:[2,"01110 00001 01111 10001 01111"],b:[0,"10000 10000 10110 11001 10001 10001 11110"],c:[2,"01110 10001 10000 10001 01110"],d:[0,"00001 00001 01101 10011 10001 10001 01111"],e:[2,"01110 10001 11111 10000 01110"],f:[0,"0011 0100 1110 0100 0100 0100 0100"],g:[2,"01111 10001 10001 01111 00001 10001 01110"],h:[0,"10000 10000 10110 11001 10001 10001 10001"],i:[0,"010 000 110 010 010 010 111"],j:[0,"0010 0000 0110 0010 0010 0010 0010 1010 0100"],k:[0,"10000 10000 10010 10100 11000 10100 10010"],l:[0,"110 010 010 010 010 010 111"],m:[2,"11010 10101 10101 10101 10101"],n:[2,"10110 11001 10001 10001 10001"],o:[2,"01110 10001 10001 10001 01110"],p:[2,"11110 10001 10001 11110 10000 10000 10000"],q:[2,"01111 10001 10001 01111 00001 00001 00001"],r:[2,"10110 11001 10000 10000 10000"],s:[2,"01111 10000 01110 00001 11110"],t:[0,"0100 0100 1110 0100 0100 0100 0011"],u:[2,"10001 10001 10001 10011 01101"],v:[2,"10001 10001 10001 01010 00100"],w:[2,"10001 10101 10101 10101 01010"],x:[2,"10001 01010 00100 01010 10001"],y:[2,"10001 10001 10001 01111 00001 10001 01110"],z:[2,"11111 00010 00100 01000 11111"],
- A:[0,"01110 10001 10001 11111 10001 10001 10001"],B:[0,"11110 10001 10001 11110 10001 10001 11110"],C:[0,"01110 10001 10000 10000 10000 10001 01110"],D:[0,"11110 10001 10001 10001 10001 10001 11110"],E:[0,"11111 10000 10000 11110 10000 10000 11111"],F:[0,"11111 10000 10000 11110 10000 10000 10000"],G:[0,"01110 10001 10000 10111 10001 10001 01111"],H:[0,"10001 10001 10001 11111 10001 10001 10001"],I:[0,"111 010 010 010 010 010 111"],J:[0,"00111 00010 00010 00010 00010 10010 01100"],K:[0,"10001 10010 10100 11000 10100 10010 10001"],L:[0,"10000 10000 10000 10000 10000 10000 11111"],M:[0,"10001 11011 10101 10101 10001 10001 10001"],N:[0,"10001 11001 10101 10011 10001 10001 10001"],O:[0,"01110 10001 10001 10001 10001 10001 01110"],P:[0,"11110 10001 10001 11110 10000 10000 10000"],R:[0,"11110 10001 10001 11110 10100 10010 10001"],S:[0,"01111 10000 10000 01110 00001 00001 11110"],T:[0,"11111 00100 00100 00100 00100 00100 00100"],U:[0,"10001 10001 10001 10001 10001 10001 01110"],V:[0,"10001 10001 10001 10001 10001 01010 00100"],W:[0,"10001 10001 10001 10101 10101 11011 10001"],Z:[0,"11111 00001 00010 00100 01000 10000 11111"],
- "ü":[0,"01010 00000 10001 10001 10001 10011 01101"],"ä":[0,"01010 00000 01110 00001 01111 10001 01111"],"ö":[0,"01010 00000 01110 10001 10001 10001 01110"],"!":[0,"1 1 1 1 1 0 1"],".":[6,"1"],",":[6,"01 01 10"],"?":[0,"01110 10001 00010 00100 00100 00000 00100"],"-":[3,"11111"]," ":[0,"000"]};
- for(const k in L)d(k,L[k][0],L[k][1]);for(const k in FONT)if(!FT[k])d(k,0,FONT[k])})();
-/* scharfe Pixelschrift mit Kleinbuchstaben, Breite je Zeichen */
-function ftw(t){let w=0;for(const ch of t)w+=(FT[ch]?FT[ch].r[0].length:5)+1;return w-1}
-function ftxt(t,x,y,col){g.fillStyle=col;let cx=x;for(const ch of t){const G=FT[ch];if(!G){cx+=6;continue}G.r.forEach((rw,ry)=>[...rw].forEach((b,rx)=>{if(b==="1")g.fillRect(cx+rx,y+G.y+ry,1,1)}));cx+=G.r[0].length+1}}
-const tw=(t,sc)=>t.length*6*sc-sc;
-function ptxt(t,x,y,sc,col,out){const zeichneT=(ox,oy,c)=>{g.fillStyle=c;[...t].forEach((ch,n)=>FONT[ch].split(" ").forEach((rw,ry)=>[...rw].forEach((b,rx)=>{if(b==="1")g.fillRect(x+ox+(n*6+rx)*sc,y+oy+ry*sc,sc,sc)})))};
- if(out)for(const[ox,oy]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]])zeichneT(ox*(sc>1?1:1),oy,out);zeichneT(0,0,col)}
-function tafel(links,label,n,herzIcon){const w=tw(label,1)+5+tw(n,1)+(herzIcon?17:0)+10,ph=17,x=links?4:316-w,y=4;
+/* Schrift wie in den anderen Leveln: VFSPixel (10 px, damit sie scharf bleibt) */
+const FNT="bold 10px VFSPixel,'Courier New',monospace";
+function ftw(t){g.font=FNT;return Math.ceil(g.measureText(t).width)}
+function ftxt(t,x,y,col){g.font=FNT;g.textAlign="left";g.textBaseline="top";g.fillStyle=col;g.fillText(t,x,y)}
+const tw=(t,sc)=>ftw(t);
+function ptxt(t,x,y,sc,col,out){g.font=FNT;g.textAlign="left";g.textBaseline="top";if(out){g.lineJoin="round";g.lineWidth=2;g.strokeStyle=out;g.strokeText(t,x,y)}g.fillStyle=col;g.fillText(t,x,y)}
+function tafel(links,label,n,herzIcon){const w=tw(label,1)+5+tw(n,1)+(herzIcon?17:0)+10,ph=17,x=links?4:W-4-w,y=4;
  g.fillStyle="#000";g.fillRect(x,y,w,ph);g.fillStyle="#f2b81c";g.fillRect(x+1,y+1,w-2,ph-2);g.fillStyle="#1a1d22";g.fillRect(x+2,y+2,w-4,ph-4);
  g.fillStyle="#000";for(const[cx,cy]of[[0,0],[w-2,0],[0,ph-2],[w-2,ph-2]])g.fillRect(x+cx,y+cy,2,2);
  g.fillStyle="#3a4150";g.fillRect(x+3,y+3,w-6,1);
@@ -247,7 +279,8 @@ const GRAS=[1,2,3].map(n=>streifen(n,0)),KIES=streifen(9,1);
 function gras(i,z,z0,z1){quad(i<=0?KIES:GRAS[((i%3)+3)%3],[-30,0,z1],[30,0,z1],[30,0,z0],[-30,0,z0]);
 }
 /* Schneefall ueber dem Park */
-const FLOCKEN=Array.from({length:110},()=>({x:Math.random()*320,y:Math.random()*200,v:14+Math.random()*22,a:Math.random()*6,s:Math.random()<.25?2:1}));
+let FLOCKEN=[];
+function flocken(){FLOCKEN=Array.from({length:Math.round(110*W*H/64000)},()=>({x:Math.random()*W,y:Math.random()*H,v:14+Math.random()*22,a:Math.random()*6,s:Math.random()<.25?2:1}))}
 const DK=tcv(24,24,c=>{el(c,12,16,7,5,"#8a6b3f");el(c,12,8,3.5,3.5,"#2f7a45");px(c,9,9,6,2,"#f0a020");px(c,11,7,1,1,"#111");px(c,13,7,1,1,"#111");px(c,9,11,6,1,"#fff")});
 function ente(d,z){const s=P(d.x,.02,z),w=Math.abs(P(d.x+.9,.02,z)[0]-P(d.x-.9,.02,z)[0]);g.save();g.translate(Math.round(s[0]),0);if(d.v>0)g.scale(-1,1);
  g.drawImage(DK,Math.round(-w/2),Math.round(s[1]-w*.85+Math.sin(tNow/400+d.x)),Math.round(w),Math.round(w));g.restore()}
@@ -292,9 +325,9 @@ function stand(r,x){if(r.t!=="f")return{k:"g",h:0};
 function ring(x,z,rr,a){g.strokeStyle="rgba(255,255,255,"+a+")";g.lineWidth=1;g.beginPath();for(let k=0;k<16;k++){const w=k/16*2*PI,p=P(x+Math.cos(w)*rr,.04,z+Math.sin(w)*rr*.8);k?g.lineTo(...p):g.moveTo(...p)}g.closePath();g.stroke()}
 /* getroffen: ein sehr platter Moritz liegt auf dem Boden */
 function pfuetze(x,z){quad(MV,[x-2,0,z+.75],[x+2,0,z+.75],[x+2,0,z-.75],[x-2,0,z-.75])}
-function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,320,200);
+function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,W,H);
  const iz=m.fz+(m.z-m.fz)*m.k,ix=m.fx+(m.x-m.fx)*m.k,hi=Math.sin(PI*Math.min(1,m.k))*.9;
- const a=Math.max(-5,Math.floor(iz)-6),b=Math.floor(iz)+14;
+ const a=Math.max(-5,Math.floor(iz)-6),b=Math.floor(iz)+22;
  for(let i=b;i>=a;i--){const r=row(i),z=i*RD,z0=z-RD/2,z1=z+RD/2;
   if(z<camZ-12)continue; /* Boden hinter der Kamera wuerde das Bild verzerren */
   if(r.t==="f")wasser(r,i,z,z0,z1);
@@ -307,9 +340,9 @@ function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,320,200);
   const mrow=Math.round(iz)===i;
   const v=[...r.v].sort((p,q)=>Math.abs(q.x-camX)-Math.abs(p.x-camX));
   if(tot&&mrow&&m.tod==="a")pfuetze(ix,iz*RD);
-   if(z>camZ-8.2){g.globalAlpha=i<Math.round(iz)?.35:1;for(const q of v)if(Math.abs(q.x-camX)<q.hl+14)(r.t==="b"?tram:r.t==="f"?floss:auto)(q,z);for(const q of r.tr||[])baum(q,z);if(r.bk)bank(r.bk.x,z);for(const d of r.du||[])ente(d,z);g.globalAlpha=1} /* nah an der Kamera nichts, hinter Moritz durchsichtig */
+   if(z>camZ-9.5){g.globalAlpha=i<Math.round(iz)?.35:1;for(const q of v)if(Math.abs(q.x-camX)<q.hl+18)(r.t==="b"?tram:r.t==="f"?floss:auto)(q,z);for(const q of r.tr||[])baum(q,z);if(r.bk)bank(r.bk.x,z);for(const d of r.du||[])ente(d,z);g.globalAlpha=1} /* nah an der Kamera nichts, hinter Moritz durchsichtig */
 
-  for(const lx of z>camZ-8.2?r.l:[]){const s=P(lx,0,z),h=P(lx,2.8,z),hh=s[1]-h[1],w=hh*3/4;
+  for(const lx of z>camZ-9.5?r.l:[]){const s=P(lx,0,z),h=P(lx,2.8,z),hh=s[1]-h[1],w=hh*3/4;
     g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(s[0],s[1],w*.38,w*.14,0,0,7);g.fill();
     g.drawImage(LA,Math.round(s[0]-w/2),Math.round(s[1]-hh),Math.round(w),Math.round(hh))}
    if(mrow&&!tot){const x=ix,mz=iz*RD,st=stand(r,x),by=st?st.h:0,s=P(x,by,mz),k=P(x,hi+by,mz),h=P(x,hi+by+2.8,mz),hh=k[1]-h[1],w=hh*3/4;
@@ -325,38 +358,47 @@ function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,320,200);
   if(sprech>0&&!tot&&schritte<1&&row(0).l.includes(-STEP)){bz=0;T=["Mein Schatz, du musst doch","aufpassen, hier ist","überall Wasser!"]}
   else if(!tot&&rows.length-5>SW&&ri>=SW-1&&ri<=SW+1&&rows[SW+5].l.includes(-STEP)){bz=SW;T=["Mein Schatz, du musst doch","aufpassen, hier fahren","überall Bahnen!"]}
   if(bz>=0){/* Sprechblase */
-  const s=P(-STEP,2.9,bz*RD),bw=Math.max(...T.map(ftw))+12,bh=T.length*11+7,bx=Math.round(Math.max(4,Math.min(316-bw,s[0]-bw/2+30))),by=Math.round(s[1]-bh-10),sx=Math.round(s[0]);
+  const s=P(-STEP,2.9,bz*RD),bw=Math.max(...T.map(ftw))+12,bh=T.length*11+7,bx=Math.round(Math.max(4,Math.min(W-4-bw,s[0]-bw/2+30))),by=Math.round(s[1]-bh-10),sx=Math.round(s[0]);
   g.fillStyle="#000";g.fillRect(bx-2,by-2,bw+4,bh+4);g.fillRect(sx-7,by+bh,14,5);g.fillRect(sx-5,by+bh+5,10,3);g.fillRect(sx-3,by+bh+8,4,2);
   g.fillStyle="#fff";g.fillRect(bx,by,bw,bh);g.fillRect(sx-5,by+bh,10,3);g.fillRect(sx-3,by+bh+3,6,2);g.fillRect(sx-1,by+bh+5,2,2);
   T.forEach((t,i)=>ftxt(t,bx+6,by+4+i*11,"#000"))}}
  anzeige();
- if(tot){const tx=m.tod==="w"?"Blub blub blub, gleich nochmal!":"Autsch! Gleich nochmal ...",tl=ftw(tx);g.fillStyle="#000";g.fillRect(60,86,200,28);g.fillStyle="#f2b81c";g.fillRect(61,87,198,26);g.fillStyle="#1a1d22";g.fillRect(62,88,196,24);ftxt(tx,Math.round(160-tl/2),96,"#fff")}}
-function tick(t){if(!an)return;requestAnimationFrame(tick);tNow=t;const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ if(tot){const tx=m.tod==="w"?"Blub blub blub, gleich nochmal!":"Autsch! Gleich nochmal ...",tl=ftw(tx),bw=tl+28,bx=Math.round(W/2-bw/2),by=Math.round(H*.36);g.fillStyle="#000";g.fillRect(bx,by,bw,28);g.fillStyle="#f2b81c";g.fillRect(bx+1,by+1,bw-2,26);g.fillStyle="#1a1d22";g.fillRect(bx+2,by+2,bw-4,24);ftxt(tx,Math.round(W/2-tl/2),by+9,"#fff")}}
+function tick(t){if(!an)return;requestAnimationFrame(tick);tNow=t;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(pausiert())return;
  for(const r of rows)for(const v of r.v){v.x+=v.v*dt;if(v.x>r.W/2)v.x-=r.W;if(v.x<-r.W/2)v.x+=r.W}
- if(m.k<1)m.k=Math.min(1,m.k+dt/.17);
- for(const f of FLOCKEN){f.y+=f.v*dt;if(f.y>200){f.y-=200;f.x=Math.random()*320}}
+ const k0=m.k,tot0=tot;if(m.k<1)m.k=Math.min(1,m.k+dt/.17);
+ for(const f of FLOCKEN){f.y+=f.v*dt;if(f.y>H){f.y-=H;f.x=Math.random()*W}}
  for(const r of rows)if(r.du)for(const d of r.du){d.x+=d.v*dt;if(Math.abs(d.x)>14)d.v=-d.v}
+ Ton.enten(dt,m.fx+(m.x-m.fx)*m.k,m.fz+(m.z-m.fz)*m.k,rows,RD);
  sprech-=dt;for(const h of herzen)h.t+=dt;herzen=herzen.filter(h=>h.t<1.8);
  const iz=m.fz+(m.z-m.fz)*m.k,ix=m.fx+(m.x-m.fx)*m.k;
  if(!tot){const r=row(Math.round(iz));
   if(r.t==="f"){if(m.k>=1){const st=stand(r,m.x);if(!st){tot=t;m.tod="w"}else if(st.k==="r"){m.x+=st.v.v*dt;m.fx=m.x;if(Math.abs(m.x)>STEP*5+1.6){tot=t;m.tod="w"}}}}
   else if(r.v.some(v=>Math.abs(v.x-ix)<v.hl+.45)){tot=t;m.tod="a"}
-  if(m.k>.5)r.l=r.l.filter(x=>{if(Math.abs(x-ix)>.8)return true;herzen.push({x,z:Math.round(iz)*RD,t:0});bonus+=50;return false})}else if(t-tot>1400){neu();return} /* Kamera nicht mit alter Position nachziehen */
- camZ+=(iz*RD+4.2-camZ)*Math.min(1,dt*6);camZ=Math.min(camZ,iz*RD+4.8); /* beim Zurueckgehen nicht nachhinken */camX+=(ix*.5-camX)*Math.min(1,dt*6);
+  if(m.k>.5)r.l=r.l.filter(x=>{if(Math.abs(x-ix)>.8)return true;herzen.push({x,z:Math.round(iz)*RD,t:0});bonus+=50;Ton.kuss();return false})}else if(t-tot>1400){neu();return} /* Kamera nicht mit alter Position nachziehen */
+ /* Ton: ins Wasser gefallen, sonst beim Aufkommen der Schritt zum Untergrund */
+ if(!tot0&&tot&&m.tod==="w")Ton.wasser();else if(k0<1&&m.k>=1&&!tot){const q=bodenTon(row(Math.round(m.z)),Math.round(m.z),m.x);Ton.schritt(q[0],q[1],q[2])}
+ if(puffer&&m.k>=1&&!tot){const q=puffer;puffer=null;if(performance.now()-q.t<300)schritt(q.dx,q.dz)}
+ camZ+=(iz*RD+CO-camZ)*Math.min(1,dt*6);camZ=Math.min(camZ,iz*RD+CO+.6); /* beim Zurueckgehen nicht nachhinken */camX+=(ix*.8-camX)*Math.min(1,dt*6);
  zeichne()}
 const KEYS={arrowup:[0,1],w:[0,1],arrowdown:[0,-1],s:[0,-1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
-addEventListener("keydown",e=>{const k=KEYS[e.key.toLowerCase()];if(k&&an){e.preventDefault();if(!e.repeat)schritt(...k)}});
-let p0=null;cv.addEventListener("pointerdown",e=>p0=[e.clientX,e.clientY]);
-cv.addEventListener("pointerup",e=>{if(!p0)return;const dx=e.clientX-p0[0],dy=e.clientY-p0[1];p0=null;
- if(Math.hypot(dx,dy)<20)schritt(0,1);else if(Math.abs(dx)>Math.abs(dy))schritt(Math.sign(dx),0);else schritt(0,-Math.sign(dy))});
-document.querySelectorAll("#pad button").forEach(b=>b.addEventListener("pointerdown",()=>schritt(+b.dataset.x,+b.dataset.z)));
-return{start(){neu();an=true;last=performance.now();zeichne();requestAnimationFrame(tick)},
+addEventListener("keydown",e=>{Ton.frei();const k=KEYS[e.key.toLowerCase()];if(k&&an){e.preventDefault();if(!e.repeat&&!pausiert())wunsch(...k)}});
+/* Steuerung: in eine Richtung wischen = ein Schritt dorthin, einfaches Tippen = nach vorne springen */
+const WISCH=22; /* Pixel */
+let ptr=null;
+addEventListener("pointerdown",e=>{Ton.frei();if(pausiert()||(e.target&&e.target.closest&&e.target.closest("#hoch")))return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,fertig:false}});
+addEventListener("pointermove",e=>{if(!ptr||ptr.fertig||e.pointerId!==ptr.id)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;if(Math.hypot(dx,dy)<WISCH)return;ptr.fertig=true;
+ if(Math.abs(dx)>Math.abs(dy))wunsch(Math.sign(dx),0);else wunsch(0,-Math.sign(dy))});
+addEventListener("pointerup",e=>{if(!ptr||e.pointerId!==ptr.id)return;const q=ptr;ptr=null;if(!q.fertig)wunsch(0,1)});
+addEventListener("pointercancel",()=>{ptr=null});
+addEventListener("contextmenu",e=>e.preventDefault());
+return{start(){fit();neu();an=true;last=performance.now();zeichne();requestAnimationFrame(tick)},
  stop(){an=false},
  schritt,info:()=>({m,rows,tot,schritte})}
 })();
 
-MG.start();
-document.getElementById("neu").onclick=e=>{e.target.blur();MG.stop();setTimeout(()=>MG.start(),50)};
+/* erst starten, wenn die Schrift da ist (sonst blitzt kurz die Ersatzschrift auf) */
+(()=>{let los=false;const go=()=>{if(los)return;los=true;MG.start()};try{document.fonts.load("bold 10px VFSPixel").then(go,go)}catch(e){go()}setTimeout(go,1500)})();
 </script>
 </body>
 </html>
