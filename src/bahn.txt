@@ -122,6 +122,8 @@ function startTram(){MODE="tram";music(false);showBtn(null);document.querySelect
  at(18400,()=>{tz.style.transition="transform 8.5s cubic-bezier(.5,0,.9,.6)";tz.style.transform="scale(11)"});
  at(27000,()=>{const e=bahnWeiss();e.style.display="flex";e.animate([{color:"#fff"},{color:"#111"}],{duration:900})});
  at(30500,endTram);requestAnimationFrame(tramLoop)}
+/* Story-Screen vor der Karlsaue: nur im Test-Rahmen (VFS_STORY gesetzt) fragt das Spiel dort den Screen an und wartet auf die Antwort; sonst geht es sofort weiter */
+function storyScreen(id){return new Promise(ok=>{if(!window.VFS_STORY||parent===window){ok();return}const h=e=>{if(e.data==="vfs-story-weiter"){removeEventListener("message",h);ok()}};addEventListener("message",h);parent.postMessage({vfs:"story",id},"*")})}
 function endTram(){if(!TRAM)return;TRAM.T.forEach(clearTimeout);TRAM=null;bahnTonAus();const f=$("#fade");f.style.background="#fff";
- fadeTo(1,800,()=>{$("#tramscene").style.display="none";toPark();setTimeout(()=>{f.style.background="#000"},1100)})}
+ fadeTo(1,800,()=>{$("#tramscene").style.display="none";storyScreen("karlsaue").then(()=>{toPark();setTimeout(()=>{f.style.background="#000"},1100)})})}
 $("#tskip").onclick=()=>endTram();

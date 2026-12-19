@@ -10,6 +10,8 @@ k=ers(k,'run++;redet=false;c.style.display="none";c2.style.display="none"}','run
 k=k.replace('@@SND:beamer@@',lies(R+'sounds/beamer.b64').strip())
 k=ers(k,'<button id="go">','<button id="go" style="display:none">')
 FONT=lies(R+'fonts/pixel.b64').strip()
+STORY=json.loads(lies(R+'story/texte.json'))   # Platzhalter bzw. Texte der Story-Screens
+STORYJS=json.dumps(STORY,ensure_ascii=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
 k=k.replace('@@FONT@@',FONT)
 f=lies(R+'level/fahrrad.html').replace('@@FONT@@',FONT)
 for n_ in('rad_oben','rad_unten','rad_glitzer','rad_knall','rad_bahn','handy_an','senden','tippen_hell','rad_schloss'):f=ers(f,'@@SND:'+n_+'@@',lies(R+'sounds/'+n_+'.b64').strip())
@@ -76,6 +78,22 @@ iframe{display:block;border:0;width:100%;height:100%}
 .raster button small{display:block;font-weight:normal;color:#9aa49c;margin-top:3px;font-size:12px}
 #zhome{position:sticky;top:0;float:right;margin-right:8px;font:bold 14px VFSPixel,"Courier New",monospace;color:#ffd54a;background:#141816;border:2px solid #ffd54a;border-radius:6px;padding:6px 12px;cursor:pointer}
 #zu{position:sticky;top:0;float:right;font:bold 14px VFSPixel,"Courier New",monospace;color:#141816;background:#ffd54a;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+#story{position:fixed;inset:0;z-index:2147483643;background:#000;color:#eef0e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:8vh 8vw;box-sizing:border-box;opacity:0;transition:opacity .6s ease;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;outline:none;text-align:center;font-family:VFSPixel,"Courier New",monospace}
+#story.an{opacity:1}
+#story .sk,#story .sl,#story .st,#story .sw{transition:opacity .5s ease}
+#story .sk{font-size:30px;font-weight:bold;color:#ffd54a;letter-spacing:.14em;text-transform:uppercase}
+#story .sl{width:min(60vw,300px);height:4px;background:#ffd54a}
+#story .st{max-width:min(86vw,640px);font-size:20px;font-weight:bold;line-height:1.9;min-height:3.8em;text-align:left}
+#story .su{visibility:hidden}
+#story .sc{display:inline-block;width:.55em;height:.9em;margin:0 1px;background:#eef0e8;vertical-align:-.08em;animation:storyCur .5s steps(1) infinite}
+@keyframes storyCur{50%{opacity:0}}
+#story.fertig .sc{visibility:hidden;animation:none}
+#story .sw{position:absolute;left:0;right:0;bottom:7vh;font-size:20px;font-weight:bold;letter-spacing:.14em;color:#9aa49c;opacity:0}
+#story.fertig .sw{opacity:1;animation:bitteT 1.2s ease-in-out infinite alternate}
+#story.zu .sk,#story.zu .sl,#story.zu .st{opacity:0}
+#story.zu .sw{animation:none;opacity:0}
+@media (min-width:700px){#story .sk{font-size:40px}#story .st,#story .sw{font-size:30px}}
+@media (max-height:520px){#story{gap:12px;padding:4vh 8vw}#story .sk{font-size:20px}#story .st{font-size:20px;line-height:1.6;min-height:0}#story .sw{bottom:4vh}}
 </style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head><body>
 <button id="mbtn" type="button" title="Hauptmenü (Esc)">☰ Menü</button>
@@ -198,34 +216,59 @@ function titelLauf(){if(!home.classList.contains("auf")){hraf=0;return}const tn=
 const home=document.getElementById("home"),hmbtn=document.getElementById("hmbtn"),hhinweis=document.getElementById("hhinweis"),hmini=document.getElementById("hmini");
 function aktualisiereMini(){const ok=storyFertig();hmbtn.classList.toggle("aus",!ok);hmbtn.setAttribute("aria-disabled",ok?"false":"true");const t=document.getElementById("testfrei");if(t)t.innerHTML=(ok?"Minispiele: freigeschaltet":"Minispiele: gesperrt")+"<small>antippen zum Umschalten (nur Test)</small>"}
 let modus="story",hhT=0;
-function zeigeHome(){fremdStopp();if(rahmen){rahmen.remove();rahmen=null}menue.classList.remove("auf");hmini.classList.remove("auf");hhinweis.textContent="";aktualisiereMini();home.classList.add("auf");if(!hraf)titelLauf();musikAn()}
+function zeigeHome(){storyAbbruch();fremdStopp();if(rahmen){rahmen.remove();rahmen=null}menue.classList.remove("auf");hmini.classList.remove("auf");hhinweis.textContent="";aktualisiereMini();home.classList.add("auf");if(!hraf)titelLauf();musikAn()}
 home.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button"))klick()},true);
 /* Story Mode: Startseite blendet aus (Bild und Musik), danach blendet das Klassenzimmer noch langsamer ein */
 document.getElementById("hstory").onclick=()=>{if(modus==="gehe")return;modus="gehe";const f=document.getElementById("hfade");f.style.transition="opacity .9s ease";f.style.pointerEvents="auto";f.style.opacity="1";
  try{if(mAC&&mSrc)mGain.gain.setTargetAtTime(0,mAC.currentTime,.3)}catch(x){}
- setTimeout(()=>{modus="story";oeffne(0,true,true)},1000)};
+ setTimeout(()=>{modus="story";storyZeige("prolog").then(ok=>{if(ok)oeffne(0,true,true)})},1000)};
 hmbtn.onclick=()=>{if(storyFertig()){hmini.classList.add("auf")}else{hhinweis.textContent="Spiel zuerst die Story durch, dann geht es hier weiter.";clearTimeout(hhT);hhT=setTimeout(()=>hhinweis.textContent="",3500)}};
 document.getElementById("hzurueck").onclick=()=>hmini.classList.remove("auf");
 document.getElementById("hfahrrad").onclick=()=>{modus="mini";oeffne(1)};
 
+/* Story-Screens: Titelkarte mit Schreibmaschinen-Text zwischen den Levels (Texte: story/texte.json, hier als STORY eingebaut) */
+const STORY=@@STORY@@;
+const STORY_WO={prolog:"Vor dem Klassenzimmer (direkt nach Story Mode)",klassenzimmer:"Nach dem Klassenzimmer, vor dem Fahrrad",fahrrad:"Nach dem Fahrrad, vor der Königsstraße",karlsaue:"Nach der Bahn, vor der Karlsaue"};
+/* nach diesen Menüpunkten (Index in EINTRAEGE) erscheint beim Weitergehen ein Story-Screen; der Screen vor der Karlsaue kommt direkt aus der Bahn (bahn.txt) */
+const SCREEN_NACH={0:"klassenzimmer",1:"fahrrad",9:"fahrrad"};
+let ST=null;
+function storyZeige(id,beiVoll){return new Promise(ok=>{storyAbbruch();
+ const d=STORY[id]||{kapitel:"",text:""},text=d.text||"",el=document.createElement("div");el.id="story";el.tabIndex=-1;
+ el.innerHTML='<div class="sk"></div><div class="sl"></div><div class="st"><span class="sv"></span><i class="sc"></i><span class="su"></span></div><div class="sw">Tippen für weiter</div>';
+ const sv=el.querySelector(".sv"),su=el.querySelector(".su");el.querySelector(".sk").textContent=d.kapitel||"";su.textContent=text;
+ const S={el,T:[],n:0,tippt:true,fertig:false,t0:performance.now(),ok,kd:null};ST=S;
+ const T=(f,ms)=>{S.T.push(setTimeout(f,ms))},stopp=()=>{S.T.forEach(clearTimeout);S.T=[]};
+ function tipp(){if(ST!==S)return;if(S.n>=text.length){getippt();return}S.n++;sv.textContent=text.slice(0,S.n);su.textContent=text.slice(S.n);const c=text[S.n-1];T(tipp,".!?".includes(c)?330:",;:".includes(c)?130:42)}
+ function getippt(){stopp();S.tippt=false;sv.textContent=text;su.textContent="";el.classList.add("fertig");T(ende,3500+text.length*25)}
+ function ende(){if(ST!==S||S.fertig)return;S.fertig=true;stopp();removeEventListener("keydown",S.kd);el.classList.add("zu");T(()=>ok(true),650)}
+ function weiter(){if(ST!==S||S.fertig||performance.now()-S.t0<500)return;if(S.tippt)getippt();else ende()}
+ S.kd=e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"||e.key==="Tab")return;if(document.getElementById("menue").classList.contains("auf"))return;weiter()};
+ addEventListener("keydown",S.kd);el.addEventListener("click",weiter);
+ document.body.appendChild(el);void el.offsetWidth;el.classList.add("an");try{el.focus({preventScroll:true})}catch(x){}
+ T(()=>{if(beiVoll)beiVoll()},700);T(tipp,950)})}
+/* sanft ausblenden (Level dahinter läuft schon) bzw. sofort entfernen (z. B. wenn im Menü etwas anderes gewählt wird) */
+function storyAus(){const S=ST;if(!S)return;ST=null;S.T.forEach(clearTimeout);removeEventListener("keydown",S.kd);S.el.style.pointerEvents="none";S.el.classList.remove("an");setTimeout(()=>S.el.remove(),700);try{if(rahmen){rahmen.focus();rahmen.contentWindow.focus()}}catch(x){}}
+function storyAbbruch(){const S=ST;if(!S)return;ST=null;S.T.forEach(clearTimeout);removeEventListener("keydown",S.kd);S.el.remove();S.ok(false)}
 const menue=document.getElementById("menue");
 let KETTE=false;
-function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");if(e[3]===1)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
-function oeffne(i,ein,kette){KETTE=!!kette;musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
+function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_STORY=1;window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");if(e[3]===1)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
+function oeffne(i,ein,kette){if(ST&&!ST.fertig)storyAbbruch();KETTE=!!kette;musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
  if(ein)n.addEventListener("load",()=>setTimeout(()=>{hf.style.transition="opacity 10s ease";hf.style.opacity="0";hf.style.pointerEvents="none"},3300));
  n.onload=()=>{n.focus();try{n.contentWindow.focus();n.contentWindow.addEventListener("keydown",k=>{if(k.key==="Escape")umschalten()})}catch(x){}};
- if(rahmen)rahmen.replaceWith(n);else document.body.insertBefore(n,document.getElementById("mbtn"));rahmen=n;menue.classList.remove("auf")}
+ if(rahmen)rahmen.replaceWith(n);else document.body.insertBefore(n,document.getElementById("mbtn"));rahmen=n;menue.classList.remove("auf");if(ST){const S=ST,weg=()=>{if(ST===S)storyAus()};n.addEventListener("load",()=>setTimeout(weg,300));setTimeout(weg,5000)}}
 function umschalten(){const auf=menue.classList.toggle("auf");if(!auf&&rahmen)rahmen.focus()}
 let gruppe="",r=null;const liste=document.getElementById("liste");
 {const h=document.createElement("h2");h.textContent="Startbildschirm";liste.appendChild(h);const rr=document.createElement("div");rr.className="raster";liste.appendChild(rr);
  const b1=document.createElement("button");b1.type="button";b1.innerHTML="Startbildschirm<small>Titel mit Story Mode und Minispielen</small>";b1.onclick=()=>zeigeHome();rr.appendChild(b1);
  const b2=document.createElement("button");b2.type="button";b2.id="testfrei";b2.onclick=()=>{setzeFertig(!storyFertig());aktualisiereMini()};rr.appendChild(b2)}
+{const h=document.createElement("h2");h.textContent="Story-Screens";liste.appendChild(h);const rr=document.createElement("div");rr.className="raster";liste.appendChild(rr);
+ Object.keys(STORY).forEach(id=>{const b=document.createElement("button");b.type="button";b.innerHTML=STORY[id].kapitel+"<small>"+(STORY_WO[id]||"")+"</small>";b.onclick=()=>{menue.classList.remove("auf");storyZeige(id).then(ok=>{if(!ok)return;storyAus();menue.classList.add("auf")})};rr.appendChild(b)})}
 [...new Set(EINTRAEGE.map(e=>e[0]))].forEach(gr=>{gruppe=gr;const h=document.createElement("h2");h.textContent=gr;liste.appendChild(h);r=document.createElement("div");r.className="raster";liste.appendChild(r);
  EINTRAEGE.forEach((e,i)=>{if(e[0]!==gr)return;const b=document.createElement("button");b.type="button";b.innerHTML=e[1]+"<small>"+e[2]+"</small>";b.onclick=()=>oeffne(i);r.appendChild(b)})});
 document.getElementById("mbtn").onclick=umschalten;document.getElementById("zu").onclick=umschalten;document.getElementById("zhome").onclick=()=>zeigeHome();
 addEventListener("keydown",e=>{if(e.key==="Escape")umschalten()});
 /* Nach Klassenzimmer und Fahrrad geht es von selbst weiter, wie im normalen Spiel */
-addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}const nx=WEITER[nr];if(nx===undefined)return;oeffne(nx,false,true)});
+addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data&&e.data.vfs==="story"){const f=rahmen;storyZeige(e.data.id).then(ok=>{if(ok&&rahmen===f){try{f.contentWindow.postMessage("vfs-story-weiter","*")}catch(x){}storyAus()}});return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}const nx=WEITER[nr];if(nx===undefined)return;const sid=SCREEN_NACH[nr];if(!sid){oeffne(nx,false,true);return}storyZeige(sid,()=>{fremdStopp();if(rahmen){rahmen.remove();rahmen=null}}).then(ok=>{if(ok)oeffne(nx,false,true)})});
 const hgate=document.getElementById("hgate");
 /* Startschirm "Bitte tippen": zuerst geht der Schirm ganz weg, erst danach beginnt die Musik. Das Tippen gehoert nur dem Schirm. */
 {let weg=0;const gg=e=>{if(weg)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;weg=1;e.stopPropagation();if(e.type!=="keydown"&&e.cancelable)e.preventDefault();
@@ -236,6 +279,7 @@ zeigeHome();
 </body></html>
 '''
 html=html.replace('@@FONT@@',FONT)
+html=html.replace('@@STORY@@',STORYJS)
 html=html.replace('@@SND:klick@@',lies(R+'sounds/klick.b64').strip())
 html=html.replace('@@SND:musik_start@@',lies(R+'sounds/musik_start.b64').strip())
 schreib('/home/claude/neu/index_test.html',html)
