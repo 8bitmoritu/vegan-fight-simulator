@@ -226,6 +226,8 @@ const KOPF=1.5,KH_T=.95;
 function anlauf(dt){if(S.kopf<KOPF){const a=S.kopf;S.kopf+=dt;if(a<KH_T&&S.kopf>=KH_T){S.kh=KHT=1;Ton.laut()}return}S.intro+=dt;const t=S.intro,v=1.8+(VMIN-1.8)*Math.min(1,t/SPRUNG);
  S.z+=v*dt;S.v=v;S.kurbel+=v*dt*1.6;S.x=GX*(1-weich((t-SPRUNG)/(START-SPRUNG)));S.camX=S.x*.7;
  if(t>=START){S.intro=0;S.kurbelZiel=S.kurbel;S.x=0;S.camX=0;S.v=VMIN;S.schnell=1;S.roll=2;S.msg="Tritt los: L oder R";S.msgT=2.5}}
+/* Menue "Fahrrad fertig": ohne Eroeffnung und Fahrt gleich zur Ankunft (Anschliessen, Handy, Chat); Moritz hat die Kopfhoerer schon auf */
+function fertigStart(){KHT=1;neu();S.x=0;S.camX=0;S.intro=0;S.foot="L";S.z=SZENE;S.v=VMAX;S.kurbelZiel=S.kurbel;los();Ton.laut();endeStart()}
 function leuteStep(dt){S.uhr+=dt;for(const p of S.leute){p.z+=p.sp*dt;
  if((warte||S.intro)&&p.x>0&&p.z>S.z-3&&p.z<S.z+21)p.z+=26}}
 let warte=1;
@@ -250,14 +252,14 @@ function weiterDenken(){if(!traum)return;if(jahr){jahrVorbei();return}
 traumEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();weiterDenken()});
 /* Musik: obere Spur (Schlagzeug-Loop, 32 Beats) ab "VOR EINEM JAHR" mit Glitzer, untere Spur (Klangteppich, 24 Beats) ab Spielstart.
    Beide laufen mit genau 180 BPM; die untere setzt auf dem naechsten Takt (4 Beats) der oberen ein, also immer im selben Beat. */
-const RAD_OBEN="@@SND:rad_oben@@",RAD_UNTEN="@@SND:rad_unten@@",RAD_GLITZER="@@SND:rad_glitzer@@",RAD_KNALL="@@SND:rad_knall@@",RAD_BAHN="@@SND:rad_bahn@@",CH_AN="@@SND:handy_an@@",CH_SENDEN="@@SND:senden@@",CH_TIPP="@@SND:tippen_hell@@";
+const RAD_OBEN="@@SND:rad_oben@@",RAD_UNTEN="@@SND:rad_unten@@",RAD_GLITZER="@@SND:rad_glitzer@@",RAD_KNALL="@@SND:rad_knall@@",RAD_BAHN="@@SND:rad_bahn@@",CH_AN="@@SND:handy_an@@",CH_SENDEN="@@SND:senden@@",CH_TIPP="@@SND:tippen_hell@@",RAD_SCHLOSS="@@SND:rad_schloss@@";
 const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0,vol=.6,uStart=0,laeuft=0,aus=0,gO=null,gU=null,gG=null,sO=null,sU=null,sG=null,untenOffen=0,pause=0;
  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
  function ctx(){if(a)return a;try{const P=(window.VFS_KETTE&&window.parent!==window&&window.parent.mCtx)?window.parent:null;
   if(P){const c=P.mCtx();if(c.state==="running"){a=c;teil=P;return a}}a=new(window.AudioContext||window.webkitAudioContext)()}catch(e){a=null}return a}
  function dec(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Promise((ok,nok)=>{const p=a.decodeAudioData(u.buffer,ok,nok);if(p&&p.catch)p.catch(nok)})}
  const dk=s=>{try{return dec(s).catch(()=>null)}catch(e){return Promise.resolve(null)}};
- function laden(){if(bereit)return bereit;if(!ctx())return bereit=Promise.resolve(false);return bereit=Promise.resolve().then(()=>Promise.all([dec(RAD_OBEN),dec(RAD_UNTEN),dec(RAD_GLITZER),dec(RAD_KNALL),dk(RAD_BAHN),dk(CH_AN),dk(CH_SENDEN),dk(CH_TIPP)])).then(b=>{buf=b;return true},()=>false)}
+ function laden(){if(bereit)return bereit;if(!ctx())return bereit=Promise.resolve(false);return bereit=Promise.resolve().then(()=>Promise.all([dec(RAD_OBEN),dec(RAD_UNTEN),dec(RAD_GLITZER),dec(RAD_KNALL),dk(RAD_BAHN),dk(CH_AN),dk(CH_SENDEN),dk(CH_TIPP),dk(RAD_SCHLOSS)])).then(b=>{buf=b;return true},()=>false)}
  function quelle(b,loop,g,t){const q=a.createBufferSource();q.buffer=b;q.loop=loop;q.connect(g);q.start(t);return q}
  function beginne(){const c=a;T0=c.currentTime+.08;
   gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26*vol,T0+2);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
@@ -301,12 +303,12 @@ const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0
  function bAus(){clearTimeout(bUhr);const o=B;if(!o)return;B=null;
   try{const t=a.currentTime;o.gn.gain.cancelScheduledValues(t);o.gn.gain.setValueAtTime(o.gn.gain.value,t);o.gn.gain.setTargetAtTime(0,t,.1);o.send.gain.setTargetAtTime(0,t,.1)}catch(e){}
   setTimeout(()=>{try{o.q.stop()}catch(e){}o.nodes.forEach(n=>{try{n&&n.disconnect()}catch(e){}})},800)}
- /* Einzel-Effekte (Chat am Ende): 5 Handy an, 6 Senden, 7 Tippen */
+ /* Einzel-Effekte (Ende): 5 Handy an, 6 Senden, 7 Tippen, 8 Schloss */
  function effekt(i,v){if(!a||!buf||!buf[i]||aus)return;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=buf[i];g.gain.value=v;s.connect(g);g.connect(a.destination);s.start()}catch(e){}}
  addEventListener("pagehide",stopp);
  return{ctx,laden,start,unten,sturz,weiter,laut,stopp,bahn,effekt,get geteilt(){return !!teil},get T0(){return T0},get laeuft(){return laeuft}}})();
 /* Eroeffnung "VOR EINEM JAHR" beginnt erst, wenn der Ton bereit ist: Story = sofort, Menue = nach "Bitte tippen" */
-function startJahr(){if(startJahr.ok)return;startJahr.ok=1;document.body.classList.add("ton");jahrUhr=setTimeout(jahrVorbei,6000)}
+function startJahr(){if(startJahr.ok)return;startJahr.ok=1;document.body.classList.add("ton");if(window.VFS_HASH==="#fertig"){setTimeout(fertigStart,0);return}jahrUhr=setTimeout(jahrVorbei,6000)}
 {Ton.laden();
  if(Ton.ctx()&&Ton.geteilt){Promise.race([Ton.laden(),new Promise(r=>setTimeout(r,2000))]).then(()=>{Ton.start();startJahr()})}
  else if(!Ton.ctx()){startJahr()}
@@ -607,8 +609,9 @@ function wolken(){const o=[];for(let i=0;i<7;i++){const f=(((i*.381-S.z*.006-S.u
 const E_ROLL=2.2,E_SCHLOSS=4.6,E_HANDY=5.8,E_ZOOM=7,E_TIPP=7.6,E_SENDEN=9.2,E_FERTIG=10.4,NACHRICHT="bin gleich da :)";
 function endeStart(){S.fertig=1;S.ende=0;S.bahn=null;S.e0={x:S.x,z:S.z};const zs=ZIEL+7;S.e1=zs;S.ex=S.x;S.neig=0;
  S.park=S.park.filter(p=>p.z<S.z-3);S.leute=S.leute.filter(p=>!(p.x>0&&p.z>S.z-5&&p.z<zs+25))}
-/* Chat-Sounds wie am Anfang der Karlsaue: Handy an (sobald das Handy leuchtet), Tippgeraeusch (heller) je Buchstabe, Senden */
-function chatTon(){const t=S.ende;
+/* Sounds im Ende: Schloss-Klack beim Zuschliessen ("KLICK!"), dann wie am Anfang der Karlsaue: Handy an (sobald das Handy leuchtet), Tippgeraeusch (heller) je Buchstabe, Senden */
+function endeTon(){const t=S.ende;
+ if(!S.tSchl&&t>=E_SCHLOSS-1){S.tSchl=1;Ton.effekt(8,.9)}
  if(!S.tAn&&t>=E_HANDY-.7){S.tAn=1;Ton.effekt(5,.8)}
  const n=t<E_SENDEN?Math.max(0,Math.min(NACHRICHT.length,Math.floor((t-E_TIPP)*14))):NACHRICHT.length;
  if(n>(S.tBuch||0)){S.tBuch=n;Ton.effekt(7,.45)}
@@ -617,11 +620,11 @@ function endeStep(dt){
  if(!S.ende&&S.z<ZIEL-2){   /* ab 480 m faehrt Moritz von allein weiter bis ans Ende der Strasse */
   const v=Math.max(S.v,VMIN),weg=Math.min(v*dt,ZIEL-2-S.z);S.z+=weg;S.v=v;S.kurbel+=weg*1.6;
   S.x+=Math.sign(S.ex-S.x)*Math.min(Math.abs(S.ex-S.x),dt*QUER*.6);S.camX=S.x*.7;S.e0={x:S.x,z:S.z};return}
- S.ende+=dt;chatTon();const u=Math.min(1,S.ende/E_ROLL),e=1-(1-u)*(1-u),vorher=S.z;
+ S.ende+=dt;endeTon();const u=Math.min(1,S.ende/E_ROLL),e=1-(1-u)*(1-u),vorher=S.z;
  S.z=S.e0.z+(S.e1-S.e0.z)*e;S.x=S.e0.x+(S.ex-S.e0.x)*weich(S.ende/.6);S.camX=S.x*.7;
  S.v=u<1?Math.min(VMAX,(S.z-vorher)/dt):0;S.kurbel+=S.v*dt*1.6}
 /* Moritz in der Hocke beim Anschliessen und stehend mit Handy, von hinten */
-function mKopf(c,y){const R=(x,y_,w,h,f)=>px(c,x,y_,w,h,f);R(22,y+13,4,5,"#d69f80");R(20,y,8,1,"#c4471f");R(19,y+1,10,1,"#c4471f");R(18,y+2,12,10,"#c4471f");R(19,y+12,10,2,"#c4471f");R(21,y+4,1,7,"#96320f");R(26,y+5,1,8,"#96320f");R(23,y+2,4,1,"#dd6532")}
+function mKopf(c,y){const R=(x,y_,w,h,f)=>px(c,x,y_,w,h,f);R(22,y+13,4,5,"#d69f80");R(20,y,8,1,"#c4471f");R(19,y+1,10,1,"#c4471f");R(18,y+2,12,10,"#c4471f");R(19,y+12,10,2,"#c4471f");R(21,y+4,1,7,"#96320f");R(26,y+5,1,8,"#96320f");R(23,y+2,4,1,"#dd6532");kopfH(R,24,y)}
 const HOCKT=[0,1].map(n=>tcv(48,64,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
  L(20,47,13,52,7,"#18181c");L(13,52,18,60,6,"#18181c");L(28,47,35,52,7,"#18181c");L(35,52,30,60,6,"#18181c");R(14,59,8,4,"#2a2a2e");R(27,59,8,4,"#2a2a2e");
  R(16,30,16,18,"#80848a");R(23,31,1,16,"#5d6066");R(18,30,4,1,"#a4a8ae");L(17,33,13,41,4,"#5d6066");L(31,33,40,39+n,4,"#5d6066");L(40,39+n,44,44+n,3,"#5d6066");R(43,43+n,4,4,"#f0c3a4");mKopf(c,13);outline(c,[30,24,22])}));

@@ -12,10 +12,11 @@ k=ers(k,'<button id="go">','<button id="go" style="display:none">')
 FONT=lies(R+'fonts/pixel.b64').strip()
 k=k.replace('@@FONT@@',FONT)
 f=lies(R+'level/fahrrad.html').replace('@@FONT@@',FONT)
-for n_ in('rad_oben','rad_unten','rad_glitzer','rad_knall','rad_bahn','handy_an','senden','tippen_hell'):f=ers(f,'@@SND:'+n_+'@@',lies(R+'sounds/'+n_+'.b64').strip())
+for n_ in('rad_oben','rad_unten','rad_glitzer','rad_knall','rad_bahn','handy_an','senden','tippen_hell','rad_schloss'):f=ers(f,'@@SND:'+n_+'@@',lies(R+'sounds/'+n_+'.b64').strip())
 f=ers(f,'Tippen für neuen Versuch','Tippen für weiter')
 f=ers(f,'k==="enter"&&S.fertig&&S.ende>E_FERTIG)neu()','k==="enter"&&S.fertig&&S.ende>E_FERTIG)'+W)
 f=ers(f,'{if(S.fertig&&S.ende>E_FERTIG)neu()});','{if(S.fertig&&S.ende>E_FERTIG)'+W+'});')
+m=lies(R+'level/moritz-minigame.html')   # Moritz-Minigame (noch nicht im Spiel), kommt unveraendert aus dem Branch moritz-minigame
 s=lies('spiel.html')
 s=ers(s,'const SAVE="laura-save-v1";','const SAVE="laura-test-menue";')
 s=ers(s,'\nload();laura();\n','\nlaura();\n')
@@ -26,7 +27,7 @@ s=ers(s,'==="#karlsaue"){showWorld(false)','==="#karlsaue"){ENEMIES.forEach(e=>e
 s=ers(s,'==="#bahn"){showWorld(false)','==="#bahn"){ENEMIES.forEach(e=>e.done=true);showWorld(false)')
 s=ers(s,'else showWorld(true)}catch(e)','else{showWorld(true);if(window.VFS_HASH==="#strasse")endCut()}}catch(e)')
 assert s.count('<head>')==1
-daten=json.dumps([k,f,s],ensure_ascii=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
+daten=json.dumps([k,f,s,m],ensure_ascii=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
 html=r'''<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Vegan Fight Simulator (Testfassung mit Menü)</title>
@@ -90,7 +91,11 @@ const EINTRAEGE=[
  ["Kämpfe","Dietrich Herz","Kampf 2",2,"#dietrich"],
  ["Kämpfe","Lars","Kampf 3",2,"#lars"],
  ["Weitere Level","Bahn","Fahrt nach der Königsstraße",2,"#bahn"],
- ["Weitere Level","Karlsaue","Park",2,"#karlsaue"]];
+ ["Weitere Level","Karlsaue","Park",2,"#karlsaue"],
+ ["Start","Fahrrad fertig","Ankunft: Moritz schließt das Rad an, Chat mit Laura",1,"#fertig"],
+ ["Noch nicht im Spiel","Moritz-Minigame","Moritz über Straßen und Schienen",3,""]];
+/* Nach diesen Einträgen geht es von selbst weiter (Index in EINTRAEGE): Klassenzimmer, Fahrrad und Fahrrad fertig führen zum nächsten Level */
+const WEITER={0:1,1:2,9:2};
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(x){}
 let nr=0,rahmen=null;
 /* Startbildschirm */
@@ -200,7 +205,7 @@ document.getElementById("hfahrrad").onclick=()=>{modus="mini";oeffne(1)};
 
 const menue=document.getElementById("menue");
 let KETTE=false;
-function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");if(e[3]===1)q=q.replace("<head>","<head><script>window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
+function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");if(e[3]===1)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
 function oeffne(i,ein,kette){KETTE=!!kette;musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
  if(ein)n.addEventListener("load",()=>setTimeout(()=>{hf.style.transition="opacity 10s ease";hf.style.opacity="0";hf.style.pointerEvents="none"},3300));
  n.onload=()=>{n.focus();try{n.contentWindow.focus();n.contentWindow.addEventListener("keydown",k=>{if(k.key==="Escape")umschalten()})}catch(x){}};
@@ -210,12 +215,12 @@ let gruppe="",r=null;const liste=document.getElementById("liste");
 {const h=document.createElement("h2");h.textContent="Startbildschirm";liste.appendChild(h);const rr=document.createElement("div");rr.className="raster";liste.appendChild(rr);
  const b1=document.createElement("button");b1.type="button";b1.innerHTML="Startbildschirm<small>Titel mit Story Mode und Minispielen</small>";b1.onclick=()=>zeigeHome();rr.appendChild(b1);
  const b2=document.createElement("button");b2.type="button";b2.id="testfrei";b2.onclick=()=>{setzeFertig(!storyFertig());aktualisiereMini()};rr.appendChild(b2)}
-EINTRAEGE.forEach((e,i)=>{if(e[0]!==gruppe){gruppe=e[0];const h=document.createElement("h2");h.textContent=gruppe;liste.appendChild(h);r=document.createElement("div");r.className="raster";liste.appendChild(r)}
- const b=document.createElement("button");b.type="button";b.innerHTML=e[1]+"<small>"+e[2]+"</small>";b.onclick=()=>oeffne(i);r.appendChild(b)});
+[...new Set(EINTRAEGE.map(e=>e[0]))].forEach(gr=>{gruppe=gr;const h=document.createElement("h2");h.textContent=gr;liste.appendChild(h);r=document.createElement("div");r.className="raster";liste.appendChild(r);
+ EINTRAEGE.forEach((e,i)=>{if(e[0]!==gr)return;const b=document.createElement("button");b.type="button";b.innerHTML=e[1]+"<small>"+e[2]+"</small>";b.onclick=()=>oeffne(i);r.appendChild(b)})});
 document.getElementById("mbtn").onclick=umschalten;document.getElementById("zu").onclick=umschalten;document.getElementById("zhome").onclick=()=>zeigeHome();
 addEventListener("keydown",e=>{if(e.key==="Escape")umschalten()});
 /* Nach Klassenzimmer und Fahrrad geht es von selbst weiter, wie im normalen Spiel */
-addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}if(nr>=2)return;oeffne(nr+1,false,true)});
+addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}const nx=WEITER[nr];if(nx===undefined)return;oeffne(nx,false,true)});
 const hgate=document.getElementById("hgate");
 {let weg=0;const gg=e=>{if(weg)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;weg=1;["click","touchend","keydown"].forEach(v=>removeEventListener(v,gg,true));if(mAC&&mAC.state!=="running")mAC.resume();if(!mSrc&&home.classList.contains("auf"))musikAn();hgate.classList.add("weg");setTimeout(()=>hgate.remove(),1000)};["click","touchend","keydown"].forEach(v=>addEventListener(v,gg,true))}
 zeigeHome();
