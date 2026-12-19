@@ -5,6 +5,38 @@ def ers(s,a,b):
     assert s.count(a)==1,(a,s.count(a)); return s.replace(a,b)
 R='/home/claude/vegan-fight-simulator/'
 W='parent.postMessage("vfs-weiter","*")'
+ZS='<script>'+r'''(function(){
+var W=window,rA=W.requestAnimationFrame.bind(W),cA=W.cancelAnimationFrame.bind(W),sT=W.setTimeout.bind(W),cT=W.clearTimeout.bind(W),pn=performance.now.bind(performance),dn=Date.now.bind(Date);
+var p=false,t0=0,d0=0,off=0,doff=0;
+performance.now=function(){return(p?t0:pn())-off};
+Date.now=function(){return(p?d0:dn())-doff};
+var rid=0,pend=new Map();
+function go(id){var o=pend.get(id);o.real=rA(function(t){pend.delete(id);o.cb(t-off)})}
+W.requestAnimationFrame=function(cb){var id=++rid;pend.set(id,{cb:cb,real:0});if(!p)go(id);return id};
+W.cancelAnimationFrame=function(id){var o=pend.get(id);if(o){cA(o.real);pend.delete(id)}};
+var tid=0,tm=new Map();
+function arm(id){var o=tm.get(id);o.start=pn();o.real=sT(function(){if(o.iv){o.rem=o.delay;arm(id)}else tm.delete(id);o.cb.apply(W,o.args)},o.rem)}
+function mk(iv){return function(cb,delay){if(typeof cb!=="function")return(iv?W.__sI:W.__sT)(cb,delay);var a=[].slice.call(arguments,2),d=Math.max(0,+delay||0),id=++tid;tm.set(id,{cb:cb,args:a,delay:d,rem:d,iv:iv,real:0,start:0});if(!p)arm(id);else tm.get(id).start=0;return id}}
+W.__sT=W.setTimeout;W.__sI=W.setInterval;
+W.setTimeout=mk(false);W.setInterval=mk(true);
+W.clearTimeout=W.clearInterval=function(id){var o=tm.get(id);if(o){cT(o.real);tm.delete(id)}else cT(id)};
+var ACs=[];
+["AudioContext","webkitAudioContext"].forEach(function(n){var C=W[n];if(!C||C.__vfs)return;var K=class extends C{constructor(){super(...arguments);ACs.push({c:this,was:false});if(p){try{this.suspend()}catch(e){}}}};K.__vfs=1;W[n]=K});
+var anis=[];
+W.__vfsPause=function(f){f=!!f;if(f===p)return;
+ if(f){t0=pn();d0=dn();p=true;
+  pend.forEach(function(o){cA(o.real)});
+  tm.forEach(function(o){if(o.start){o.rem=Math.max(0,o.rem-(t0-o.start));cT(o.real);o.start=0}});
+  ACs.forEach(function(a){a.was=a.c.state==="running";if(a.was)try{a.c.suspend()}catch(e){}});
+  try{anis=document.getAnimations().filter(function(x){return x.playState==="running"});anis.forEach(function(x){x.pause()})}catch(e){}
+ }else{var now=pn();off+=now-t0;doff+=dn()-d0;p=false;
+  pend.forEach(function(o,id){go(id)});
+  tm.forEach(function(o,id){arm(id)});
+  ACs.forEach(function(a){if(a.was)try{a.c.resume()}catch(e){}});
+  anis.forEach(function(x){try{x.play()}catch(e){}});anis=[];
+ }};
+try{if(parent!==W&&parent.__vfsP){t0=pn();d0=dn();p=true}}catch(e){}
+})();'''+'</script>'
 k=lies(R+'level/klassenzimmer.html')
 k=ers(k,'run++;redet=false;c.style.display="none";c2.style.display="none"}','run++;redet=false;c.style.display="none";c2.style.display="none";'+W+'}')
 k=k.replace('@@SND:beamer@@',lies(R+'sounds/beamer.b64').strip())
@@ -30,6 +62,7 @@ s=ers(s,'==="#karlsaue"){showWorld(false)','==="#karlsaue"){ENEMIES.forEach(e=>e
 s=ers(s,'==="#bahn"){showWorld(false)','==="#bahn"){ENEMIES.forEach(e=>e.done=true);showWorld(false)')
 s=ers(s,'else showWorld(true)}catch(e)','else{showWorld(true);if(window.VFS_HASH==="#strasse")endCut()}}catch(e)')
 assert s.count('<head>')==1
+k,f,s,m=[ers(x,'<head>','<head>'+ZS) for x in (k,f,s,m)]
 daten=json.dumps([k,f,s,m],ensure_ascii=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
 html=r'''<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
@@ -94,9 +127,17 @@ iframe{display:block;border:0;width:100%;height:100%}
 #story.zu .sw{animation:none;opacity:0}
 @media (min-width:700px){#story .sk{font-size:40px}#story .st,#story .sw{font-size:30px}}
 @media (max-height:520px){#story{gap:12px;padding:4vh 8vw}#story .sk{font-size:20px}#story .st{font-size:20px;line-height:1.6;min-height:0}#story .sw{bottom:4vh}}
+#dreh{position:fixed;inset:0;z-index:2147483647;background:#000;color:#eef0e8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:0 8vw;font:bold 20px/1.5 VFSPixel,"Courier New",monospace;letter-spacing:.08em;touch-action:none}
+#dreh.auf{display:flex}
+#dreh span{font-size:54px;display:block;animation:drehT 1.6s ease-in-out infinite alternate}
+@keyframes drehT{from{transform:rotate(0)}to{transform:rotate(-90deg)}}
+#dreh.hoch span{animation-name:drehH}
+@keyframes drehH{from{transform:rotate(-90deg)}to{transform:rotate(0)}}
+#dreh small{display:block;font-size:13px;opacity:.6;letter-spacing:.05em}
 </style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head><body>
 <button id="mbtn" type="button" title="Hauptmenü (Esc)">☰ Menü</button>
+<div id="dreh"><span>📱</span><b id="drehT">Bitte das Handy quer halten</b><small>Das Spiel ist pausiert.</small></div>
 <div id="hfade"></div><div id="hgate"><div id="hhint"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M4 0h1v1H4zM3 1h3v1H3zM2 2h5v1H2zM1 3h7v1H1zM0 4h9v1H0zM3 5h3v4H3z"/></svg>Für mehr Immersion:<br><b>Blende die Symbolleiste deines Browsers aus.</b></div><span>Bitte tippen</span></div><div id="home"><canvas id="hbg" width="160" height="100"></canvas><canvas id="titel" width="96" height="44"></canvas><div id="hknoepfe"><button type="button" id="hstory">Story Mode</button><button type="button" id="hmbtn" class="aus" aria-disabled="true">Minispiele</button></div><div id="hhinweis"></div><button type="button" id="hmute"></button>
 <div id="hmini"><h2>Minispiele</h2><button type="button" id="hfahrrad">Fahrrad</button><button type="button" id="hzurueck">Zurück</button></div></div>
 <div id="menue"><button id="zu" type="button">Weiter spielen ✕</button><button id="zhome" type="button">⌂ Startbildschirm</button>
@@ -216,7 +257,7 @@ function titelLauf(){if(!home.classList.contains("auf")){hraf=0;return}const tn=
 const home=document.getElementById("home"),hmbtn=document.getElementById("hmbtn"),hhinweis=document.getElementById("hhinweis"),hmini=document.getElementById("hmini");
 function aktualisiereMini(){const ok=storyFertig();hmbtn.classList.toggle("aus",!ok);hmbtn.setAttribute("aria-disabled",ok?"false":"true");const t=document.getElementById("testfrei");if(t)t.innerHTML=(ok?"Minispiele: freigeschaltet":"Minispiele: gesperrt")+"<small>antippen zum Umschalten (nur Test)</small>"}
 let modus="story",hhT=0;
-function zeigeHome(){storyAbbruch();fremdStopp();if(rahmen){rahmen.remove();rahmen=null}menue.classList.remove("auf");hmini.classList.remove("auf");hhinweis.textContent="";aktualisiereMini();home.classList.add("auf");if(!hraf)titelLauf();musikAn()}
+function zeigeHome(){storyAbbruch();fremdStopp();if(rahmen){rahmen.remove();rahmen=null}drehPruefen();menue.classList.remove("auf");hmini.classList.remove("auf");hhinweis.textContent="";aktualisiereMini();home.classList.add("auf");if(!hraf)titelLauf();musikAn()}
 home.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button"))klick()},true);
 /* Story Mode: Startseite blendet aus (Bild und Musik), danach blendet das Klassenzimmer noch langsamer ein */
 document.getElementById("hstory").onclick=()=>{if(modus==="gehe")return;modus="gehe";const f=document.getElementById("hfade");f.style.transition="opacity .9s ease";f.style.pointerEvents="auto";f.style.opacity="1";
@@ -255,7 +296,7 @@ function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><sc
 function oeffne(i,ein,kette){if(ST&&!ST.fertig)storyAbbruch();KETTE=!!kette;musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
  if(ein)n.addEventListener("load",()=>setTimeout(()=>{hf.style.transition="opacity 10s ease";hf.style.opacity="0";hf.style.pointerEvents="none"},3300));
  n.onload=()=>{n.focus();try{n.contentWindow.focus();n.contentWindow.addEventListener("keydown",k=>{if(k.key==="Escape")umschalten()})}catch(x){}};
- if(rahmen)rahmen.replaceWith(n);else document.body.insertBefore(n,document.getElementById("mbtn"));rahmen=n;menue.classList.remove("auf");if(ST){const S=ST,weg=()=>{if(ST===S)storyAus()};n.addEventListener("load",()=>setTimeout(weg,300));setTimeout(weg,5000)}}
+ if(rahmen)rahmen.replaceWith(n);else document.body.insertBefore(n,document.getElementById("mbtn"));rahmen=n;drehPruefen();menue.classList.remove("auf");if(ST){const S=ST,weg=()=>{if(ST===S)storyAus()};n.addEventListener("load",()=>setTimeout(weg,300));setTimeout(weg,5000)}}
 function umschalten(){const auf=menue.classList.toggle("auf");if(!auf&&rahmen)rahmen.focus()}
 let gruppe="",r=null;const liste=document.getElementById("liste");
 {const h=document.createElement("h2");h.textContent="Startbildschirm";liste.appendChild(h);const rr=document.createElement("div");rr.className="raster";liste.appendChild(rr);
@@ -270,6 +311,16 @@ addEventListener("keydown",e=>{if(e.key==="Escape")umschalten()});
 /* Nach Klassenzimmer und Fahrrad geht es von selbst weiter, wie im normalen Spiel */
 addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();return}if(e.data&&e.data.vfs==="story"){const f=rahmen;storyZeige(e.data.id).then(ok=>{if(ok&&rahmen===f){try{f.contentWindow.postMessage("vfs-story-weiter","*")}catch(x){}storyAus()}});return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}const nx=WEITER[nr];if(nx===undefined)return;const sid=SCREEN_NACH[nr];if(!sid){oeffne(nx,false,true);return}storyZeige(sid,()=>{fremdStopp();if(rahmen){rahmen.remove();rahmen=null}}).then(ok=>{if(ok)oeffne(nx,false,true)})});
 const hgate=document.getElementById("hgate");
+/* Dreh-Hinweis: falsche Haltung (nur Touchgeräte) -> Hinweis ueber allem, Spiel/Timer/Ton stehen. Moritz-Minigame = hochkant, alles andere inkl. Startbildschirm = quer. */
+const dreh=document.getElementById("dreh"),MQT=matchMedia("(pointer:coarse)"),MQH=matchMedia("(orientation:portrait)");
+let drehAn=false;
+function drehPruefen(){const hoch=!!rahmen&&EINTRAEGE[nr][3]===3;const falsch=MQT.matches&&(hoch?!MQH.matches:MQH.matches);
+ document.getElementById("drehT").textContent=hoch?"Bitte das Handy hochkant halten":"Bitte das Handy quer halten";dreh.classList.toggle("hoch",hoch);
+ if(falsch===drehAn)return;drehAn=falsch;dreh.classList.toggle("auf",falsch);window.__vfsP=falsch;
+ try{window.__vfsPause(falsch)}catch(x){}try{if(rahmen&&rahmen.contentWindow.__vfsPause)rahmen.contentWindow.__vfsPause(falsch)}catch(x){}}
+MQH.addEventListener("change",drehPruefen);MQT.addEventListener("change",drehPruefen);addEventListener("resize",drehPruefen);addEventListener("orientationchange",drehPruefen);
+drehPruefen();
+
 /* Startschirm "Bitte tippen": zuerst geht der Schirm ganz weg, erst danach beginnt die Musik. Das Tippen gehoert nur dem Schirm. */
 {let weg=0;const gg=e=>{if(weg)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;weg=1;e.stopPropagation();if(e.type!=="keydown"&&e.cancelable)e.preventDefault();
  ["click","touchend","keydown"].forEach(v=>removeEventListener(v,gg,true));try{const a=mCtx();if(a.state!=="running")a.resume()}catch(x){}   /* Ton freischalten: nur direkt im Tippen */
@@ -278,6 +329,7 @@ zeigeHome();
 </script>
 </body></html>
 '''
+html=html.replace('<head>','<head>'+ZS,1)
 html=html.replace('@@FONT@@',FONT)
 html=html.replace('@@STORY@@',STORYJS)
 html=html.replace('@@SND:klick@@',lies(R+'sounds/klick.b64').strip())
