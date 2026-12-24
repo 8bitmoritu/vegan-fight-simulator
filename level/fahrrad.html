@@ -262,8 +262,8 @@ const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0
  function laden(){if(bereit)return bereit;if(!ctx())return bereit=Promise.resolve(false);return bereit=Promise.resolve().then(()=>Promise.all([dec(RAD_OBEN),dec(RAD_UNTEN),dec(RAD_GLITZER),dec(RAD_KNALL),dk(RAD_BAHN),dk(CH_AN),dk(CH_SENDEN),dk(CH_TIPP),dk(RAD_SCHLOSS)])).then(b=>{buf=b;return true},()=>false)}
  function quelle(b,loop,g,t){const q=a.createBufferSource();q.buffer=b;q.loop=loop;q.connect(g);q.start(t);return q}
  function beginne(){const c=a;T0=c.currentTime+.08;
-  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26*vol,T0+2);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
-  gG=c.createGain();gG.gain.value=.5;gG.connect(c.destination);sG=quelle(buf[2],false,gG,T0+2*BEAT);
+  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26*vol,T0+2);gO.__vfsMusik=1;gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
+  gG=c.createGain();gG.gain.value=.5;gG.__vfsMusik=1;gG.connect(c.destination);sG=quelle(buf[2],false,gG,T0+2*BEAT);
   if(teil&&teil.fremdReg)teil.fremdReg(stopp);
   if(untenOffen)unten()}
  /* mit dem Tippen bzw. sofort (Story): Ton freischalten und starten */
@@ -271,14 +271,14 @@ const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0
   Promise.all([laden(),r]).then(x=>{if(x[0]&&!aus)beginne()}).catch(()=>{})}
  /* Spielstart: untere Spur auf dem naechsten Takt der oberen, sanft eingeblendet */
  function unten(){if(sU)return;if(!T0){untenOffen=1;return}const c=a,bar=4*BEAT,k=Math.max(1,Math.ceil((c.currentTime+.12-T0)/bar)),t=T0+k*bar;
-  uStart=t;gU=c.createGain();gU.gain.setValueAtTime(0,t);gU.gain.linearRampToValueAtTime(.24*vol,t+1);gU.connect(c.destination);sU=quelle(buf[1],true,gU,t)}
+  uStart=t;gU=c.createGain();gU.gain.setValueAtTime(0,t);gU.gain.linearRampToValueAtTime(.24*vol,t+1);gU.__vfsMusik=1;gU.connect(c.destination);sU=quelle(buf[1],true,gU,t)}
  /* Sturz: kleiner Knall, Musik bricht ab; erst nach dem Wegdruecken des Startbildschirms geht sie wieder los (beide Spuren zusammen auf Beat 1) */
  function sturz(){if(!T0||aus||pause)return;pause=1;try{const c=a,t=c.currentTime;[gO,gU].forEach(g=>{if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t,.04)}});
   const o=sO,u=sU;sO=sU=null;setTimeout(()=>{[o,u].forEach(q=>{try{q&&q.stop()}catch(e){}})},400);
   const g=c.createGain();g.gain.value=.7;g.connect(c.destination);quelle(buf[3],false,g,t)}catch(e){}}
  function weiter(){if(!pause){unten();return}pause=0;if(aus)return;const c=a;T0=c.currentTime+.08;
-  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26*vol,T0+.3);gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
-  uStart=T0;gU=c.createGain();gU.gain.setValueAtTime(0,T0);gU.gain.linearRampToValueAtTime(.24*vol,T0+.3);gU.connect(c.destination);sU=quelle(buf[1],true,gU,T0)}
+  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26*vol,T0+.3);gO.__vfsMusik=1;gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
+  uStart=T0;gU=c.createGain();gU.gain.setValueAtTime(0,T0);gU.gain.linearRampToValueAtTime(.24*vol,T0+.3);gU.__vfsMusik=1;gU.connect(c.destination);sU=quelle(buf[1],true,gU,T0)}
  /* Kopfhoerer sitzen: Musik wird auf volle Lautstaerke geholt */
  function laut(){vol=1;if(!a||aus||pause)return;const t=a.currentTime;
   if(gO){gO.gain.cancelScheduledValues(t);gO.gain.setValueAtTime(gO.gain.value,t);gO.gain.linearRampToValueAtTime(.26,t+.6)}
