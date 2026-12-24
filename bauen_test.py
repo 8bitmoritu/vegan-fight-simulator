@@ -285,18 +285,14 @@ document.getElementById("hzurueck").onclick=()=>hmini.classList.remove("auf");
 document.getElementById("hfahrrad").onclick=()=>{modus="mini";oeffne(1)};
 
 /* Menue "Sounds": Lautstaerke fuer Musik und Geraeusche, gilt fuer alle Level (wird im Browser gemerkt) */
-const hton=document.getElementById("hton"),MGRAS="@@SND:gras@@";let grasBuf=null,grasUhr=0;
+const hton=document.getElementById("hton");let probeUhr=0;/* Beispiel fuer die Geraeusche: der Klick der Knoepfe */
 function volLies(art){try{const x=localStorage.getItem("vfs-vol-"+art);if(x!==null&&isFinite(+x))return Math.max(0,Math.min(100,+x))}catch(x){}return 100}
 function volSetze(art,v){try{localStorage.setItem("vfs-vol-"+art,v)}catch(x){}
  try{const g=mAC&&mAC.__vfsBus&&mAC.__vfsBus[art];if(g)g.gain.setTargetAtTime(v*v/1e4,mAC.currentTime,.03)}catch(x){}}
-/* Beispiel fuer die Geraeusche: drei Schritte auf Gras wie in der Karlsaue (gleiche Lautstaerke, Tonhoehe leicht schwankend) */
-async function grasSchritte(){try{const a=mCtx();if(a.state!=="running")a.resume();
- if(!grasBuf){const b=atob(MGRAS),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);grasBuf=new Promise((ok,no)=>{const p=a.decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}
- const buf=await grasBuf;for(let i=0;i<3;i++){const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.playbackRate.value=.94+Math.random()*.12;g.gain.value=.1;s.connect(g);g.connect(a.destination);s.start(a.currentTime+i*.34)}}catch(x){}}
 ["musik","fx"].forEach(art=>{const r=document.getElementById("v"+art),z=document.getElementById("v"+art+"z"),zeig=()=>z.textContent=r.value+" %";r.value=volLies(art);zeig();
- r.addEventListener("input",()=>{zeig();if(art==="musik"&&mStumm)mUmschalten();volSetze(art,+r.value);if(art==="fx"&&performance.now()-grasUhr>1100){grasUhr=performance.now();grasSchritte()}});
+ r.addEventListener("input",()=>{zeig();if(art==="musik"&&mStumm)mUmschalten();volSetze(art,+r.value);if(art==="fx"&&performance.now()-probeUhr>180){probeUhr=performance.now();klick()}});
  /* nach dem Loslassen noch einmal mit der endgueltigen Lautstaerke */
- if(art==="fx")r.addEventListener("change",()=>{if(performance.now()-grasUhr>300){grasUhr=performance.now();grasSchritte()}})});
+ if(art==="fx")r.addEventListener("change",()=>{if(performance.now()-probeUhr>120){probeUhr=performance.now();klick()}})});
 document.getElementById("htbtn").onclick=()=>{hton.classList.add("auf")};
 document.getElementById("htzurueck").onclick=()=>hton.classList.remove("auf");
 
@@ -365,7 +361,6 @@ zeigeHome();
 html=html.replace('<head>','<head>'+ZS,1)
 html=html.replace('@@FONT@@',FONT)
 html=html.replace('@@STORY@@',STORYJS)
-html=html.replace('@@SND:gras@@',lies(R+'sounds/gras.b64').strip())
 html=html.replace('@@SND:klick@@',lies(R+'sounds/klick.b64').strip())
 html=html.replace('@@SND:musik_start@@',lies(R+'sounds/musik_start.b64').strip())
 schreib('/home/claude/neu/index_test.html',html)

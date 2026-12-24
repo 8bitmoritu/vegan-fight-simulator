@@ -23,9 +23,9 @@ function dietrich(bald,an){const cv=$("#cEn");if(cv.width!==48){cv.width=48;cv.h
  outline(c,[176,44,44])}
 const QUOTES=["„Fräulein, so redet man nicht mit einem Herren. Wo ist dein Respekt abgeblieben?!“","„Wir können nicht die ganze Welt retten, Schätzchen. Iss dein Fleisch und ab ins Bettchen mit dir!“","„Schon wieder so eine linksgrünversiffte Göre, typisch Gen Z. Immer nur rummeckern und zu faul zum Arbeiten!“"];
 const LAU=[44,76];
-async function bubbleE(t,ms){const b=$("#bubbleE");b.textContent=t;b.style.display="block";await sleep(ms);b.style.display="none"}
+async function bubbleE(t,ms){await blase($("#bubbleE"),t,ms);await sleep(500)}
 /* Dietrich spricht: Redesound geloopt, solange seine Sprechblase zu sehen ist */
-async function herzSagt(t,ms){voice("dietrich_herz_reden",true);await bubbleE(t,ms);voiceStop()}
+async function herzSagt(t,ms){voice("dietrich_herz_reden",true);const fertig=blase($("#bubbleE"),t,ms);await fertig;voiceStop();await sleep(500)}
 async function rumble(){
  await herzSagt(QUOTES[Math.floor(Math.random()*QUOTES.length)],5000);
  $("#sPl").classList.add("rage");await say("Laura wird getriggert und ist stinksauer!");await hurt(25);$("#sPl").classList.remove("rage")}

@@ -188,9 +188,17 @@ function geteilterTon(){try{if(!window.VFS_KETTE||!window.parent||window.parent=
 function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext,P=geteilterTon();if(P){AC=P;try{window.parent.fremdReg(()=>{try{MG.gain.setTargetAtTime(0,AC.currentTime,.15);MM.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>{try{MG.disconnect();MM.disconnect()}catch(e){}},700)}catch(e){}})}catch(e){}}else AC=new C();MG=AC.createGain();MG.gain.value=1;MG.connect(AC.destination);/* MM: nur Musik (eigener Lautstaerkeregler im Startbildschirm), MG: Geraeusche */MM=AC.createGain();MM.__vfsMusik=1;MM.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
 function sbuf(k){if(!SB[k]){const b=atob(SND[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);SB[k]=new Promise((ok,no)=>{const p=actx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return SB[k]}
 function voiceStop(){VT++;if(CUR){try{CUR.stop()}catch(e){}CUR=null}}
-async function voice(k,loop){if(!k||!SND[k])return;voiceStop();const t=VT;try{const a=actx(),buf=await sbuf(k);if(t!==VT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=!!loop;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();CUR=s}catch(e){}}
+/* TONENDE: wann der zuletzt gestartete Ton ausklingt; luft() wartet das ab, plus eine Atempause */
+let TONENDE=0;const tonBis=buf=>{TONENDE=Math.max(TONENDE,performance.now()+buf.duration*1000)};
+const luft=pause=>sleep(Math.min(4000,Math.max(0,TONENDE-performance.now()))+pause);
+/* Sprechblase im Kampf: Buchstabe fuer Buchstabe, der unsichtbare Rest haelt die Groesse der Blase fest */
+async function tippe(b,text){const da=document.createElement("span"),rest=document.createElement("span");rest.style.visibility="hidden";rest.textContent=text;b.replaceChildren(da,rest);b.style.display="block";
+ const t0=performance.now();let n=0;while(n<text.length&&da.isConnected){await sleep(22);n=Math.min(text.length,Math.floor((performance.now()-t0)/22));da.textContent=text.slice(0,n);rest.textContent=text.slice(n)}}
+/* tippen und stehen lassen: mindestens ms, und nach dem letzten Buchstaben noch Zeit zum Lesen */
+async function blase(b,text,ms){const t0=performance.now();await tippe(b,text);await sleep(Math.max(2200,ms-(performance.now()-t0)));b.style.display="none"}
+async function voice(k,loop){if(!k||!SND[k])return;voiceStop();const t=VT;try{const a=actx(),buf=await sbuf(k);if(t!==VT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=!!loop;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();CUR=s;if(!loop)tonBis(buf)}catch(e){}}
 /* Angriffs-Geraeusch auf eigenem Kanal, damit der Schadenston des Gegners es nicht abschneidet */
-async function sfx(k){try{const a=actx(),buf=await sbuf(k),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.8;s.connect(g);g.connect(MG);s.start()}catch(e){}}
+async function sfx(k){try{const a=actx(),buf=await sbuf(k),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();tonBis(buf)}catch(e){}}
 function eHit(){const h=E&&E.snd&&E.snd.hit;if(h&&en.hp>0)voice(h[Math.floor(Math.random()*h.length)])}
 let MUS=null,MT=0;
 async function music(on,ctx){ctx=ctx||"world";const key=ctx==="world"?"musik_stadt":"musik_kampf",t=++MT,have=on&&SND[key];
@@ -238,6 +246,7 @@ async function hitFoe0(mv){
  await say(mv.t);
  if(blind){blind=false;setBl();if(Math.random()<.4){await say("Geblendet verfehlt Laura "+E.name+"!");return}}
  const r=await mv.fx();
+ await luft(350);
  if(r===false){await say(E.name+" bleibt völlig ungerührt.");return}
  const dm=mv.dmg*(power?2:1);en.hp-=dm;eHit();await flash($("#sEn"));draw();
  if(power){power=false;setPow();await say("Die Superkraft verdoppelt den Schaden: "+dm+"!")}
@@ -247,6 +256,7 @@ async function turn(i){
  if(busy)return;busy=true;menu(false);
  if(i===-1){coffee--;pl.hp=Math.min(pl.max,pl.hp+20);pl.mp=Math.min(50,pl.mp+10);draw();await say("Laura trinkt Schwarztee mit Milch und erholt sich um 20 LP, aber die Milch macht müde: +10 MP!");if(!power&&pl.mp<50&&Math.random()<.2){power=true;setPow();await say("Superkräfte! Lauras nächster Angriff macht doppelten Schaden!")}}
  else await hitFoe(moves[i]);
+ await luft(900);
  if(en.hp<=0)return win();
  if(pl.mp>=50){$("#sPl").classList.add("asleep");$("#zzz").style.display="block";await say("Laura ist vor Erschöpfung eingeschlafen ... GAME OVER");return end()}
  E.draw();$("#sEn").classList.add("faceL");
@@ -256,6 +266,7 @@ async function turn(i){
  else if(m.acc&&Math.random()>m.acc)await say("Laura weicht aus!");
  else{$("#sEn").classList.add("lungeE");await sleep(180);$("#sEn").classList.remove("lungeE");await hurt(rnd(m.d))}
  $("#sEn").classList.remove("faceL");
+ await luft(900);
  if(pl.hp<=0){await say("Laura ist erschöpft ... "+E.name+" hat gewonnen.");return end()}
  if(en.hp<=0)return win();
  $("#txt").textContent="Was soll Laura tun?";busy=false;menu(true)}
@@ -265,7 +276,7 @@ function setBl(){$("#bPl").classList.toggle("bl",blind)}
 async function hurt(d){pl.hp-=d;await flash($("#sPl"));draw()}
 async function win(){await say(en.koMsg||E.ko,E.snd&&E.snd.ko);await say("Laura gewinnt den Kampf!");
  $("#sEn").style.opacity=0;$("#victory").style.display="flex";
- if(E.vtext){const b=$("#bubble");b.textContent=E.vtext;b.style.display="block";lauraTon(E.vtext)}
+ if(E.vtext){const b=$("#bubble");lauraTon(E.vtext);tippe(b,E.vtext)}
  E.done=true;save();
  if(ENEMIES.some(e=>e.done===false||e.done===undefined)){await say("Laura kehrt in die Welt zurück ...");end("Zurück in die Welt",()=>showWorld())}
  else{await say("Laura hat alle Gegner besiegt. Die Bahn wartet schon ...");end("Zurück in die Welt",()=>showWorld())}}
@@ -350,7 +361,7 @@ async function bear(){
    for(let k=0;k<3;k++)if(u>k*.2)for(let i=0;i<14;i++)px(c,T[0]-8+k*7+i,T[1]-10+i,2,2,k%2?'#fff':'#ffb3a8')}
  });
  return {msg:"Der Bär verschwindet wieder in Lauras Tattoo."}}
-async function burn(){const b=$("#bubble"),old=b.textContent;if(E.comeback)b.textContent=E.comeback;b.style.display="block";const ms=E.comeback?Math.max(5000,2500+E.comeback.length*45):5000;lauraTon(b.textContent,ms/1000);await sleep(ms);b.style.display="none";b.textContent=old;return {msg:"Autsch! Das hat gesessen."}}
+async function burn(){const b=$("#bubble"),old=b.textContent,text=E.comeback||old;const ms=E.comeback?Math.max(5000,2500+E.comeback.length*45):5000;lauraTon(text,ms/1000);await blase(b,text,ms);b.textContent=old;return {msg:"Autsch! Das hat gesessen."}}
 async function ignore(){
  await sleep(900);
  if(Math.random()>=.3)return false;
