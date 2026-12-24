@@ -195,7 +195,12 @@ const luft=pause=>sleep(Math.min(4000,Math.max(0,TONENDE-performance.now()))+pau
 async function tippe(b,text){const da=document.createElement("span"),rest=document.createElement("span");rest.style.visibility="hidden";rest.textContent=text;b.replaceChildren(da,rest);b.style.display="block";
  const t0=performance.now();let n=0;while(n<text.length&&da.isConnected){await sleep(22);n=Math.min(text.length,Math.floor((performance.now()-t0)/22));da.textContent=text.slice(0,n);rest.textContent=text.slice(n)}}
 /* tippen und stehen lassen: mindestens ms, und nach dem letzten Buchstaben noch Zeit zum Lesen */
-async function blase(b,text,ms){const t0=performance.now();await tippe(b,text);await sleep(Math.max(2200,ms-(performance.now()-t0)));b.style.display="none"}
+/* Redeton nur, solange die Woerter entstehen: Ton starten (laeuft in Schleife, falls zu kurz), tippen, beim letzten Buchstaben abschneiden.
+   Jede vertonte Sprechblase laeuft ueber lauraSagt bzw. eine eigene Funktion nach diesem Muster */
+async function lauraSagt(b,text){lauraTon(text);const n=LRT;await tippe(b,text);if(n===LRT)lauraStop()}
+/* Text bis Buchstabe n zeigen, der Rest steht unsichtbar da (fuer Blasen, die im Bildtakt tippen) */
+function tippStand(b,text,n){n=Math.max(0,Math.min(text.length,n));if(b.tippN===n&&b.firstChild&&b.textContent===text)return;b.tippN=n;const da=document.createElement("span"),rest=document.createElement("span");rest.style.visibility="hidden";da.textContent=text.slice(0,n);rest.textContent=text.slice(n);b.replaceChildren(da,rest)}
+async function blase(b,text,ms,tipper=tippe){const t0=performance.now();await tipper(b,text);await sleep(Math.max(2200,ms-(performance.now()-t0)));b.style.display="none"}
 async function voice(k,loop){if(!k||!SND[k])return;voiceStop();const t=VT;try{const a=actx(),buf=await sbuf(k);if(t!==VT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=!!loop;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();CUR=s;if(!loop)tonBis(buf)}catch(e){}}
 /* Angriffs-Geraeusch auf eigenem Kanal, damit der Schadenston des Gegners es nicht abschneidet */
 async function sfx(k){try{const a=actx(),buf=await sbuf(k),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();tonBis(buf)}catch(e){}}
@@ -274,9 +279,9 @@ function setPow(){$("#sPl").classList.toggle("super",power);$("#bPl").classList.
 function end(lab,fn){const b=document.createElement("button");b.id="again";b.textContent=lab||"Nochmal spielen";b.onclick=fn||(()=>begin(ei,false));$("#menu").appendChild(b);busy=false}
 function setBl(){$("#bPl").classList.toggle("bl",blind)}
 async function hurt(d){pl.hp-=d;await flash($("#sPl"));draw()}
-async function win(){await say(en.koMsg||E.ko,E.snd&&E.snd.ko);await say("Laura gewinnt den Kampf!");
+async function win(){await say(en.koMsg||E.ko,E.snd&&E.snd.ko,E.snd&&E.snd.ko===E.snd.talk);await say("Laura gewinnt den Kampf!");
  $("#sEn").style.opacity=0;$("#victory").style.display="flex";
- if(E.vtext){const b=$("#bubble");lauraTon(E.vtext);tippe(b,E.vtext)}
+ if(E.vtext)lauraSagt($("#bubble"),E.vtext);
  E.done=true;save();
  if(ENEMIES.some(e=>e.done===false||e.done===undefined)){await say("Laura kehrt in die Welt zurück ...");end("Zurück in die Welt",()=>showWorld())}
  else{await say("Laura hat alle Gegner besiegt. Die Bahn wartet schon ...");end("Zurück in die Welt",()=>showWorld())}}
@@ -361,7 +366,7 @@ async function bear(){
    for(let k=0;k<3;k++)if(u>k*.2)for(let i=0;i<14;i++)px(c,T[0]-8+k*7+i,T[1]-10+i,2,2,k%2?'#fff':'#ffb3a8')}
  });
  return {msg:"Der Bär verschwindet wieder in Lauras Tattoo."}}
-async function burn(){const b=$("#bubble"),old=b.textContent,text=E.comeback||old;const ms=E.comeback?Math.max(5000,2500+E.comeback.length*45):5000;lauraTon(text,ms/1000);await blase(b,text,ms);b.textContent=old;return {msg:"Autsch! Das hat gesessen."}}
+async function burn(){const b=$("#bubble"),old=b.textContent,text=E.comeback||old;const ms=E.comeback?Math.max(5000,2500+E.comeback.length*45):5000;await blase(b,text,ms,lauraSagt);b.textContent=old;return {msg:"Autsch! Das hat gesessen."}}
 async function ignore(){
  await sleep(900);
  if(Math.random()>=.3)return false;

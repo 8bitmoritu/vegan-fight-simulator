@@ -36,12 +36,12 @@ const Ton=(()=>{let a=null,mg=null,cd=0;const B={};
  /* Lauras Redesound: Dauer nach der Textlaenge, laenger als die Aufnahme: geloopt; verschwindet die Blase, verstummt er */
  let lr=null,lrt=0;
  function lauraStop(){lrt++;if(!lr)return;const o=lr;lr=null;try{const t=a.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.02);o.s.stop(t+.1)}catch(e){}}
- async function laura(txt){lauraStop();const n=lrt;try{if(!a)return false;const b=await buf("laura_reden");if(!b||n!==lrt)return;const d=Math.max(.35,txt.length*.08),s=a.createBufferSource(),g=a.createGain(),t=a.currentTime;
+ async function laura(txt,sek){lauraStop();const n=lrt;try{if(!a)return false;const b=await buf("laura_reden");if(!b||n!==lrt)return;const d=Math.max(.35,sek||txt.length*.08),s=a.createBufferSource(),g=a.createGain(),t=a.currentTime;
   s.buffer=b;if(d>b.duration-.1){s.loop=true;s.loopStart=.05;s.loopEnd=b.duration-.05}
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.015);g.gain.setValueAtTime(.35,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d);s.connect(g);g.connect(mg);s.start(t);s.stop(t+d+.02);lr={s,g}}catch(e){}}
  return{frei,lauraStop,
   /* true, sobald der Ton frei ist (vorher noch einmal versuchen) */
-  laura(txt){if(!a||a.state!=="running")return false;laura(txt);return true},
+  laura(txt,sek){if(!a||a.state!=="running")return false;laura(txt,sek);return true},
   /* Aufkommen nach dem Sprung: Schritt je nach Untergrund (gras/weg/stein wie in der Karlsaue) */
   schritt(k,v,rate){spiel(k,.13*(v||1),(rate||1)*(.94+Math.random()*.12))},
   /* ins Wasser gefallen: Platschen, Plaetschern, zum Schluss drei Blubs */
@@ -184,7 +184,7 @@ const LA=tcv(48,64,g=>{
  outline(g,[38,30,26])});
 const HREF=40; /* Moritz und Laura sind auf dem Bildschirm immer gleich gross (40 px hoch, im Verhaeltnis zur Bildbreite wie im urspruenglichen Querformat), egal wo sie stehen */
 const SW=50; /* ab dieser Reihe beginnt die Stadt */
-let puffer=null,trotzdem=false,tNow=0,szene=false,fprev="g",fc=0,sprech=0,blaseAlt=-1,bonus=0,herzen=[],rows,m,schritte,an=false,tot=0,last=0,bag=[],offen=[];
+let puffer=null,trotzdem=false,tNow=0,szene=false,fprev="g",fc=0,sprech=0,blaseAlt=-1,tippBz=-1,tippAb=0,bonus=0,herzen=[],rows,m,schritte,an=false,tot=0,last=0,bag=[],offen=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* Gefahrenzeilen: im Park Fluesse, in der Stadt aus einem Beutel (auf 2 Strassen kommt 1 Bahn) */
 function naechste(u){if(u!==szene){szene=u;offen=[];bag=[];return "g"}if(!offen.length){offen.push("g");if(Math.random()<.35)offen.push("g");
@@ -207,7 +207,7 @@ function zeile(t,u,nr){const zweite=t==="B";if(zweite)t="b";const r={t,u,v:[],l:
  fprev=t==="f"?"f"+r.mode:t;return r}
 function neu(){rows=[];bag=[];offen=[];szene=false;fprev="g";for(let i=-5;i<4;i++){const r=zeile(i<1?"g":naechste(false),false,i);rows[i+5]=i<1?r:verteile(r);if(i===0)r.l.push(-STEP)}
  if(rows[6].t==="g")rows[6].l=[]; /* auf der Startinsel steht nur die eine Laura */
- m={x:0,z:0,fx:0,fz:0,k:1,vorn:false,tod:""};puffer=null;herzen=[];bonus=0;sprech=6;blaseAlt=-1;Ton.lauraStop();schritte=0;tot=0;camX=0;camZ=CO}
+ m={x:0,z:0,fx:0,fz:0,k:1,vorn:false,tod:""};puffer=null;herzen=[];bonus=0;sprech=6;blaseAlt=-1;tippBz=-1;Ton.lauraStop();schritte=0;tot=0;camX=0;camZ=CO}
 /* Lauras stehen zufaellig auf Inseln, Strassen und Schienen, ohne Kollision mit Fahrzeugen */
 function verteile(r){if(r.t==="f"&&r.mode==="r")return r; /* auf Floss-Reihen keine Lauras */
  const n=Math.random()<.7?0:Math.random()<.75?1:2; /* halb so oft wie vorher (vorher .4) */
@@ -375,12 +375,14 @@ function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,W,H);
  {let bz=-1,T;const ri=Math.round(iz);
   if(sprech>0&&!tot&&schritte<1&&row(0).l.includes(-STEP)){bz=0;T=["Mein Schatz, du musst doch","aufpassen, hier ist","überall Wasser!"]}
   else if(!tot&&rows.length-5>SW&&ri>=SW-1&&ri<=SW+1&&rows[SW+5].l.includes(-STEP)){bz=SW;T=["Mein Schatz, du musst doch","aufpassen, hier fahren","überall Bahnen!"]}
-  if(bz!==blaseAlt){if(bz<0){Ton.lauraStop();blaseAlt=bz}else if(Ton.laura(T.join(" ")))blaseAlt=bz}
+  if(bz!==blaseAlt){if(bz<0){Ton.lauraStop();blaseAlt=bz}else if(Ton.laura(T.join(" "),T.join(" ").length*.05))blaseAlt=bz}
+  if(bz!==tippBz){tippBz=bz;tippAb=tNow}
   if(bz>=0){/* Sprechblase */
   const f=P(-STEP,0,bz*RD),s=[f[0],f[1]-HREF*2.9/2.8],bw=Math.max(...T.map(ftw))+12,bh=T.length*11+7,bx=Math.round(Math.max(4,Math.min(W-4-bw,s[0]-bw/2+30))),by=Math.round(s[1]-bh-10),sx=Math.round(s[0]);
   g.fillStyle="#000";g.fillRect(bx-2,by-2,bw+4,bh+4);g.fillRect(sx-7,by+bh,14,5);g.fillRect(sx-5,by+bh+5,10,3);g.fillRect(sx-3,by+bh+8,4,2);
   g.fillStyle="#fff";g.fillRect(bx,by,bw,bh);g.fillRect(sx-5,by+bh,10,3);g.fillRect(sx-3,by+bh+3,6,2);g.fillRect(sx-1,by+bh+5,2,2);
-  T.forEach((t,i)=>ftxt(t,bx+6,by+4+i*11,"#000"))}}
+  let n=Math.floor((tNow-tippAb)/50)+1;/* Woerter entstehen mit 0,05 s je Zeichen, so lang wie der Redeton */
+   T.forEach((t,i)=>{if(n>0)ftxt(t.slice(0,n),bx+6,by+4+i*11,"#000");n-=t.length+1})}}
  anzeige();
  if(tot){const tx=m.tod==="w"?"Blub blub blub, gleich nochmal!":"Autsch! Gleich nochmal ...",tl=ftw(tx),bw=tl+28,bx=Math.round(W/2-bw/2),by=Math.round(H*.36);g.fillStyle="#000";g.fillRect(bx,by,bw,28);g.fillStyle="#f2b81c";g.fillRect(bx+1,by+1,bw-2,26);g.fillStyle="#1a1d22";g.fillRect(bx+2,by+2,bw-4,24);ftxt(tx,Math.round(W/2-tl/2),by+9,"#fff")}}
 function tick(t){if(!an)return;requestAnimationFrame(tick);tNow=t;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(pausiert())return;

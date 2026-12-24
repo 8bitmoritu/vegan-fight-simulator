@@ -58,3 +58,5 @@ Stand 24.12.2026, Kämpfe (Branch `test`): `musik_kampf` (77,18 s; das Schlagzeu
 Stand 24.12.2026, später (Branch `test`): Startbildschirm hat den Knopf „Sounds“ mit Reglern für Musik und Geräusche (0–100 %, 100 % = bisherige Lautstärke; gespeichert als `vfs-vol-musik` / `vfs-vol-fx`). Beim Regeln der Geräusche erklingt der Knopf-Klick. Umgesetzt in `bauen_test.py`: was zum Ausgang verbunden wird, zählt als Geräusch, außer der Knoten trägt `__vfsMusik=1`. Neue Musik bitte so markieren bzw. im Hauptspiel über `MM` (statt `MG`) verbinden.
 
 Stand 24.12.2026, abends (Branch `test`): `dietrich_muenzen` (erzeugtes Münzenklimpern bei Dietrichs Sozialkürzung, `cuts()`) und `wurstpeitsche` mit härterem Knall, Wumms und Nachhall im Abgang. Beide im 8-Bit-Stil.
+
+Stand 24.12.2026, nachts (Branch `test`): Redeton läuft nur, solange die Wörter entstehen (geloopt oder abgeschnitten). Kampfblasen: `lauraSagt` (`src/kern.txt`) bzw. `herzTippt`; Karlsaue (Bank, Burritos) und Moritz-Minigame tippen ihre Blasen jetzt auch Buchstabe für Buchstabe (0,08 bzw. 0,05 s je Zeichen). Neue vertonte Blasen bitte genauso bauen.

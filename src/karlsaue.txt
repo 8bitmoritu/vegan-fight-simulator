@@ -320,6 +320,7 @@ function parkBank(k,dt){const b=k.bank||(k.bank={t:-1,el:["Hey :)","Hiiii :)"].m
  const sitzt=k.sitzM&&k.sitzM.visible,L=sitzt?k.sitzM.position:{x:PP.x,y:PP.y,z:PP.z};
  [[0,3.2,{x:SITZ_X-.15,y:.75,z:SITZ_Z}],[.7,3.9,L]].forEach(([ab,bis,p],i)=>{const e=b.el[i];
   if(blick||b.t<ab||b.t<0||b.t>bis){e.style.display="none";return}
+  tippStand(e,e.textContent,Math.floor((b.t-ab)/.08)+1);/* 0,08 s je Zeichen, so lang wie der Redeton */
   const v=new THREE.Vector3(p.x,p.y+3.7,p.z).project(W.cam);e.style.display=v.z<1?"block":"none";e.style.left=(v.x*50+50)+"%";e.style.top=(50-v.y*50)+"%"})}
 function parkText(txt){const c=$("#cap");c.style.display=txt?"block":"none";c.style.opacity=1;if(txt)c.textContent=txt}
 function parkHinsetzen(k){// auf geradem Weg vor den Sitzplatz; nur wer hinter der Bank steht, geht aussen herum
@@ -340,7 +341,7 @@ function parkSitzTick(k,t,dt){const s=k.sitz,w=W;s.t+=dt;
  if(s.ph==='drehen'&&s.t>.18){s.ph='setzen';s.t=0;k.sitzM.scale.set(2.8,3.73,1)}
  if(s.ph==='setzen'){const u=Math.min(1,s.t/.55),e=u*u*(3-2*u);k.sitzM.material.map=u<.6?k.hocke:k.sitzV;k.sitzM.position.set(SITZ_X-.9+.75*e,.75,SITZ_LZ);if(u>=1){s.ph='sitzt';s.t=0}}
  if(s.ph==='sitzt'){k.sitzM.material.map=atem(k.sitzV,4);if(s.t>=1.5){s.ph='blende';fadeTo(1,500,()=>{if(k.sitz!==s)return;s.ph='blick';s.t=0;parkSitzBlick(k,true);fadeTo(0,900)})}}
- if(s.ph==='blick'){k.sitzM.material.map=atem(k.sitzH,4);const reden=s.t>.9&&s.t<5.5;if(reden!==!!s.reden){s.reden=reden;const satz="„Hier, ich habe dir Burritos gemacht.“";parkText(reden?"Laura: "+satz:null);if(reden)lauraTon(satz,4.6);else lauraStop()}if(s.t>=5.5)showBtn("Aufstehen ▸",()=>parkAufstehen(k))}
+ if(s.ph==='blick'){k.sitzM.material.map=atem(k.sitzH,4);const reden=s.t>.9&&s.t<5.5;if(reden!==!!s.reden){s.reden=reden;const satz="„Hier, ich habe dir Burritos gemacht.“";parkText(reden?"Laura: "+satz:null);if(reden)lauraTon(satz,4.6);else lauraStop()}if(reden)tippStand($("#cap"),"Laura: "+satz,7+Math.floor((s.t-.9)/.08)+1);if(s.t>=5.5)showBtn("Aufstehen ▸",()=>parkAufstehen(k))}
  if(s.ph==='blick'){const z=SITZ_Z+.6;w.cam.position.set(SITZ_X+4.4,5.5,z);w.cam.lookAt(SITZ_X-30,1.4,z)}
  else{k.cx+=(PP.x-k.cx)*.12;k.cz+=(PP.z-k.cz)*.12;k.cy+=(PP.y-k.cy)*.1;w.cam.position.set(k.cx,4.4+k.cy,k.cz+8.5);w.cam.lookAt(k.cx,2.4+k.cy,k.cz-8)}
  w.cam.updateMatrixWorld();if(s.ph!=='blick')parkFrei(k,dt);parkBank(k,dt)}
