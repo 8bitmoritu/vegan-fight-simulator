@@ -1,18 +1,18 @@
 {
   "prolog": {
     "kapitel": "Prolog",
-    "text": "Platzhalter: Hier steht der Story-Text für den Prolog. Er erscheint vor dem Klassenzimmer."
+    "text": "...vor etwa drei Wochen: Ein weiterer Tag in der Schule. Frau Querl liest mal wieder nur das vor, was in ihrer PowerPoint Präsentation steht. Heute ist auch noch das Thema super langweilig. Zum Kotzen."
   },
   "klassenzimmer": {
-    "kapitel": "Kapitel 1",
-    "text": "Platzhalter: Hier steht der Story-Text nach dem Klassenzimmer, vor dem Fahrrad."
+    "kapitel": "",
+    "text": "Alles ist interessanter als dieser Vortrag gerade. Du bist komplett eingenickt und beginnst zu träumen."
   },
   "fahrrad": {
-    "kapitel": "Kapitel 2",
-    "text": "Platzhalter: Hier steht der Story-Text nach dem Fahrrad, vor der Königsstraße."
+    "kapitel": "",
+    "text": "Du schaffst es pünktlich zum Treffen. Großartig.\n\nMittlerweile erlebt jemand ganz besonderes einen ganz merkwürdigen Tag."
   },
   "karlsaue": {
-    "kapitel": "Kapitel 3",
-    "text": "Platzhalter: Hier steht der Story-Text vor der Karlsaue."
+    "kapitel": "",
+    "text": "Du sagst es. Was war das denn?\n\nDu fliehst in deinen Kopf. Dort machst du eine kleine Zeitreise."
   }
 }

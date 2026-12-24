@@ -97,7 +97,8 @@ iframe{display:block;border:0;width:100%;height:100%}
 #story .sk,#story .sl,#story .st,#story .sw{transition:opacity .5s ease}
 #story .sk{font-size:30px;font-weight:bold;color:#ffd54a;letter-spacing:.14em;text-transform:uppercase}
 #story .sl{width:min(60vw,300px);height:4px;background:#ffd54a}
-#story .st{max-width:min(86vw,640px);font-size:20px;font-weight:bold;line-height:1.9;min-height:3.8em;text-align:left}
+#story .st{max-width:min(86vw,640px);font-size:20px;font-weight:bold;line-height:1.9;min-height:3.8em;text-align:left;white-space:pre-wrap}
+#story .sk:empty,#story .sk:empty+.sl{display:none}
 #story .su{visibility:hidden}
 #story .sc{display:inline-block;width:.55em;height:.9em;margin:0 1px;background:#eef0e8;vertical-align:-.08em;animation:storyCur .5s steps(1) infinite}
 @keyframes storyCur{50%{opacity:0}}
@@ -262,7 +263,7 @@ document.getElementById("htbtn").onclick=()=>{hton.classList.add("auf")};
 document.getElementById("htzurueck").onclick=()=>hton.classList.remove("auf");
 
 /* Story-Screens: Titelkarte mit Schreibmaschinen-Text zwischen den Levels (Texte: story/texte.json, hier als STORY eingebaut) */
-const STORY={"prolog": {"kapitel": "Prolog", "text": "Platzhalter: Hier steht der Story-Text für den Prolog. Er erscheint vor dem Klassenzimmer."}, "klassenzimmer": {"kapitel": "Kapitel 1", "text": "Platzhalter: Hier steht der Story-Text nach dem Klassenzimmer, vor dem Fahrrad."}, "fahrrad": {"kapitel": "Kapitel 2", "text": "Platzhalter: Hier steht der Story-Text nach dem Fahrrad, vor der Königsstraße."}, "karlsaue": {"kapitel": "Kapitel 3", "text": "Platzhalter: Hier steht der Story-Text vor der Karlsaue."}};
+const STORY={"prolog": {"kapitel": "Prolog", "text": "...vor etwa drei Wochen: Ein weiterer Tag in der Schule. Frau Querl liest mal wieder nur das vor, was in ihrer PowerPoint Präsentation steht. Heute ist auch noch das Thema super langweilig. Zum Kotzen."}, "klassenzimmer": {"kapitel": "", "text": "Alles ist interessanter als dieser Vortrag gerade. Du bist komplett eingenickt und beginnst zu träumen."}, "fahrrad": {"kapitel": "", "text": "Du schaffst es pünktlich zum Treffen. Großartig.\n\nMittlerweile erlebt jemand ganz besonderes einen ganz merkwürdigen Tag."}, "karlsaue": {"kapitel": "", "text": "Du sagst es. Was war das denn?\n\nDu fliehst in deinen Kopf. Dort machst du eine kleine Zeitreise."}};
 const STORY_WO={prolog:"Vor dem Klassenzimmer (direkt nach Story Mode)",klassenzimmer:"Nach dem Klassenzimmer, vor dem Fahrrad",fahrrad:"Nach dem Fahrrad, vor der Königsstraße",karlsaue:"Nach der Bahn, vor der Karlsaue"};
 /* nach diesen Menüpunkten (Index in EINTRAEGE) erscheint beim Weitergehen ein Story-Screen; der Screen vor der Karlsaue kommt direkt aus der Bahn (bahn.txt) */
 const SCREEN_NACH={0:"klassenzimmer",1:"fahrrad",9:"fahrrad"};
