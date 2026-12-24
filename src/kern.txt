@@ -180,7 +180,7 @@ window.onerror=(m,u,l)=>{const e=document.getElementById("err");e.style.display=
 function showErr(e){const b=document.getElementById("err");b.style.display="block";b.textContent="Fehler: "+(e&&e.message||e)+(e&&e.stack?"\n"+String(e.stack).split("\n")[1]:"")}
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SND={laura_reden:"@@SND:laura_reden@@",musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@"};
+const SND={laura_reden:"@@SND:laura_reden@@",musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@",musik_kampf:"@@SND:musik_kampf@@",wurstpeitsche:"@@SND:wurstpeitsche@@",baerenbrueller:"@@SND:baerenbrueller@@",dietrich_herz_reden:"@@SND:dietrich_herz_reden@@",dietrich_herz_schmerz_1:"@@SND:dietrich_herz_schmerz_1@@",dietrich_herz_schmerz_2:"@@SND:dietrich_herz_schmerz_2@@",dietrich_herz_schmerz_3:"@@SND:dietrich_herz_schmerz_3@@"};
 const MUTES={world:false,battle:false};try{MUTES.world=localStorage.getItem("laura-mute-world")==="1";MUTES.battle=localStorage.getItem("laura-mute-battle")==="1"}catch(e){}
 let AC=null,MG=null,CUR=null,VT=0;const SB={};
 /* In der Story-Kette nutzen die Level den schon freigeschalteten Ton der Startseite mit; sonst eigener Ton (dann braucht es ein Tippen) */
@@ -189,11 +189,13 @@ function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext,P
 function sbuf(k){if(!SB[k]){const b=atob(SND[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);SB[k]=new Promise((ok,no)=>{const p=actx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return SB[k]}
 function voiceStop(){VT++;if(CUR){try{CUR.stop()}catch(e){}CUR=null}}
 async function voice(k,loop){if(!k||!SND[k])return;voiceStop();const t=VT;try{const a=actx(),buf=await sbuf(k);if(t!==VT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=!!loop;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();CUR=s}catch(e){}}
+/* Angriffs-Geraeusch auf eigenem Kanal, damit der Schadenston des Gegners es nicht abschneidet */
+async function sfx(k){try{const a=actx(),buf=await sbuf(k),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.8;s.connect(g);g.connect(MG);s.start()}catch(e){}}
 function eHit(){const h=E&&E.snd&&E.snd.hit;if(h&&en.hp>0)voice(h[Math.floor(Math.random()*h.length)])}
 let MUS=null,MT=0;
 async function music(on,ctx){ctx=ctx||"world";const key=ctx==="world"?"musik_stadt":"musik_kampf",t=++MT,have=on&&SND[key];
  if(MUS){const o=MUS;MUS=null;try{if(have)o.s.stop();else{o.g.gain.setTargetAtTime(0,o.a.currentTime,.12);o.s.stop(o.a.currentTime+.7)}}catch(e){}}
- if(!have)return;try{const a=actx(),buf=await sbuf(key);if(t!==MT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.3,a.currentTime,.9);s.connect(g);g.connect(MG);s.start();MUS={s,g,a,ctx}}catch(e){}}
+ if(!have)return;try{const a=actx(),buf=await sbuf(key);if(t!==MT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;if(key==="musik_kampf"){s.loopStart=5.18;s.loopEnd=77.18}/* Schlagzeug-Vorspiel nur einmal, Schleife ab Riff */g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.3,a.currentTime,ctx==="battle"?.05:.9);s.connect(g);g.connect(MG);s.start();MUS={s,g,a,ctx}}catch(e){}}
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
 function entsperre(){try{const a=actx();if(a.state!=="running")a.resume();if(!entsperre.ok){entsperre.ok=1;const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}}catch(e){}}/* iOS schaltet Ton nur bei touchend/click frei */
 ["pointerdown","pointerup","keydown","touchstart","touchend","click"].forEach(ev=>addEventListener(ev,()=>{if(AC&&AC.state!=="running")AC.resume();entsperre()},{passive:true}));
@@ -315,6 +317,7 @@ async function anim(ms,fn){const t0=performance.now();let t;do{t=Math.min(1,(per
 async function whip(){
  const iv=$("#intro");iv.style.display="block";await sleep(2500);iv.style.display="none";
  const H=[46,89],T=[116,30];
+ sfx("wurstpeitsche");
  await anim(1000,(c,t)=>{
   const re=Math.min(1,t/.55),pts=[];
   for(let i=0;i<=9;i++){const s=i/9*re;
@@ -334,9 +337,10 @@ function bearDraw(c,x,y,f,o){
 const BEAR=[0,1].map(f=>{const o=document.createElement("canvas");o.width=44;o.height=28;const c=o.getContext("2d");
  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])bearDraw(c,2+dx,2+dy,f,'#1a0f0a');bearDraw(c,2,2,f);return o});
 async function bear(){
- const A=[46,79],B=[62,74],T=[112,30];let w=0;
+ const A=[46,79],B=[62,74],T=[112,30];let w=0,br=0;
  await anim(2600,(c,t)=>{
   c.imageSmoothingEnabled=false;
+  if(t>=.2&&!br){br=1;sfx("baerenbrueller")}
   const fr=Math.floor(t*14)%2,draw=(cx,cy,s)=>c.drawImage(BEAR[fr],Math.round(cx-22*s),Math.round(cy-14*s),Math.round(44*s),Math.round(28*s));
   if(t<.2){ell(c,A[0],A[1]+1,2+t*40,8+t*30,(t*10)%2<1?'#ffd54a':'#e8742a')}
   else if(t<.4){const u=(t-.2)/.2;draw(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,.15+.85*u)}

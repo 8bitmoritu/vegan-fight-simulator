@@ -1,5 +1,5 @@
 //@@TEIL 03
- {name:"Dietrich Herz",lv:71,hp:130,pm:130,comeback:"„Selbst Mama Merkel hat dich damals komplett weggedisst. Herz leck Eier.“",draw:an=>dietrich(false,an),intro:"Dietrich Herz rückt seinen Schlips zurecht. Er will kämpfen!",ko:"Dietrich Herz sackt zusammen: „Das wird Konsequenzen haben!“",foe:[
+ {name:"Dietrich Herz",lv:71,hp:130,pm:130,snd:{hit:["dietrich_herz_schmerz_1","dietrich_herz_schmerz_2","dietrich_herz_schmerz_3"],talk:"dietrich_herz_reden",ko:"dietrich_herz_reden"},comeback:"„Selbst Mama Merkel hat dich damals komplett weggedisst. Herz leck Eier.“",draw:an=>dietrich(false,an),intro:"Dietrich Herz rückt seinen Schlips zurecht. Er will kämpfen!",ko:"Dietrich Herz sackt zusammen: „Das wird Konsequenzen haben!“",foe:[
   {n:"Rumblöken",t:"Dietrich Herz fängt an rumzublöken!",run:rumble},
   {n:"Haarausfall",t:"Dietrich Herz verliert sein gesamtes Haupthaar!",run:hairloss},
   {n:"Sozialkürzung",t:"Dietrich Herz bringt eine Reform auf den Weg!",run:cuts},
@@ -24,8 +24,10 @@ function dietrich(bald,an){const cv=$("#cEn");if(cv.width!==48){cv.width=48;cv.h
 const QUOTES=["„Fräulein, so redet man nicht mit einem Herren. Wo ist dein Respekt abgeblieben?!“","„Wir können nicht die ganze Welt retten, Schätzchen. Iss dein Fleisch und ab ins Bettchen mit dir!“","„Schon wieder so eine linksgrünversiffte Göre, typisch Gen Z. Immer nur rummeckern und zu faul zum Arbeiten!“"];
 const LAU=[44,76];
 async function bubbleE(t,ms){const b=$("#bubbleE");b.textContent=t;b.style.display="block";await sleep(ms);b.style.display="none"}
+/* Dietrich spricht: Redesound geloopt, solange seine Sprechblase zu sehen ist */
+async function herzSagt(t,ms){voice("dietrich_herz_reden",true);await bubbleE(t,ms);voiceStop()}
 async function rumble(){
- await bubbleE(QUOTES[Math.floor(Math.random()*QUOTES.length)],5000);
+ await herzSagt(QUOTES[Math.floor(Math.random()*QUOTES.length)],5000);
  $("#sPl").classList.add("rage");await say("Laura wird getriggert und ist stinksauer!");await hurt(25);$("#sPl").classList.remove("rage")}
 async function hairloss(){
  dietrich(true);
@@ -52,7 +54,7 @@ function cop(c,x,y,t){
  if(t>.3&&t<.92)for(let k=0;k<12;k++){const u=(t*2.6+k/12)%1,sx=x-13;
   px(c,Math.round(sx+(LAU[0]+10-sx)*u),Math.round(y+11+(LAU[1]-y-11)*u+(k%3-1)*u*4),2,2,k%2?'#ffb347':'#fff1c1')}}
 async function report(){
- await bubbleE("„HRZ LCK EIER habe ich euch nie verziehen!“",3500);
+ await herzSagt("„HRZ LCK EIER habe ich euch nie verziehen!“",3500);
  await say("Zwei Polizisten in dunkelblauen Uniformen werden beschworen!");
  await anim(2600,(c,t)=>{const o=Math.round((1-Math.min(1,t/.2))*80);cop(c,86+o,66,t);cop(c,104+o,78,t)});
  await say("Laura wird mit Pfefferspray besprüht!");await hurt(35);
