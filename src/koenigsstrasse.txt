@@ -158,10 +158,11 @@ function bahnTon(w,dt){const a=btBereit();if(!a||!(dt>0))return;const t=a.curren
  clearTimeout(BT.uhr);BT.uhr=setTimeout(bahnTonAus,600)}
 function tick(t){raf=requestAnimationFrame(tick);try{tick0(t)}catch(e){showErr(e)}}
 /* Koenigsstrasse fuellt das ganze Fenster (wie der Startbildschirm): Bild in Fenster-Seitenverhaeltnis, Musik-Knopf im Bild. Auch in der Karlsaue. In der Tram wieder 320x200 (8:5). */
-{const st=document.createElement("style");st.textContent="body.voll #world{left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important}body.voll #wbox{height:100%;border:0;box-sizing:border-box}body.voll #w3{width:100%;height:100%;aspect-ratio:auto}body.voll #world .mute{position:absolute!important;right:8px!important;bottom:8px!important;width:auto!important;margin:0!important;font-size:10px!important;padding:4px 6px!important;white-space:nowrap;z-index:6}";document.head.appendChild(st)}
-let VOLL=false,VW=0,VH=0,VWD=320; /* VWD: aktuelle Renderbreite */
-function vollPruefen(){const w=W;if(!w)return;const an=(MODE==="street"||MODE==="park")&&$("#world").style.display==="block";
- if(an!==VOLL){VOLL=an;document.body.classList.toggle("voll",an);VW=0;if(!an){VWD=320;w.R.setSize(320,200,false);w.cam.aspect=1.6;w.cam.updateProjectionMatrix();return}}
+{const st=document.createElement("style");st.textContent="body.voll #world{left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important}body.voll #wbox{height:100%;border:0;box-sizing:border-box}body.voll #w3{width:100%;height:100%;aspect-ratio:auto}body.voll #tskip{right:auto;left:8px}body.voll #world .mute{position:absolute!important;right:8px!important;bottom:8px!important;width:auto!important;margin:0!important;font-size:10px!important;padding:4px 6px!important;white-space:nowrap;z-index:6}";document.head.appendChild(st)}
+let VOLL=false,VWIDE=false,VW=0,VH=0,VWD=320; /* VWD: aktuelle Renderbreite */
+function vollPruefen(){const w=W;if(!w)return;const vis=$("#world").style.display==="block",kl=vis&&(MODE==="street"||MODE==="park"||MODE==="tram"),an=vis&&(MODE==="street"||MODE==="park");
+ if(kl!==VOLL){VOLL=kl;document.body.classList.toggle("voll",kl)}
+ if(an!==VWIDE){VWIDE=an;VW=0;if(!an){VWD=320;w.R.setSize(320,200,false);w.cam.aspect=1.6;w.cam.updateProjectionMatrix();return}}
  if(an){const wb=$("#wbox"),cw=wb.clientWidth,ch=wb.clientHeight;if(cw&&ch&&(cw!==VW||ch!==VH)){VW=cw;VH=ch;const asp=cw/ch;VWD=Math.round(200*asp);w.R.setSize(VWD,200,false);w.cam.aspect=asp;w.cam.updateProjectionMatrix()}}}
 function tick0(t){vollPruefen();if(MODE==="tram")return;if(MODE==="park"){parkTick(t);return}
  const dt=Math.min(.05,(t-last)/1000),w=W;last=t;

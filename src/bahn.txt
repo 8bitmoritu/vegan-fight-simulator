@@ -1,7 +1,7 @@
 //@@TEIL 17
 function drawTram(t){t*=.65;const c=$("#tc").getContext("2d"),src=$("#cPl"),K2=1.3,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,k)=>a+(b-a)*k;c.imageSmoothingEnabled=false;
  const z=sm((t-2400)/2200),sc=lp(2.5,1,z),cx=lp(46,160,z),cy=lp(84,100,z);
- c.save();c.fillStyle="#222";c.fillRect(0,0,320,200);c.translate(160,100);c.scale(sc,sc);c.translate(-cx,-cy);
+ const TW=$("#tc").width;c.save();c.fillStyle="#222";c.fillRect(0,0,TW,200);c.translate(TW/2,100);c.scale(sc,sc);c.translate(-cx,-cy);
  const open=t<1000?0:t<1800?sm((t-1000)/800):t<3400?1:t<4100?1-sm((t-3400)/700):0;
  const ph=t<4000?0:t<6500?((t-4000)/2500)**2*2.5/2:(2.5/2+(t-6500)/1000);
  c.fillStyle="#c9d3dc";c.fillRect(-140,-100,600,300);c.fillStyle="#8a929c";c.fillRect(-140,-100,600,114);c.fillStyle="#f2f2e8";c.fillRect(40,5,240,3,"");
@@ -29,7 +29,7 @@ function drawTram(t){t*=.65;const c=$("#tc").getContext("2d"),src=$("#cPl"),K2=1
  (TRAM.imgs||[]).forEach((im,i)=>seated(bahnAtem(im,t,i*2.1+1),[123,249,291][i]));
  // Laura
  const LX=165;let L=null;
- if(t>=1800&&t<5300){const a=sm((t-1800)/1400),b=sm((t-3200)/1800),x=lp(46,LX,b),fy=lp(130,146,a)-(t>5000?sm((t-5000)/300)*8:0),ks=lp(.95,K2,a);
+ if(t>=1800&&t<5300){const fn=Math.floor(t/76)*76,a=Math.max(0,Math.min(1,(fn-1800)/1400)),b=Math.max(0,Math.min(1,(fn-3200)/1800)),x=Math.round(lp(46,LX,b)),fy=Math.round(lp(130,146,a)-(t>5000?sm((t-5000)/300)*8:0)),ks=Math.round(lp(.95,K2,a)*20)/20;
   // Laufbilder wie in der Karlsaue: erst nach vorn (zur Kamera), dann nach rechts; 117 ms je Bild
   const bild=t<5000?TRAM.geh[t<=3200?"v":"r"][Math.floor(t/76)%4]:bahnAtem(src,t,0);
   c.drawImage(bild,0,0,48,64,x-24*ks,fy-64*ks,48*ks,64*ks);L=null}
@@ -112,18 +112,25 @@ function tramSchritt(u){if(u<1800||u>=5000){TRAM.bild=-1;return}const i=Math.flo
 function tramRollen(ms){tramSchritt(ms*.65);const a=btBereit();if(!a)return;const u=ms*.65,v=u<4000?0:u<6500?(u-4000)/2500:1,kopf=u<6000?0:u<6600?(u-6000)/600:1,t=a.currentTime;
  if(v<=0)return;if(!BT.fahrt)BT.fahrt=bahnKette(a,BT.buf,BT.out);const s=BT.fahrt;
  s.q.playbackRate.setTargetAtTime(.8+.2*v,t,.1);s.tp.frequency.setTargetAtTime(900-480*kopf,t,.2);s.gn.gain.setTargetAtTime(v*(1-.4*kopf),t,.15)}
-function tramLoop(t){if(!TRAM){bahnTonAus();return}zeichneBahn(t-TRAM.t0);try{tramRollen(t-TRAM.t0)}catch(e){}requestAnimationFrame(tramLoop)}
+/* Bild passt sich dem Fenster an: Canvas in Fenster-Seitenverhaeltnis, die Szene bleibt mittig, Waende und Boden laufen weiter; Blase und Wolke liegen im mittleren 8:5-Feld (#tov) */
+function bahnGroesse(){const s=$("#tramscene"),cw=s.clientWidth,ch=s.clientHeight;if(!cw||!ch)return;const tw=Math.max(320,Math.round(200*cw/ch)),tc=$("#tc");
+ if(!$("#tov")){const o=document.createElement("div");o.id="tov";o.style.cssText="position:absolute;top:0;left:50%;height:100%;aspect-ratio:8/5;transform:translateX(-50%);pointer-events:none";o.append($("#tbub"),$("#cloud"));$("#tz").appendChild(o)}
+ if(tc.width!==tw){tc.width=tw}$("#tz").style.transformOrigin=(((tw-320)/2+.757*320)/tw*100)+"% 23.8%"}
+/* Bewegung nur in Stufen von 117 ms (ein Laufbild): pixeliger Look, Schritte und Weg passen zusammen */
+function tramLoop(t){if(!TRAM){bahnTonAus();return}bahnGroesse();const ms=Math.floor((t-TRAM.t0)/117)*117;zeichneBahn(ms);
+ if(ms>=18400){const p=Math.min(1,(ms-18400)/8500);$("#tz").style.transform="scale("+(1+10*Math.pow(p,2.3))+")"}
+ if(!TRAM.still)try{tramRollen(ms)}catch(e){}requestAnimationFrame(tramLoop)}
 function startTram(){MODE="tram";music(false);showBtn(null);document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");
- const ts=$("#tramscene"),tz=$("#tz");ts.style.display="block";tz.style.transition="none";tz.style.transform="scale(1)";tz.style.transformOrigin="75.7% 23.8%";$("#tbub").style.display="none";$("#cloud").style.display="none";bahnWeiss().style.display="none";
+ const ts=$("#tramscene"),tz=$("#tz");ts.style.display="block";tz.style.transition="none";tz.style.transform="scale(1)";bahnGroesse();$("#tbub").style.display="none";$("#cloud").style.display="none";bahnWeiss().style.display="none";
  TRAM={t0:performance.now(),T:[],geh:bahnGang(),imgs:[person(7),person(19),person(31)]};const at=(ms,f)=>TRAM.T.push(setTimeout(f,ms));
  fadeTo(0,700);
  at(11300,bahnSprechen);
  at(14300,bahnWolke);
- at(18400,()=>{tz.style.transition="transform 8.5s cubic-bezier(.5,0,.9,.6)";tz.style.transform="scale(11)"});
- at(27000,()=>{const e=bahnWeiss();e.style.display="flex";e.animate([{color:"#fff"},{color:"#111"}],{duration:900})});
- at(30500,endTram);requestAnimationFrame(tramLoop)}
+ /* nach dem Zoom in die Wolke (weisser Schirm): erst die Story-Sequenz, dann "AUCH VOR EINEM JAHR", dann die Karlsaue */
+ at(27000,()=>{TRAM.still=1;bahnTonAus();TRAM.gesehen=1;storyScreen("karlsaue").then(()=>{if(!TRAM)return;const e=bahnWeiss();e.style.display="flex";e.animate([{color:"#fff"},{color:"#111"}],{duration:900});TRAM.T.push(setTimeout(endTram,3500))})});
+ requestAnimationFrame(tramLoop)}
 /* Story-Screen vor der Karlsaue: nur im Test-Rahmen (VFS_STORY gesetzt) fragt das Spiel dort den Screen an und wartet auf die Antwort; sonst geht es sofort weiter */
 function storyScreen(id){return new Promise(ok=>{if(!window.VFS_STORY||parent===window){ok();return}const h=e=>{if(e.data==="vfs-story-weiter"){removeEventListener("message",h);ok()}};addEventListener("message",h);parent.postMessage({vfs:"story",id},"*")})}
-function endTram(){if(!TRAM)return;TRAM.T.forEach(clearTimeout);TRAM=null;bahnTonAus();lauraStop();const f=$("#fade");f.style.background="#fff";
- fadeTo(1,800,()=>{$("#tramscene").style.display="none";storyScreen("karlsaue").then(()=>{toPark();setTimeout(()=>{f.style.background="#000"},1100)})})}
+function endTram(){if(!TRAM)return;const mitStory=!TRAM.gesehen;TRAM.T.forEach(clearTimeout);TRAM=null;bahnTonAus();lauraStop();const f=$("#fade");f.style.background="#fff";
+ fadeTo(1,800,()=>{$("#tramscene").style.display="none";(mitStory?storyScreen("karlsaue"):Promise.resolve()).then(()=>{toPark();setTimeout(()=>{f.style.background="#000"},1100)})})}
 $("#tskip").onclick=()=>endTram();
