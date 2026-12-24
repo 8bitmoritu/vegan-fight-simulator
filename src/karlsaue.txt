@@ -464,7 +464,7 @@ function lauraHandy(basis){const F='#17171b',S='#f1c9ae',O='#261e1a';
 function parkChat(fertig){document.querySelectorAll(".parkChat").forEach(e=>e.remove());
  if(!PK.handyF)PK.handyF=lauraHandy(PK.lauB.image).map(wTx);
  const c=document.createElement("canvas");c.width=320;c.height=200;c.className="parkChat";
- c.style.cssText="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:5;cursor:pointer";
+ c.style.cssText=VOLL?"position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:8/5;box-shadow:0 0 0 100vmax #101218;image-rendering:pixelated;z-index:5;cursor:pointer":"position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:5;cursor:pointer";
  $("#wbox").appendChild(c);const g=c.getContext("2d");g.imageSmoothingEnabled=false;
  const ANTW="oki bis gleichi :))",ANTW_N=ANTW.length;
  const T_WEISS=.4,T_BLENDE=1.2,T_TIPP=T_WEISS+T_BLENDE+.6,TEMPO=8,T_SEND=T_TIPP+ANTW_N/TEMPO+.35,T_ZOOM=T_SEND+2.2,T_ZEND=T_ZOOM+2.5,T_HALT=T_ZEND+.7,T_ENDE=T_HALT+.85,x=96,w=128,t0=performance.now();
@@ -495,8 +495,8 @@ function parkChat(fertig){document.querySelectorAll(".parkChat").forEach(e=>e.re
  const zoom=k=>{const cam=W.cam;cam.clearViewOffset();if(k<=1.001)return;
   cam.position.set(PK.cx,4.4+PK.cy,PK.cz+8.5);cam.lookAt(PK.cx,2.4+PK.cy,PK.cz-8);cam.updateMatrixWorld();
   const e=cam.matrixWorld.elements,re=.844,ho=2.56,p=new THREE.Vector3(PP.x+e[0]*re+e[4]*ho,PP.y+e[1]*re+e[5]*ho,PP.z+e[2]*re+e[6]*ho).project(cam),
-   hx=(p.x+1)*160,hy=(1-p.y)*100,a=(k-1)/7;
-  cam.setViewOffset(320,200,hx-(hx+(160-hx)*a)/k,hy-(hy+(100-hy)*a)/k,320/k,200/k)};
+   hx=(p.x+1)*VWD/2,hy=(1-p.y)*100,a=(k-1)/7;
+  cam.setViewOffset(VWD,200,hx-(hx+(VWD/2-hx)*a)/k,hy-(hy+(100-hy)*a)/k,VWD/k,200/k)};
  const weich=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
  const jetzt=()=>(performance.now()-t0)/1000+skip;
  const ende=()=>{if(aus)return;aus=1;removeEventListener("keydown",taste);c.remove();W.cam.clearViewOffset();PK.handyTex=null;PK.lock=false;fertig()};
