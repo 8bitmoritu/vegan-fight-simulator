@@ -172,7 +172,7 @@ window.onerror=(m,u,l)=>{const e=document.getElementById("err");e.style.display=
 function showErr(e){const b=document.getElementById("err");b.style.display="block";b.textContent="Fehler: "+(e&&e.message||e)+(e&&e.stack?"\n"+String(e.stack).split("\n")[1]:"")}
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SND={laura_reden:"@@SND:laura_reden@@",musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@"};
+const SND={laura_fluestern:"@@SND:laura_fluestern@@",laura_reden:"@@SND:laura_reden@@",musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@"};
 const MUTES={world:false,battle:false};try{MUTES.world=localStorage.getItem("laura-mute-world")==="1";MUTES.battle=localStorage.getItem("laura-mute-battle")==="1"}catch(e){}
 let AC=null,MG=null,CUR=null,VT=0;const SB={};
 /* In der Story-Kette nutzen die Level den schon freigeschalteten Ton der Startseite mit; sonst eigener Ton (dann braucht es ein Tippen) */
@@ -207,11 +207,12 @@ const ENEMIES=[
 //@@TEIL 05
 ];
 /* Lauras Redesound, gilt fuer jede Sprechblase, in der Laura etwas sagt: Dauer nach der Textlaenge (wie bei Moritz), laenger als die Aufnahme: geloopt.
-   sichtbar = Sekunden, die die Blase zu sehen ist (der Ton hoert nie spaeter auf als die Blase) */
+   sichtbar = Sekunden, die die Blase zu sehen ist (der Ton hoert nie spaeter auf als die Blase)
+   leise = Laura spricht zu sich selbst: gefluesterte Fassung, leiser */
 let LR=null,LRT=0;
 function lauraStop(){LRT++;if(!LR)return;const o=LR;LR=null;try{const t=AC.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.02);o.s.stop(t+.1)}catch(e){}}
-async function lauraTon(txt,sichtbar){lauraStop();const n=LRT;try{const a=actx(),buf=await sbuf("laura_reden");if(n!==LRT)return;
- const d=Math.min(sichtbar||1e9,Math.max(.35,(txt||"").length*.08)),V=.35,s=a.createBufferSource(),g=a.createGain(),t=a.currentTime;
+async function lauraTon(txt,sichtbar,leise){lauraStop();const n=LRT;try{const a=actx(),buf=await sbuf(leise?"laura_fluestern":"laura_reden");if(n!==LRT)return;
+ const d=Math.min(sichtbar||1e9,Math.max(.35,(txt||"").length*.08)),V=leise?.22:.35,s=a.createBufferSource(),g=a.createGain(),t=a.currentTime;
  s.buffer=buf;if(d>buf.duration-.1){s.loop=true;s.loopStart=.05;s.loopEnd=buf.duration-.05}
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(V,t+.015);g.gain.setValueAtTime(V,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d);
  s.connect(g);g.connect(MG);s.start(t);s.stop(t+d+.02);LR={s,g}}catch(e){}}
