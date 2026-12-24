@@ -21,7 +21,7 @@ function lauraBack(){const c=document.createElement("canvas");c.width=48;c.heigh
  px(g,22,22,4,5,S);el(g,24,15,10,11,H);px(g,20,9,8,1,Hd);px(g,19,18,1,7,Hd);px(g,28,18,1,7,Hd);
  outline(g,[38,30,26]);return c}
 function initWorld(){
- const R=new THREE.WebGLRenderer({canvas:$("#w3"),antialias:false});R.setSize(320,200,false);
+ $("#wbox").style.overflow="hidden";const R=new THREE.WebGLRenderer({canvas:$("#w3"),antialias:false});R.setSize(320,200,false);
  const SKY=0xbcd8ea,sc=new THREE.Scene();sc.background=new THREE.Color(SKY);sc.fog=new THREE.Fog(SKY,42,142);
  const cam=new THREE.PerspectiveCamera(55,1.6,.1,300);
  sc.add(new THREE.AmbientLight(0xffffff,.85));const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(6,12,8);sc.add(dl);
@@ -180,7 +180,8 @@ function tick0(t){if(MODE==="tram")return;if(MODE==="park"){parkTick(t);return}
   m.position.y=n.hop?Math.abs(Math.sin(t/230+m.position.x))*.22:n.sp?Math.abs(Math.sin(t/170+m.position.x))*.15:0;m.material=((n.sp<0||n.back)&&t>=n.until)?n.b:n.f;
   if(n.talk&&!CUT&&t>n.cd&&t>(w.nt||0)&&Math.hypot(P.x-m.position.x,P.z-m.position.z)<8){w.nt=t+1500;n.cd=t+9000;n.until=t+2300;
    if(!n.el){n.el=document.createElement("div");n.el.className="npcb";$("#wbox").appendChild(n.el)}n.el.textContent=(n.lines||LINES)[Math.floor(Math.random()*(n.lines||LINES).length)]}
-  if(n.el){if(t<n.until){const v=new THREE.Vector3(m.position.x,m.position.y+3.7,m.position.z).project(w.cam);n.el.style.display=v.z<1?"block":"none";n.el.style.left=(v.x*50+50)+"%";n.el.style.top=(50-v.y*50)+"%"}else n.el.style.display="none"}});
+  if(n.el){if(t<n.until){const v=new THREE.Vector3(m.position.x,m.position.y+3.7,m.position.z).project(w.cam);n.el.style.display=v.z<1?"block":"none";const wb=n.el.parentNode,W=wb.clientWidth,H=wb.clientHeight,bw=n.el.offsetWidth,bh=n.el.offsetHeight;/* Blase bleibt ganz im Bild */
+   n.el.style.left=Math.min(Math.max((v.x*.5+.5)*W,bw/2+4),W-bw/2-4)+"px";n.el.style.top=Math.min(Math.max((.5-v.y*.5)*H,bh+4),H-4)+"px"}else n.el.style.display="none"}});
  for(let k=0;k<3;k++)if(!seen[k]&&!CUT&&!ENEMIES[k].done&&Math.hypot(P.x-w.pos[k][0],P.z-w.pos[k][1])<10){seen[k]=1;w.zi=k;stopT=t+5200;$("#lsay").textContent=SEE[k];break}
  {const lb=$("#lsay");if(t<stopT){const v=new THREE.Vector3(P.x,w.lau.position.y+4.4,P.z).project(w.cam);lb.style.display="block";const aus=v.z>=1||Math.abs(v.x)>.8||v.y>.9||v.y<-.95;if(aus){lb.style.left="2%";lb.style.top="calc(16% + 24px)";lb.style.transform="none"}else{lb.style.transform="";lb.style.left=(v.x*50+50)+"%";/* nie oben aus dem Bild: unter der Blase haengen noch die kleinen Denkblasen */lb.style.top=Math.max((50-v.y*50)/100*lb.offsetParent.clientHeight,lb.offsetHeight+32)+"px"}}else lb.style.display="none"}
  w.en.forEach((m,k)=>{if(!m.visible)return;m.position.y=Math.abs(Math.sin(t/400+k))*.12;
