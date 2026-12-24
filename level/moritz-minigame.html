@@ -25,7 +25,7 @@ body{position:fixed;inset:0;color:#eef0e8;font:bold 15px VFSPixel,"Courier New",
 <div id="b"><canvas id="mg" width="240" height="420"></canvas></div>
 <script>
 /* Sounds im 8-Bit-Stil der Karlsaue (eigene .b64-Dateien in sounds/) */
-const SND={gras:"@@SND:gras@@",weg:"@@SND:weg@@",stein:"@@SND:stein@@",wasser_plumps:"@@SND:wasser_plumps@@",kuss:"@@SND:kuss@@",ente_quack:"@@SND:ente_quack@@"};
+const SND={laura_reden:"@@SND:laura_reden@@",gras:"@@SND:gras@@",weg:"@@SND:weg@@",stein:"@@SND:stein@@",wasser_plumps:"@@SND:wasser_plumps@@",kuss:"@@SND:kuss@@",ente_quack:"@@SND:ente_quack@@"};
 const Ton=(()=>{let a=null,mg=null,cd=0;const B={};
  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
  function buf(k){if(!B[k])B[k]=new Promise((ok,no)=>{try{const t=atob(SND[k]),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);const q=a.decodeAudioData(u.buffer,ok,no);if(q&&q.catch)q.catch(no)}catch(e){no(e)}}).catch(()=>null);return B[k]}
@@ -33,7 +33,15 @@ const Ton=(()=>{let a=null,mg=null,cd=0;const B={};
  function frei(){try{if(!a){a=new(window.AudioContext||window.webkitAudioContext)();mg=a.createGain();mg.gain.value=1;mg.connect(a.destination);Object.keys(SND).forEach(buf)}if(a.state==="suspended")a.resume()}catch(e){a=null}}
  async function spiel(k,v,rate,pan){try{if(!a)return;const b=await buf(k);if(!b)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=v;s.connect(g);let n=g;
   if(pan&&a.createStereoPanner){const q=a.createStereoPanner();q.pan.value=pan;g.connect(q);n=q}n.connect(mg);s.start()}catch(e){}}
- return{frei,
+ /* Lauras Redesound: Dauer nach der Textlaenge, laenger als die Aufnahme: geloopt; verschwindet die Blase, verstummt er */
+ let lr=null,lrt=0;
+ function lauraStop(){lrt++;if(!lr)return;const o=lr;lr=null;try{const t=a.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.02);o.s.stop(t+.1)}catch(e){}}
+ async function laura(txt){lauraStop();const n=lrt;try{if(!a)return false;const b=await buf("laura_reden");if(!b||n!==lrt)return;const d=Math.max(.35,txt.length*.08),s=a.createBufferSource(),g=a.createGain(),t=a.currentTime;
+  s.buffer=b;if(d>b.duration-.1){s.loop=true;s.loopStart=.05;s.loopEnd=b.duration-.05}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.015);g.gain.setValueAtTime(.35,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d);s.connect(g);g.connect(mg);s.start(t);s.stop(t+d+.02);lr={s,g}}catch(e){}}
+ return{frei,lauraStop,
+  /* true, sobald der Ton frei ist (vorher noch einmal versuchen) */
+  laura(txt){if(!a||a.state!=="running")return false;laura(txt);return true},
   /* Aufkommen nach dem Sprung: Schritt je nach Untergrund (gras/weg/stein wie in der Karlsaue) */
   schritt(k,v,rate){spiel(k,.13*(v||1),(rate||1)*(.94+Math.random()*.12))},
   /* ins Wasser gefallen: Platschen, Plaetschern, zum Schluss drei Blubs */
@@ -176,7 +184,7 @@ const LA=tcv(48,64,g=>{
  outline(g,[38,30,26])});
 const HREF=40; /* Moritz und Laura sind auf dem Bildschirm immer gleich gross (40 px hoch, im Verhaeltnis zur Bildbreite wie im urspruenglichen Querformat), egal wo sie stehen */
 const SW=50; /* ab dieser Reihe beginnt die Stadt */
-let puffer=null,trotzdem=false,tNow=0,szene=false,fprev="g",fc=0,sprech=0,bonus=0,herzen=[],rows,m,schritte,an=false,tot=0,last=0,bag=[],offen=[];
+let puffer=null,trotzdem=false,tNow=0,szene=false,fprev="g",fc=0,sprech=0,blaseAlt=-1,bonus=0,herzen=[],rows,m,schritte,an=false,tot=0,last=0,bag=[],offen=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* Gefahrenzeilen: im Park Fluesse, in der Stadt aus einem Beutel (auf 2 Strassen kommt 1 Bahn) */
 function naechste(u){if(u!==szene){szene=u;offen=[];bag=[];return "g"}if(!offen.length){offen.push("g");if(Math.random()<.35)offen.push("g");
@@ -199,7 +207,7 @@ function zeile(t,u,nr){const zweite=t==="B";if(zweite)t="b";const r={t,u,v:[],l:
  fprev=t==="f"?"f"+r.mode:t;return r}
 function neu(){rows=[];bag=[];offen=[];szene=false;fprev="g";for(let i=-5;i<4;i++){const r=zeile(i<1?"g":naechste(false),false,i);rows[i+5]=i<1?r:verteile(r);if(i===0)r.l.push(-STEP)}
  if(rows[6].t==="g")rows[6].l=[]; /* auf der Startinsel steht nur die eine Laura */
- m={x:0,z:0,fx:0,fz:0,k:1,vorn:false,tod:""};puffer=null;herzen=[];bonus=0;sprech=6;schritte=0;tot=0;camX=0;camZ=CO}
+ m={x:0,z:0,fx:0,fz:0,k:1,vorn:false,tod:""};puffer=null;herzen=[];bonus=0;sprech=6;blaseAlt=-1;Ton.lauraStop();schritte=0;tot=0;camX=0;camZ=CO}
 /* Lauras stehen zufaellig auf Inseln, Strassen und Schienen, ohne Kollision mit Fahrzeugen */
 function verteile(r){if(r.t==="f"&&r.mode==="r")return r; /* auf Floss-Reihen keine Lauras */
  const n=Math.random()<.7?0:Math.random()<.75?1:2; /* halb so oft wie vorher (vorher .4) */
@@ -367,6 +375,7 @@ function zeichne(){g.fillStyle="#a9d8f0";g.fillRect(0,0,W,H);
  {let bz=-1,T;const ri=Math.round(iz);
   if(sprech>0&&!tot&&schritte<1&&row(0).l.includes(-STEP)){bz=0;T=["Mein Schatz, du musst doch","aufpassen, hier ist","überall Wasser!"]}
   else if(!tot&&rows.length-5>SW&&ri>=SW-1&&ri<=SW+1&&rows[SW+5].l.includes(-STEP)){bz=SW;T=["Mein Schatz, du musst doch","aufpassen, hier fahren","überall Bahnen!"]}
+  if(bz!==blaseAlt){if(bz<0){Ton.lauraStop();blaseAlt=bz}else if(Ton.laura(T.join(" ")))blaseAlt=bz}
   if(bz>=0){/* Sprechblase */
   const f=P(-STEP,0,bz*RD),s=[f[0],f[1]-HREF*2.9/2.8],bw=Math.max(...T.map(ftw))+12,bh=T.length*11+7,bx=Math.round(Math.max(4,Math.min(W-4-bw,s[0]-bw/2+30))),by=Math.round(s[1]-bh-10),sx=Math.round(s[0]);
   g.fillStyle="#000";g.fillRect(bx-2,by-2,bw+4,bh+4);g.fillRect(sx-7,by+bh,14,5);g.fillRect(sx-5,by+bh+5,10,3);g.fillRect(sx-3,by+bh+8,4,2);

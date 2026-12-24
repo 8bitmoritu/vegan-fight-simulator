@@ -50,7 +50,7 @@ async function revis(){
   e.style.transition="transform .8s";e.style.transform="";await sleep(900);e.style.transition=""}}
 async function unsens(){
  await bubbleE("„Ich hab kein Bock auf ein veganes Restaurant.“",3500);
- const b=$("#bubble"),old=b.textContent;b.textContent="„Toll, jetzt kann ich schon wieder nur Pommes mit Salz essen.“";b.style.display="block";await sleep(4000);b.style.display="none";b.textContent=old;
+ const b=$("#bubble"),old=b.textContent;b.textContent="„Toll, jetzt kann ich schon wieder nur Pommes mit Salz essen.“";b.style.display="block";lauraTon(b.textContent,4);await sleep(4000);b.style.display="none";b.textContent=old;
  $("#sPl").classList.add("rage");await say("Laura ist sehr frustriert!");await hurt(20);$("#sPl").classList.remove("rage")}
 async function chain(){
  await anim(1700,(c,t)=>{const n=Math.floor(t*14);for(let k=0;k<4;k++){const x=112+((n+k)*5)%20,y=20+((n*3+k*7)%16);px(c,x-1,y,3,1,'#fff');px(c,x,y-1,1,3,'#fff')}});

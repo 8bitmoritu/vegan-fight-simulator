@@ -172,7 +172,7 @@ window.onerror=(m,u,l)=>{const e=document.getElementById("err");e.style.display=
 function showErr(e){const b=document.getElementById("err");b.style.display="block";b.textContent="Fehler: "+(e&&e.message||e)+(e&&e.stack?"\n"+String(e.stack).split("\n")[1]:"")}
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SND={musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@"};
+const SND={laura_reden:"@@SND:laura_reden@@",musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@"};
 const MUTES={world:false,battle:false};try{MUTES.world=localStorage.getItem("laura-mute-world")==="1";MUTES.battle=localStorage.getItem("laura-mute-battle")==="1"}catch(e){}
 let AC=null,MG=null,CUR=null,VT=0;const SB={};
 /* In der Story-Kette nutzen die Level den schon freigeschalteten Ton der Startseite mit; sonst eigener Ton (dann braucht es ein Tippen) */
@@ -206,6 +206,15 @@ const moves=[
 const ENEMIES=[
 //@@TEIL 05
 ];
+/* Lauras Redesound, gilt fuer jede Sprechblase, in der Laura etwas sagt: Dauer nach der Textlaenge (wie bei Moritz), laenger als die Aufnahme: geloopt.
+   sichtbar = Sekunden, die die Blase zu sehen ist (der Ton hoert nie spaeter auf als die Blase) */
+let LR=null,LRT=0;
+function lauraStop(){LRT++;if(!LR)return;const o=LR;LR=null;try{const t=AC.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.02);o.s.stop(t+.1)}catch(e){}}
+async function lauraTon(txt,sichtbar){lauraStop();const n=LRT;try{const a=actx(),buf=await sbuf("laura_reden");if(n!==LRT)return;
+ const d=Math.min(sichtbar||1e9,Math.max(.35,(txt||"").length*.08)),V=.35,s=a.createBufferSource(),g=a.createGain(),t=a.currentTime;
+ s.buffer=buf;if(d>buf.duration-.1){s.loop=true;s.loopStart=.05;s.loopEnd=buf.duration-.05}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(V,t+.015);g.gain.setValueAtTime(V,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d);
+ s.connect(g);g.connect(MG);s.start(t);s.stop(t+d+.02);LR={s,g}}catch(e){}}
 const rnd=([a,b])=>a+Math.floor(Math.random()*(b-a+1));
 async function say(t,v,loop){const e=$("#txt");e.textContent="";if(v)voice(v,loop);for(const c of t){e.textContent+=c;await sleep(22)}if(loop)voiceStop();await sleep(1500)}
 function bar(box,u){const i=box.querySelector("i"),p=Math.max(0,u.hp)/u.max;i.style.width=p*100+"%";i.style.background=p>.5?"var(--hp-ok)":p>.2?"var(--hp-mid)":"var(--hp-low)"}
@@ -246,12 +255,12 @@ function setBl(){$("#bPl").classList.toggle("bl",blind)}
 async function hurt(d){pl.hp-=d;await flash($("#sPl"));draw()}
 async function win(){await say(en.koMsg||E.ko,E.snd&&E.snd.ko);await say("Laura gewinnt den Kampf!");
  $("#sEn").style.opacity=0;$("#victory").style.display="flex";
- if(E.vtext){const b=$("#bubble");b.textContent=E.vtext;b.style.display="block"}
+ if(E.vtext){const b=$("#bubble");b.textContent=E.vtext;b.style.display="block";lauraTon(E.vtext)}
  E.done=true;save();
  if(ENEMIES.some(e=>e.done===false||e.done===undefined)){await say("Laura kehrt in die Welt zurück ...");end("Zurück in die Welt",()=>showWorld())}
  else{await say("Laura hat alle Gegner besiegt. Die Bahn wartet schon ...");end("Zurück in die Welt",()=>showWorld())}}
 const SCHLAG=$("#bubble").textContent;
-async function begin(i,keep){ei=i;E=ENEMIES[i];E.used=[];en={hp:E.hp,max:E.hp};
+async function begin(i,keep){lauraStop();ei=i;E=ENEMIES[i];E.used=[];en={hp:E.hp,max:E.hp};
  if(!keep||!pl){coffee=3;power=false}
  pl={hp:E.pm,max:E.pm,mp:0};
  blind=false;setPow();setBl();$("#sEn").style.opacity=1;$("#sEn").style.transform="";$("#victory").style.display="none";$("#bubble").style.display="none";$("#bubble").textContent=SCHLAG;$("#zzz").style.display="none";$("#sPl").classList.remove("asleep");
@@ -329,7 +338,7 @@ async function bear(){
    for(let k=0;k<3;k++)if(u>k*.2)for(let i=0;i<14;i++)px(c,T[0]-8+k*7+i,T[1]-10+i,2,2,k%2?'#fff':'#ffb3a8')}
  });
  return {msg:"Der Bär verschwindet wieder in Lauras Tattoo."}}
-async function burn(){const b=$("#bubble"),old=b.textContent;if(E.comeback)b.textContent=E.comeback;b.style.display="block";await sleep(E.comeback?Math.max(5000,2500+E.comeback.length*45):5000);b.style.display="none";b.textContent=old;return {msg:"Autsch! Das hat gesessen."}}
+async function burn(){const b=$("#bubble"),old=b.textContent;if(E.comeback)b.textContent=E.comeback;b.style.display="block";const ms=E.comeback?Math.max(5000,2500+E.comeback.length*45):5000;lauraTon(b.textContent,ms/1000);await sleep(ms);b.style.display="none";b.textContent=old;return {msg:"Autsch! Das hat gesessen."}}
 async function ignore(){
  await sleep(900);
  if(Math.random()>=.3)return false;
@@ -340,7 +349,7 @@ async function ignore(){
 let W=null,raf=0,last=0,trig=false,CUT=null,stopT=0,seen=[0,0,0],MODE="street",BOARD=null,PK=null,immune=0,btnTxt=null,TRAM=null;const PP={x:0,z:26};
 //@@TEIL 14
 function showBattle(i,fresh){showBtn(null);music(true,"battle");cancelAnimationFrame(raf);$("#world").style.display="none";$("#game").style.display="block";begin(i,fresh?false:!!pl)}
-function showWorld(reset){voiceStop();
+function showWorld(reset){voiceStop();lauraStop();
  $("#game").style.display="none";$("#world").style.display="block";
  if(!W){try{initWorld()}catch(err){showBattle(0,true);return}}
  if(reset){P.x=0;P.z=20}

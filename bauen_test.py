@@ -51,7 +51,7 @@ f=ers(f,'Tippen für neuen Versuch','Tippen für weiter')
 f=ers(f,'k==="enter"&&S.fertig&&S.ende>E_FERTIG)neu()','k==="enter"&&S.fertig&&S.ende>E_FERTIG)'+W)
 f=ers(f,'{if(S.fertig&&S.ende>E_FERTIG)neu()});','{if(S.fertig&&S.ende>E_FERTIG)'+W+'});')
 m=lies(R+'level/moritz-minigame.html').replace('@@FONT@@',FONT)   # Moritz-Minigame (noch nicht im Spiel), Hochformat
-for n_ in('gras','weg','stein','wasser_plumps','kuss','ente_quack'):m=ers(m,'@@SND:'+n_+'@@',lies(R+'sounds/'+n_+'.b64').strip())
+for n_ in('gras','weg','stein','wasser_plumps','kuss','ente_quack','laura_reden'):m=ers(m,'@@SND:'+n_+'@@',lies(R+'sounds/'+n_+'.b64').strip())
 s=lies('spiel.html')
 s=ers(s,'const SAVE="laura-save-v1";','const SAVE="laura-test-menue";')
 s=ers(s,'\nload();laura();\n','\nlaura();\n')

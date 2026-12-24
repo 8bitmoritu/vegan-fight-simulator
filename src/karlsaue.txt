@@ -315,7 +315,8 @@ function parkBank(k,dt){const b=k.bank||(k.bank={t:-1,el:["Hey :)","Hiiii :)"].m
   vor:k.baeume.filter(q=>q.z>SITZ_Z+1&&q.z<SITZ_Z+24&&Math.abs(q.x-SITZ_X)<8)});
  const d=Math.hypot(PP.x-SITZ_X,PP.z-SITZ_Z),blick=k.sitz&&k.sitz.ph==='blick';
  if(!blick)b.vor.forEach(q=>q.gr.visible=!(d<9||k.sitz));
- if(d<9&&b.t<0){b.t=0;moritzTon(b.el[0].textContent)}else if(d>12&&!k.sitz)b.t=-1;if(b.t>=0)b.t+=dt;
+ if(d<9&&b.t<0){b.t=0;moritzTon(b.el[0].textContent)}else if(d>12&&!k.sitz){b.t=-1;b.laut=0}if(b.t>=0)b.t+=dt;
+ if(!blick&&!b.laut&&b.t>=.7&&b.t<=3.9){b.laut=1;lauraTon(b.el[1].textContent,3.9-b.t)}
  const sitzt=k.sitzM&&k.sitzM.visible,L=sitzt?k.sitzM.position:{x:PP.x,y:PP.y,z:PP.z};
  [[0,3.2,{x:SITZ_X-.15,y:.75,z:SITZ_Z}],[.7,3.9,L]].forEach(([ab,bis,p],i)=>{const e=b.el[i];
   if(blick||b.t<ab||b.t<0||b.t>bis){e.style.display="none";return}
@@ -339,7 +340,7 @@ function parkSitzTick(k,t,dt){const s=k.sitz,w=W;s.t+=dt;
  if(s.ph==='drehen'&&s.t>.18){s.ph='setzen';s.t=0;k.sitzM.scale.set(2.8,3.73,1)}
  if(s.ph==='setzen'){const u=Math.min(1,s.t/.55),e=u*u*(3-2*u);k.sitzM.material.map=u<.6?k.hocke:k.sitzV;k.sitzM.position.set(SITZ_X-.9+.75*e,.75,SITZ_LZ);if(u>=1){s.ph='sitzt';s.t=0}}
  if(s.ph==='sitzt'){k.sitzM.material.map=atem(k.sitzV,4);if(s.t>=1.5){s.ph='blende';fadeTo(1,500,()=>{if(k.sitz!==s)return;s.ph='blick';s.t=0;parkSitzBlick(k,true);fadeTo(0,900)})}}
- if(s.ph==='blick'){k.sitzM.material.map=atem(k.sitzH,4);const reden=s.t>.9&&s.t<5.5;if(reden!==!!s.reden){s.reden=reden;parkText(reden?"Laura: „Hier, ich habe dir Burritos gemacht.“":null)}if(s.t>=5.5)showBtn("Aufstehen ▸",()=>parkAufstehen(k))}
+ if(s.ph==='blick'){k.sitzM.material.map=atem(k.sitzH,4);const reden=s.t>.9&&s.t<5.5;if(reden!==!!s.reden){s.reden=reden;const satz="„Hier, ich habe dir Burritos gemacht.“";parkText(reden?"Laura: "+satz:null);if(reden)lauraTon(satz,4.6);else lauraStop()}if(s.t>=5.5)showBtn("Aufstehen ▸",()=>parkAufstehen(k))}
  if(s.ph==='blick'){const z=SITZ_Z+.6;w.cam.position.set(SITZ_X+4.4,5.5,z);w.cam.lookAt(SITZ_X-30,1.4,z)}
  else{k.cx+=(PP.x-k.cx)*.12;k.cz+=(PP.z-k.cz)*.12;k.cy+=(PP.y-k.cy)*.1;w.cam.position.set(k.cx,4.4+k.cy,k.cz+8.5);w.cam.lookAt(k.cx,2.4+k.cy,k.cz-8)}
  w.cam.updateMatrixWorld();if(s.ph!=='blick')parkFrei(k,dt);parkBank(k,dt)}
@@ -560,7 +561,7 @@ async function parkMusik(){const key="musik_karlsaue",ctx="world",t=++MT;
  try{const a=actx(),buf=await sbuf(key);if(t!==MT||MODE!=="park")return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.18,a.currentTime,.9);s.connect(g);g.connect(MG);s.start();MUS={s,g,a,ctx,vol:.18}}catch(e){}}
 // Parkmusik ist leiser als die Stadtmusik: setMute (kern.txt) schaltet sonst auf .3 zurueck, hier wieder auf die Lautstaerke der Parkmusik
 {const sm=setMute;setMute=function(ctx,v,keep){sm(ctx,v,keep);if(!v&&MUS&&MUS.vol&&MUS.ctx===ctx)MUS.g.gain.setTargetAtTime(MUS.vol,MUS.a.currentTime,.02)}}
-function toPark(){MODE="park";music(false);if(!PK)initPark();PP.x=0;PP.z=PK.sp+4;PP.y=.75;PK.cx=0;PK.cz=PK.sp+4;PK.cy=.75;PK.lock=false;if(PK.sitz){if(PK.sitz.ph==='blick')parkSitzBlick(PK,false);PK.sitz=null;PK.sitzM.visible=false;PK.lau.visible=PK.sh.visible=true}if(PK.bank){PK.bank.t=-1;PK.bank.vor.forEach(q=>q.gr.visible=true)}parkText(null);showBtn(null);W.cam.fov=55;W.cam.updateProjectionMatrix();
+function toPark(){MODE="park";music(false);if(!PK)initPark();PP.x=0;PP.z=PK.sp+4;PP.y=.75;PK.cx=0;PK.cz=PK.sp+4;PK.cy=.75;PK.lock=false;if(PK.sitz){if(PK.sitz.ph==='blick')parkSitzBlick(PK,false);PK.sitz=null;PK.sitzM.visible=false;PK.lau.visible=PK.sh.visible=true}if(PK.bank){PK.bank.t=-1;PK.bank.laut=0;PK.bank.vor.forEach(q=>q.gr.visible=true)}parkText(null);showBtn(null);W.cam.fov=55;W.cam.updateProjectionMatrix();
  document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");last=performance.now();
  PK.lock=true;fadeTo(0,900);parkChat(()=>{const pt=$("#ptitle");pt.style.opacity=1;parkMusik();setTimeout(()=>pt.style.opacity=0,2800)})}
 
