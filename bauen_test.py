@@ -378,4 +378,9 @@ html=html.replace('@@FONT@@',FONT)
 html=html.replace('@@STORY@@',STORYJS)
 html=html.replace('@@SND:klick@@',lies(R+'sounds/klick.b64').strip())
 html=html.replace('@@SND:musik_start@@',lies(R+'sounds/musik_start.b64').strip())
+import sys
+if 'spiel' in sys.argv[1:]:   # Spielerfassung fuer main: dasselbe Spiel ohne das Test-Sprungmenue
+    html=ers(html,' (Testfassung mit Menü)</title>','</title>')
+    html=ers(html,'</style><script>try{document.fonts','#mbtn{display:none!important}\n</style><script>try{document.fonts')
+    html=ers(html,'function umschalten(){const auf=menue.classList.toggle("auf");if(!auf&&rahmen)rahmen.focus()}','function umschalten(){}')
 schreib('/home/claude/neu/index_test.html',html)
