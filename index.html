@@ -118,6 +118,7 @@ iframe{display:block;border:0;width:100%;height:100%}
 #dreh.hoch span{animation-name:drehH}
 @keyframes drehH{from{transform:rotate(-90deg)}to{transform:rotate(0)}}
 #dreh small{display:block;font-size:13px;opacity:.6;letter-spacing:.05em}
+#tondiag{display:none!important}
 #mbtn{display:none!important}
 </style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head><body>
@@ -346,5 +347,12 @@ drehPruefen();
  hgate.classList.add("weg");setTimeout(()=>{hgate.remove();GATE=0;if(home.classList.contains("auf")&&!mSrc)musikAn()},950)};["click","touchend","keydown"].forEach(v=>addEventListener(v,gg,true))}
 zeigeHome();
 </script>
+<script>(function(){let box=null,an={},vor={};
+function pegel(c,art){try{const g=c.__vfsBus[art];if(!g)return "-";let a=an[art];if(!a||a.context!==c){a=an[art]=c.createAnalyser();a.fftSize=2048;g.connect(a)}const d=new Float32Array(2048);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/2048).toFixed(3)}catch(e){return "?"}}
+function zeig(){let z=["TON-ANZEIGE (Screenshot an Claude)"];try{const c=mAC;z.push("Rahmen: "+(c?c.state+" zeit "+c.currentTime.toFixed(1)+(vor.c===c&&c.currentTime===vor.t?" STEHT":"")+" rate "+c.sampleRate:"keine"));vor={c:c,t:c&&c.currentTime};
+if(c){const B=c.__vfsBus||{};z.push("Regler musik/fx: "+(B.musik?B.musik.gain.value.toFixed(2):"-")+" / "+(B.fx?B.fx.gain.value.toFixed(2):"-"));z.push("Signal musik/fx: "+pegel(c,"musik")+" / "+pegel(c,"fx"))}}catch(e){z.push("Fehler Rahmen: "+e.message)}
+try{z.push("Level: "+rahmen.contentWindow.eval('MODE+" ac="+(AC?AC.state+(AC===parent.mCtx()?" geteilt":" EIGEN/ALT"):"keine")+" MG="+(MG?MG.gain.value.toFixed(2):"-")+" MM="+(MM?MM.gain.value.toFixed(2):"-")+" musik="+!!MUS'))}catch(e){z.push("Level: "+e.message)}
+z.push(navigator.userAgent);box.textContent=z.join("\n")}
+addEventListener("message",e=>{if(box||!e.data||e.data.vfs!=="story"||e.data.id!=="karlsaue")return;box=document.createElement("div");box.id="tondiag";box.style.cssText="position:fixed;left:4px;top:4px;max-width:70%;z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.8);color:#7f7;font:11px/1.35 monospace;white-space:pre-wrap;padding:4px 6px";document.body.appendChild(box);setInterval(zeig,700)})})()</script>
 <script>{const k=document.createElement("button");k.type="button";k.textContent="Zur Bahn (Test)";k.style.cssText="position:absolute;left:8px;top:8px;z-index:50;font:bold 14px VFSPixel,monospace;padding:8px 12px;background:#1f2a24;color:#eef0e8;border:2px solid #eef0e8";k.onclick=()=>{if(modus==="gehe")return;modus="story";oeffne(7,false,true)};home.appendChild(k)}</script>
 </body></html>
