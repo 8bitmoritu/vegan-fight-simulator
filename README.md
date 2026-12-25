@@ -81,3 +81,5 @@ Stand 25.12.2026, Lars-Toene (Branch `test`): `lars_reden` (geloopt, solange Lar
 Spielerfassung (Branch `main`): dasselbe Spiel ohne das Test-Sprungmenue. Bauen mit `python3 bauen_test.py spiel` (sonst wie `test`). `main` wird nur auf ausdrueckliche Ansage aktualisiert.
 
 Stand 25.12.2026, Bahn und Story (Branch `test`): Laura traegt in der Bahn die Kleidung aus der Koenigsstrasse (`bahnLaura`). Story-Screens tippen mit `schreibmaschine` (erzeugt, 8-Bit-Stil, mono, 11025 Hz, 4 Bit). Gegen den fehlenden Ton nach der Bahn: ab dem Story-Screen vor der Karlsaue legt der Rahmen beim naechsten Tippen eine neue Tonausgabe an (`tonErneuern`, `tonWechsel` in `src/kern.txt`); auf dem iPhone noch nicht bestaetigt.
+
+Stand 25.12.2026 spaet: `tonErneuern`, `tonWechsel` und die Ton-Anzeige wieder entfernt (Ton auf iPhone SE 2022, Safari, weiter weg). In der Karlsaue bricht dort `outline` (`getImageData`) mit InvalidStateError ab; Verdacht: Speicher voll.
