@@ -73,3 +73,5 @@ Stand 25.12.2026, Endszene ueberarbeitet (Branch `test`): Sprechblasen mit feste
 Stand 25.12.2026, Menue-Knopf (Branch `test`): Statt „Musik an/aus“ gibt es in den Leveln „♪ Menü“ (Taste M). Es oeffnet die Regler von „Sounds“ (`tonMenue` in `bauen_test.py`), Spiel und Ton stehen bis „Weiter spielen“; solange darf nichts den Ton wieder starten (`tonGehalten` in `src/kern.txt`). Der Musik-Knopf im Startbildschirm ist weg.
 
 Stand 25.12.2026, Endszene Feinschliff (Branch `test`): Statt der Nahaufnahme (ersetzt den Stand davor) hebt sich die Kamera zu den Credits nur leicht (`CR_CAM`), das Paar bleibt sichtbar auf der Bank; das Spiegelbild spart die beiden aus. Zur Errungenschaft ein kurzes Bing (`erfolg_bing`). Die Einblendung bleibt 4,5 s stehen, dann blendet die Szene von selbst aus und der Startbildschirm blendet ein (`bauen_test.py`).
+
+Stand 25.12.2026, Credits weiter hinten (Branch `test`): kleinere Schrift naeher am anderen Ufer, je Eintrag moeglichst eine Zeile, Spiegelbild auf dem Wasser; in der Szene auf der Bank ist das Steuerrad ausgeblendet (`steuerrad()` in `src/karlsaue.txt`).

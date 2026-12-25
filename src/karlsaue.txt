@@ -327,12 +327,14 @@ function parkHinsetzen(k){// auf geradem Weg vor den Sitzplatz; nur wer hinter d
  const wege=[];if(PP.x>SITZ_X-.6){const z=SITZ_Z+(PP.z<SITZ_Z?-3.4:3.4);wege.push([SITZ_X+.6,z],[SITZ_X-1.4,z])}wege.push([SITZ_X-.9,SITZ_LZ]);
  if(!k.sitzM){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:wTx(lauraSitzt(false)),transparent:true,alphaTest:.1}));m.scale.set(2.8,3.73,1);m.center.set(.5,0);k.sc.add(m);
   k.sitzM=m;k.sitzV=m.material.map;k.sitzH=wTx(lauraSitzt(true));k.stehL=wTx(wSpiegel(wSide(W_WINTER,-1)));k.hocke=wTx(lauraHocke());k.morH=wTx(moritzHinten())}
- k.sitzM.visible=false;k.lock=true;k.sitz={ph:'gehen',wege,t:0};showBtn(null)}
+ k.sitzM.visible=false;k.lock=true;k.sitz={ph:'gehen',wege,t:0};showBtn(null);steuerrad(false)}
+/* in der Szene auf der Bank kein Steuerrad */
+function steuerrad(an){$("#stick").style.display=an?"":"none";if(!an){J.x=J.y=0;$("#knob").style.transform=""}}
 function parkSitzBlick(k,an){const mo=parkLeute.moritz;
  if(an){k.morV=mo.basis;mo.basis=k.morH;k.sitzV_an=false;k.versteckt=k.baeume.concat(k.wald).filter(b=>b.gr&&b.x>27&&Math.hypot(b.x-SITZ_X,b.z-SITZ_Z)<19&&Math.abs(b.z-SITZ_Z)<13+(b.x>SITZ_X?5:0));k.versteckt.forEach(b=>b.gr.visible=false);W.cam.fov=92;}
  else{mo.basis=k.morV;(k.versteckt||[]).forEach(b=>{if(b.gr)b.gr.visible=true});W.cam.fov=55;parkText(null);parkEndeAus(k)}
  W.cam.updateProjectionMatrix();["#bt","#bb"].forEach(q=>$(q).style.display=an?"block":"none")}
-function parkAufstehen(k){showBtn(null);fadeTo(1,400,()=>{parkSitzBlick(k,false);k.sitzM.visible=false;k.lau.visible=k.sh.visible=true;PP.x=SITZ_X-3.4;PP.z=SITZ_LZ;PP.y=.75;k.cx=PP.x;k.cz=PP.z;k.sitz=null;k.lock=false;parkMusik();fadeTo(0,600)})}
+function parkAufstehen(k){showBtn(null);fadeTo(1,400,()=>{parkSitzBlick(k,false);k.sitzM.visible=false;k.lau.visible=k.sh.visible=true;PP.x=SITZ_X-3.4;PP.z=SITZ_LZ;PP.y=.75;k.cx=PP.x;k.cz=PP.z;k.sitz=null;k.lock=false;steuerrad(true);parkMusik();fadeTo(0,600)})}
 // ===== Story-Ende auf der Bank: Burritos, Credits als Spiegelung im Wasser, Errungenschaft =====
 const BURRITO_SATZ="„Hier, ich habe dir Burritos gemacht.“",LECKER_SATZ="„Boah sind die lecker.“";
 /* Zeiten in s ab dem Blick auf den See; ABSTAND: so weit sitzt Moritz anfangs weg */
@@ -416,14 +418,16 @@ function herzBild(k,a,t){let c=k.herz;if(!a){if(c)c.style.display="none";return}
 /* Schrift im Wasser: im Streifen zwischen fernem Ufer und den Koepfen, scharf; darunter ein leicht welliges Spiegelbild */
 function creditsBild(k,text,a,t){let c=k.crC;if(!text){if(c)c.style.display="none";return}
  if(!c){c=k.crC=document.createElement("canvas");c.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:2";k.crQ=document.createElement("canvas");$("#wbox").appendChild(c)}
- const box=$("#wbox"),f=Math.max(1,Math.round(box.clientWidth/370)),w=Math.ceil(box.clientWidth/f),h=Math.ceil(box.clientHeight/f);
+ /* klein und weiter weg: moeglichst jeder Eintrag in einer Zeile, damit Schrift und Spiegelbild ganz aufs Wasser passen */
+ const box=$("#wbox"),mg=k.crMg||(k.crMg=document.createElement("canvas").getContext("2d"));mg.font="10px VFSPixel,monospace";
+ const f=Math.max(1,Math.min(1.5,box.clientWidth*.98/(Math.max(...CREDITS.map(s=>mg.measureText(s).width))+4))),w=Math.ceil(box.clientWidth/f),h=Math.ceil(box.clientHeight/f);
  if(c.width!==w||c.height!==h){c.width=w;c.height=h}c.style.display="block";
  const g=c.getContext("2d"),q=k.crQ,qg=q.getContext("2d");g.clearRect(0,0,w,h);qg.font="10px VFSPixel,monospace";
- const zeilen=[];let z="";text.split(" ").forEach(wort=>{const n=z?z+" "+wort:wort;if(z&&qg.measureText(n).width>w*.9){zeilen.push(z);z=wort}else z=n});zeilen.push(z);
+ const zeilen=[];let z="";text.split(" ").forEach(wort=>{const n=z?z+" "+wort:wort;if(z&&qg.measureText(n).width>w-4){zeilen.push(z);z=wort}else z=n});zeilen.push(z);
  q.width=w;q.height=zeilen.length*13+2;qg.font="10px VFSPixel,monospace";qg.textAlign="center";qg.textBaseline="top";
  zeilen.forEach((zl,i)=>{const x=Math.round(w/2),y=1+i*13;qg.fillStyle="#0d2a4a";[[-1,0],[1,0],[0,-1],[0,1],[1,1]].forEach(([dx,dy])=>qg.fillText(zl,x+dx,y+dy));qg.fillStyle="#ffffff";qg.fillText(zl,x,y)});
- const y0=Math.round(h*(zeilen.length>1?.49:.515));g.globalAlpha=a;g.drawImage(q,0,y0);
- for(let y=0;y<q.height&&y0+q.height+y<h*.68;y++){g.globalAlpha=a*.4*(1-y/q.height);g.drawImage(q,0,q.height-1-y,w,1,Math.round(Math.sin(y*.6-t*2.5)),y0+q.height+y,w,1)}
+ const y0=Math.round(h*(zeilen.length>1?.465:.49));g.globalAlpha=a;g.drawImage(q,0,y0);
+ for(let y=0;y<q.height-2;y++){g.globalAlpha=a*.45*(1-y/q.height);g.drawImage(q,0,q.height-3-y,w,1,Math.round(Math.sin(y*.6-t*2.5)),y0+q.height-2+y,w,1)}
  /* das Spiegelbild liegt hinter den beiden: an ihrer Stelle wieder freiraeumen */
  const v=new THREE.Vector3(),an=[k.sitzM.position,parkLeute.moritz.m.position].map(p=>{v.set(p.x,p.y+3.6,p.z).project(W.cam);return[(v.x+1)*w/2,(1-v.y)*h/2]});
  const x0=Math.min(an[0][0],an[1][0])-12,x1=Math.max(an[0][0],an[1][0])+12,kopf=Math.max(y0+q.height,Math.min(an[0][1],an[1][1]));g.clearRect(Math.floor(x0),Math.floor(kopf),Math.ceil(x1-x0),h-Math.floor(kopf));
@@ -673,7 +677,7 @@ async function parkMusik(){const key="musik_karlsaue",ctx="world",t=++MT;
  try{const a=actx(),buf=await sbuf(key);if(t!==MT||MODE!=="park")return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.18,a.currentTime,.9);s.connect(g);g.connect(MM);s.start();MUS={s,g,a,ctx,vol:.18}}catch(e){}}
 // Parkmusik ist leiser als die Stadtmusik: setMute (kern.txt) schaltet sonst auf .3 zurueck, hier wieder auf die Lautstaerke der Parkmusik
 {const sm=setMute;setMute=function(ctx,v,keep){sm(ctx,v,keep);if(!v&&MUS&&MUS.vol&&MUS.ctx===ctx)MUS.g.gain.setTargetAtTime(MUS.vol,MUS.a.currentTime,.02)}}
-function toPark(){MODE="park";music(false);if(!PK)initPark();PP.x=0;PP.z=PK.sp+4;PP.y=.75;PK.cx=0;PK.cz=PK.sp+4;PK.cy=.75;PK.lock=false;if(PK.sitz){if(PK.sitz.ph==='blick')parkSitzBlick(PK,false);PK.sitz=null;PK.sitzM.visible=false;PK.lau.visible=PK.sh.visible=true}if(PK.bank){PK.bank.t=-1;PK.bank.laut=0;PK.bank.vor.forEach(q=>q.gr.visible=true)}parkText(null);showBtn(null);W.cam.fov=55;W.cam.updateProjectionMatrix();
+function toPark(){MODE="park";music(false);if(!PK)initPark();PP.x=0;PP.z=PK.sp+4;PP.y=.75;PK.cx=0;PK.cz=PK.sp+4;PK.cy=.75;PK.lock=false;if(PK.sitz){if(PK.sitz.ph==='blick')parkSitzBlick(PK,false);PK.sitz=null;PK.sitzM.visible=false;PK.lau.visible=PK.sh.visible=true;steuerrad(true)}if(PK.bank){PK.bank.t=-1;PK.bank.laut=0;PK.bank.vor.forEach(q=>q.gr.visible=true)}parkText(null);showBtn(null);W.cam.fov=55;W.cam.updateProjectionMatrix();
  document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");last=performance.now();
  PK.lock=true;fadeTo(0,900);parkChat(()=>{const pt=$("#ptitle");pt.style.opacity=1;parkMusik();setTimeout(()=>pt.style.opacity=0,2800)})}
 
