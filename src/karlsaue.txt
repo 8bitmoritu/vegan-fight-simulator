@@ -344,7 +344,7 @@ function burritoBild(g,x,y){px(g,x,y+2,6,10,'#d9b27a');px(g,x+1,y,4,2,'#6d9a3a')
 function essenSprite(k,art){const c=document.createElement("canvas");c.width=24;c.height=18;const g=c.getContext("2d");
  if(art==='burrito'){burritoBild(g,9,2);px(g,8,12,8,4,'#f1c9ae')}
  else{const n=art==='dose2'?2:1;for(let i=0;i<n;i++)burritoBild(g,5+i*8,1);px(g,2,8,20,8,'rgba(150,200,235,.75)');px(g,2,8,20,1,'#e8f6ff');px(g,3,16,18,1,'#4f86b0');px(g,1,7,1,3,'#3f9a6a');px(g,22,7,1,3,'#3f9a6a')}
- outline(g,[38,30,26]);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:wTx(c),transparent:true,alphaTest:.1,depthTest:false}));m.scale.set(1.2,.9,1);m.renderOrder=9;m.visible=false;k.sc.add(m);return m}
+ outline(g,[38,30,26]);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:wTx(c),transparent:true,alphaTest:.1,depthTest:false}));m.scale.set(1.7,1.275,1);m.renderOrder=9;m.visible=false;k.sc.add(m);return m}
 function essen(k){return k.essen||(k.essen={dose2:essenSprite(k,'dose2'),dose1:essenSprite(k,'dose1'),m:essenSprite(k,'burrito'),l:essenSprite(k,'burrito')})}
 function parkEndeTick(k,s,dt){const t=s.t,cap=$("#cap"),E=essen(k);
  /* Sprechblasen */
@@ -357,8 +357,8 @@ function parkEndeTick(k,s,dt){const t=s.t,cap=$("#cap"),E=essen(k);
  const x=SITZ_X+.15,ZL=SITZ_LZ,ZM=SITZ_Z,weich=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
  const setz=(m,an,y,z)=>{m.visible=an;if(an)m.position.set(x,y,z)};
  const u=weich((t-EN.dose)/(EN.nimmt-EN.dose));
- setz(E.dose2,t>=EN.dose&&t<EN.probiert,2.5+Math.sin(u*Math.PI)*.35,ZL-.15+(ZM+.25-(ZL-.15))*u);
- setz(E.dose1,t>=EN.probiert&&t<EN.gibt,2.2,ZM+.25);
+ setz(E.dose2,t>=EN.dose&&t<EN.probiert,2.95+Math.sin(u*Math.PI)*.35,ZL-.15+(ZM+.25-(ZL-.15))*u);
+ setz(E.dose1,t>=EN.probiert&&t<EN.gibt,2.6,ZM+.25);
  /* Moritz probiert und isst */
  const beisst=(ab,phase)=>Math.sin((t-ab)*4+phase)>0?.28:0;
  setz(E.m,t>=EN.probiert,t<EN.lecker?2.5+weich((t-EN.probiert)/.6)*.5+beisst(EN.probiert,0)*.6:2.7+(t>=EN.isstL?beisst(EN.isstL,0):0),ZM-.6);
@@ -372,13 +372,13 @@ function parkEndeTick(k,s,dt){const t=s.t,cap=$("#cap"),E=essen(k);
 function creditsBild(k,text,a,t){let c=k.crC;
  if(!text){if(c)c.style.display="none";return}
  if(!c){c=k.crC=document.createElement("canvas");c.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:2";k.crT=document.createElement("canvas");$("#wbox").appendChild(c)}
- const box=$("#wbox"),f=Math.max(1,Math.floor(box.clientWidth/400)),w=Math.ceil(box.clientWidth/f),h=Math.ceil(box.clientHeight/f);
+ const box=$("#wbox"),f=Math.max(1,Math.round(box.clientWidth/370)),w=Math.ceil(box.clientWidth/f),h=Math.ceil(box.clientHeight/f);
  if(c.width!==w||c.height!==h){c.width=w;c.height=h}c.style.display="block";
  const g=c.getContext("2d"),q=k.crT,qg=q.getContext("2d");g.clearRect(0,0,w,h);qg.font="10px VFSPixel,monospace";
  const zeilen=[];let z="";text.split(" ").forEach(wort=>{const n=z?z+" "+wort:wort;if(z&&qg.measureText(n).width>w*.8){zeilen.push(z);z=wort}else z=n});zeilen.push(z);
  q.width=w;q.height=zeilen.length*14+4;qg.font="10px VFSPixel,monospace";qg.textAlign="center";qg.textBaseline="top";
  zeilen.forEach((zl,i)=>{const y=2+i*14;qg.fillStyle="#1c4a78";qg.fillText(zl,Math.round(w/2)+1,y+1);qg.fillStyle="#e6f6ff";qg.fillText(zl,Math.round(w/2),y)});
- const v=new THREE.Vector3(SITZ_X-22,0,SITZ_Z+.6).project(W.cam),mitte=Math.max(.2,Math.min(.72,.5-v.y*.5))*h,y0=Math.round(mitte-q.height/2),stark=.6+(1-a)*5;
+ const kopf=new THREE.Vector3(SITZ_X,4.1,SITZ_Z+.6).project(W.cam),y0=Math.round(Math.max(h*.2,(.5-kopf.y*.5)*h-q.height-3)),stark=.6+(1-a)*5;
  for(let y=0;y<q.height;y++){const o=Math.round(Math.sin(y*.32+t*2.2)*stark);g.globalAlpha=a*(y%5===0?.6:.92);g.drawImage(q,0,y,w,1,o,y0+y,w,1)}
  for(let y=0;y<q.height;y+=2){const o=Math.round(Math.sin(y*.4-t*3.1)*(stark+1));g.globalAlpha=a*.25*(1-y/q.height);g.drawImage(q,0,q.height-1-y,w,1,o,y0+q.height+y,w,1)}
  g.globalAlpha=1}
@@ -402,7 +402,7 @@ function parkSitzTick(k,t,dt){const s=k.sitz,w=W;s.t+=dt;
  if(s.ph==='setzen'){const u=Math.min(1,s.t/.55),e=u*u*(3-2*u);k.sitzM.material.map=u<.6?k.hocke:k.sitzV;k.sitzM.position.set(SITZ_X-.9+.75*e,.75,SITZ_LZ);if(u>=1){s.ph='sitzt';s.t=0}}
  if(s.ph==='sitzt'){k.sitzM.material.map=atem(k.sitzV,4);if(s.t>=1.5){s.ph='blende';fadeTo(1,500,()=>{if(k.sitz!==s)return;s.ph='blick';s.t=0;parkSitzBlick(k,true);fadeTo(0,900)})}}
  if(s.ph==='blick'){k.sitzM.material.map=atem(k.sitzH,4);parkEndeTick(k,s,dt)}
- if(s.ph==='blick'){const z=SITZ_Z+.6;w.cam.position.set(SITZ_X+4.4,5.5,z);w.cam.lookAt(SITZ_X-30,1.4,z)}
+ if(s.ph==='blick'){const z=SITZ_Z+.6;const u=k.endeGesehen?0:Math.max(0,Math.min(1,(s.t-EN.credits+1.4)/2.4)),h=1.25*u*u*(3-2*u);w.cam.position.set(SITZ_X+4.4,5.5+h,z);w.cam.lookAt(SITZ_X-30,1.4+h,z)}
  else{k.cx+=(PP.x-k.cx)*.12;k.cz+=(PP.z-k.cz)*.12;k.cy+=(PP.y-k.cy)*.1;w.cam.position.set(k.cx,4.4+k.cy,k.cz+8.5);w.cam.lookAt(k.cx,2.4+k.cy,k.cz-8)}
  w.cam.updateMatrixWorld();if(s.ph!=='blick')parkFrei(k,dt);parkBank(k,dt)}
 // Moritz auf der Halbinsel-Bank: doppelt aufgeloest, damit Brille und Piercings erkennbar sind.
