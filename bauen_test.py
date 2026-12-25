@@ -389,6 +389,17 @@ html=html.replace('@@SND:schreibmaschine@@',lies(R+'sounds/schreibmaschine.b64')
 html=html.replace('@@SND:klick@@',lies(R+'sounds/klick.b64').strip())
 html=html.replace('@@SND:musik_start@@',lies(R+'sounds/musik_start.b64').strip())
 import sys
+# Ton-Anzeige (nur test): erscheint ab dem Story-Screen vor der Karlsaue, fuer einen Screenshot
+DIAG=r"""<script>(function(){let box=null,an={},vor={};
+function pegel(c,art){try{const g=c.__vfsBus[art];if(!g)return "-";let a=an[art];if(!a||a.context!==c){a=an[art]=c.createAnalyser();a.fftSize=2048;g.connect(a)}const d=new Float32Array(2048);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/2048).toFixed(3)}catch(e){return "?"}}
+function zeig(){let z=["TON-ANZEIGE (Screenshot an Claude)"];try{const c=mAC;z.push("Rahmen: "+(c?c.state+" zeit "+c.currentTime.toFixed(1)+(vor.c===c&&c.currentTime===vor.t?" STEHT":"")+" rate "+c.sampleRate:"keine"));vor={c:c,t:c&&c.currentTime};
+if(c){const B=c.__vfsBus||{};z.push("Regler musik/fx: "+(B.musik?B.musik.gain.value.toFixed(2):"-")+" / "+(B.fx?B.fx.gain.value.toFixed(2):"-"));z.push("Signal musik/fx: "+pegel(c,"musik")+" / "+pegel(c,"fx"))}}catch(e){z.push("Fehler Rahmen: "+e.message)}
+try{z.push("Level: "+rahmen.contentWindow.eval('MODE+" ac="+(AC?AC.state+(AC===parent.mCtx()?" geteilt":" EIGEN/ALT"):"keine")+" MG="+(MG?MG.gain.value.toFixed(2):"-")+" MM="+(MM?MM.gain.value.toFixed(2):"-")+" musik="+!!MUS'))}catch(e){z.push("Level: "+e.message)}
+z.push(navigator.userAgent);box.textContent=z.join("\n")}
+addEventListener("message",e=>{if(box||!e.data||e.data.vfs!=="story"||e.data.id!=="karlsaue")return;box=document.createElement("div");box.id="tondiag";box.style.cssText="position:fixed;left:4px;top:4px;max-width:70%;z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.8);color:#7f7;font:11px/1.35 monospace;white-space:pre-wrap;padding:4px 6px";document.body.appendChild(box);setInterval(zeig,700)})})()</script>
+"""
+if 'spiel' not in sys.argv[1:]:
+    html=ers(html,'</body></html>',DIAG+'</body></html>')
 if 'spiel' in sys.argv[1:]:   # Spielerfassung fuer main: dasselbe Spiel ohne das Test-Sprungmenue
     html=ers(html,' (Testfassung mit Menü)</title>','</title>')
     html=ers(html,'</style><script>try{document.fonts','#mbtn{display:none!important}\n</style><script>try{document.fonts')
