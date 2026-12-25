@@ -346,4 +346,5 @@ drehPruefen();
  hgate.classList.add("weg");setTimeout(()=>{hgate.remove();GATE=0;if(home.classList.contains("auf")&&!mSrc)musikAn()},950)};["click","touchend","keydown"].forEach(v=>addEventListener(v,gg,true))}
 zeigeHome();
 </script>
+<script>{const k=document.createElement("button");k.type="button";k.textContent="Zur Bahn (Test)";k.style.cssText="position:absolute;left:8px;top:8px;z-index:50;font:bold 14px VFSPixel,monospace;padding:8px 12px;background:#1f2a24;color:#eef0e8;border:2px solid #eef0e8";k.onclick=()=>{if(modus==="gehe")return;modus="story";oeffne(7,false,true)};home.appendChild(k)}</script>
 </body></html>
