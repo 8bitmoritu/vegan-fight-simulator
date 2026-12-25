@@ -404,4 +404,6 @@ if 'spiel' in sys.argv[1:]:   # Spielerfassung fuer main: dasselbe Spiel ohne da
     html=ers(html,' (Testfassung mit Menü)</title>','</title>')
     html=ers(html,'</style><script>try{document.fonts','#mbtn{display:none!important}\n</style><script>try{document.fonts')
     html=ers(html,'function umschalten(){const auf=menue.classList.toggle("auf");if(!auf&&rahmen)rahmen.focus()}','function umschalten(){}')
+if 'bahnsprung' in sys.argv[1:]:   # vorübergehend zum Testen: Knopf im Startbildschirm, ab der Bahn wie im Story Mode
+    html=ers(html,'</body></html>','<script>{const k=document.createElement("button");k.type="button";k.textContent="Zur Bahn (Test)";k.style.cssText="position:absolute;left:8px;top:8px;z-index:50;font:bold 14px VFSPixel,monospace;padding:8px 12px;background:#1f2a24;color:#eef0e8;border:2px solid #eef0e8";k.onclick=()=>{if(modus==="gehe")return;modus="story";oeffne(7,false,true)};home.appendChild(k)}</script>\n</body></html>')
 schreib('/home/claude/neu/index_test.html',html)
