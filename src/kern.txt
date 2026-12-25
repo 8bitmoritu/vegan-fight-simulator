@@ -184,8 +184,8 @@ const SND={laura_reden:"@@SND:laura_reden@@",musik_stadt:"@@SND:musik_stadt@@",h
 const MUTES={world:false,battle:false};try{MUTES.world=localStorage.getItem("laura-mute-world")==="1";MUTES.battle=localStorage.getItem("laura-mute-battle")==="1"}catch(e){}
 let AC=null,MG=null,MM=null,CUR=null,VT=0;const SB={};
 /* In der Story-Kette nutzen die Level den schon freigeschalteten Ton der Startseite mit; sonst eigener Ton (dann braucht es ein Tippen) */
-function geteilterTon(){try{if(!window.VFS_KETTE||!window.parent||window.parent===window||!window.parent.mCtx)return null;const a=window.parent.mCtx();return a.state==="running"?a:null}catch(e){return null}}
-function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext,P=geteilterTon();if(P){AC=P;try{window.parent.fremdReg(()=>{try{MG.gain.setTargetAtTime(0,AC.currentTime,.15);MM.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>{try{MG.disconnect();MM.disconnect()}catch(e){}},700)}catch(e){}})}catch(e){}}else AC=new C();MG=AC.createGain();MG.gain.value=1;MG.connect(AC.destination);/* MM: nur Musik (eigener Lautstaerkeregler im Startbildschirm), MG: Geraeusche */MM=AC.createGain();MM.__vfsMusik=1;MM.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
+function geteilterTon(){try{if(!(window.VFS_KETTE||window.VFS_TON)||!window.parent||window.parent===window||!window.parent.mCtx)return null;const a=window.parent.mCtx();return window.VFS_TON||a.state==="running"?a:null}catch(e){return null}}
+function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext,P=geteilterTon();if(P){AC=P;try{window.parent.fremdReg(()=>{try{const PW=window.parent;try{music(false);voiceStop();lauraStop();bahnTonAus()}catch(e){}MG.gain.setTargetAtTime(0,AC.currentTime,.15);MM.gain.setTargetAtTime(0,AC.currentTime,.15);PW.setTimeout(()=>{try{MG.disconnect();MM.disconnect()}catch(e){}},700)}catch(e){}})}catch(e){}}else AC=new C();MG=AC.createGain();MG.gain.value=1;MG.connect(AC.destination);/* MM: nur Musik (eigener Lautstaerkeregler im Startbildschirm), MG: Geraeusche */MM=AC.createGain();MM.__vfsMusik=1;MM.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
 function sbuf(k){if(!SB[k]){const b=atob(SND[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);SB[k]=new Promise((ok,no)=>{const p=actx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return SB[k]}
 function voiceStop(){VT++;if(CUR){try{CUR.stop()}catch(e){}CUR=null}}
 /* TONENDE: wann der zuletzt gestartete Ton ausklingt; luft() wartet das ab, plus eine Atempause */
@@ -425,7 +425,7 @@ function starteSpiel(){try{if(H0!==undefined||typeof THREE==="undefined")showBat
   o.firstChild.style.opacity="0";
   setTimeout(()=>{const f=$("#fade");f.style.transition="none";f.style.opacity="1";void f.offsetWidth;o.remove();starteSpiel();
    if($("#world").style.display!=="block")f.style.opacity="0";else if(f.style.opacity==="1")setTimeout(()=>fadeTo(0,700),60)},450)};
- document.body.appendChild(o);if(geteilterTon()){o.firstChild.style.visibility="hidden";void o.offsetWidth;go({type:"auto"})}else ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}
+ document.body.appendChild(o);if(window.VFS_KETTE&&geteilterTon()){o.firstChild.style.visibility="hidden";void o.offsetWidth;go({type:"auto"})}else ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}
 </script>
 </body>
 </html>

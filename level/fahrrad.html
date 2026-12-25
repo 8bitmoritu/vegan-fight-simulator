@@ -18,7 +18,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 #start{position:absolute;inset:0;z-index:2;cursor:pointer;font-size:clamp(8px,2.4cqw,17px);line-height:1.25;text-align:center;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
 #start div{position:absolute;box-sizing:border-box}
 #start .t{background:rgba(0,0,0,.75);border:2px solid #eef0e8;padding:.4em .5em}
-#los{left:0;right:0;top:52%;font-size:1.9em;white-space:nowrap;color:#ffd54a;animation:blink 1s steps(1) infinite}
+#start #erkl{left:22.5%;width:55%;bottom:2.5%;font-size:1.08em;line-height:1.35;border-color:#ffd54a;border-width:3px}
+#erkl span{display:flex;align-items:center;justify-content:center;gap:.6em;margin-top:.35em;text-align:left;color:#ffd54a}
+#erkl svg{width:5.2em;flex:none}
+#los{left:0;right:0;top:47%;font-size:1.9em;white-space:nowrap;color:#ffd54a;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:.15}}
 #start .t::after{position:absolute;left:0;right:0;color:#ffd54a;font-size:1.3em;animation:wipp .6s ease-in-out infinite alternate}
 .oben::after{content:"▲";bottom:100%}.unten::after{content:"▼";top:100%}
@@ -101,11 +104,10 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <div>Halte das Handy so, wie du beim Fahren spielst: gerade, wie eine Wasserwaage. Halte die Blase 3 Sekunden lang in der Mitte.</div>
 <div id="kalH">Warte auf den Bewegungssensor ...</div><button type="button" id="kalSkip2" class="sk">Weiter ohne Lenkung</button></div></div>
 <div id="start" role="button" tabindex="0" aria-label="Spiel starten">
-<div class="t oben" style="left:33%;width:34%;top:19%">Im richtigen Rhythmus treten, um Punkte zu sammeln</div>
+<div class="t oben" style="left:1%;width:29%;top:19%">Ein guter Rhythmus gibt gute Punkte. Streng dich an!</div>
 <div class="t oben" style="right:1%;width:29%;top:19%">Du musst mind. 15 km/h fahren, sonst kommst du zu spät!</div>
 <div id="los">Los geht's!</div>
-<div class="t" style="left:38.5%;width:23%;bottom:25%">Handy neigen zum Lenken</div>
-<div class="t unten" style="right:1%;width:31%;bottom:40%">Abwechselnd treten, um schneller zu fahren</div>
+<div class="t" id="erkl">Drücke die beiden Pedale links und rechts abwechselnd. Orientiere dich am Rhythmus der Musik!<span>Zum Lenken musst du das Handy neigen.<svg viewBox="0 0 34 22" aria-label="Handy nach links und rechts neigen" shape-rendering="crispEdges"><path d="M5 8C10 0 24 0 29 8" fill="none" stroke="#ffd54a" stroke-width="2" shape-rendering="auto"/><path d="M2 4l1 9 8-3z M32 4l-1 9-8-3z" fill="#ffd54a"/><rect x="9" y="11" width="16" height="10" fill="#eef0e8"/><rect x="11" y="13" width="10" height="6" fill="#4ab0e8"/><rect x="22" y="15" width="2" height="2" fill="#15161a"/></svg></span></div>
 </div>
 <div class="p" id="tr"><button data-t="L">L</button><button data-t="R">R</button></div></div>
 <p>Abwechselnd L und R im Takt treten. Handy neigen lenkt stufenlos. Über die Schienen nur dort, wo sie die Spur wechseln!<br>Tastatur: A / D treten, ← / → lenken (nur am Computer)</p>
@@ -255,8 +257,8 @@ traumEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation(
 const RAD_OBEN="@@SND:rad_oben@@",RAD_UNTEN="@@SND:rad_unten@@",RAD_GLITZER="@@SND:rad_glitzer@@",RAD_KNALL="@@SND:rad_knall@@",RAD_BAHN="@@SND:rad_bahn@@",CH_AN="@@SND:handy_an@@",CH_SENDEN="@@SND:senden@@",CH_TIPP="@@SND:tippen_hell@@",RAD_SCHLOSS="@@SND:rad_schloss@@";
 const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0,vol=.6,uStart=0,laeuft=0,aus=0,gO=null,gU=null,gG=null,sO=null,sU=null,sG=null,untenOffen=0,pause=0;
  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
- function ctx(){if(a)return a;try{const P=(window.VFS_KETTE&&window.parent!==window&&window.parent.mCtx)?window.parent:null;
-  if(P){const c=P.mCtx();if(c.state==="running"){a=c;teil=P;return a}}a=new(window.AudioContext||window.webkitAudioContext)()}catch(e){a=null}return a}
+ function ctx(){if(a)return a;try{const P=((window.VFS_KETTE||window.VFS_TON)&&window.parent!==window&&window.parent.mCtx)?window.parent:null;
+  if(P){const c=P.mCtx();if(window.VFS_TON||c.state==="running"){a=c;teil=P;return a}}a=new(window.AudioContext||window.webkitAudioContext)()}catch(e){a=null}return a}
  function dec(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Promise((ok,nok)=>{const p=a.decodeAudioData(u.buffer,ok,nok);if(p&&p.catch)p.catch(nok)})}
  const dk=s=>{try{return dec(s).catch(()=>null)}catch(e){return Promise.resolve(null)}};
  function laden(){if(bereit)return bereit;if(!ctx())return bereit=Promise.resolve(false);return bereit=Promise.resolve().then(()=>Promise.all([dec(RAD_OBEN),dec(RAD_UNTEN),dec(RAD_GLITZER),dec(RAD_KNALL),dk(RAD_BAHN),dk(CH_AN),dk(CH_SENDEN),dk(CH_TIPP),dk(RAD_SCHLOSS)])).then(b=>{buf=b;return true},()=>false)}
@@ -310,7 +312,7 @@ const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0
 /* Eroeffnung "VOR EINEM JAHR" beginnt erst, wenn der Ton bereit ist: Story = sofort, Menue = nach "Bitte tippen" */
 function startJahr(){if(startJahr.ok)return;startJahr.ok=1;document.body.classList.add("ton");if(window.VFS_HASH==="#fertig"){setTimeout(fertigStart,0);return}jahrUhr=setTimeout(jahrVorbei,6000)}
 {Ton.laden();
- if(Ton.ctx()&&Ton.geteilt){Promise.race([Ton.laden(),new Promise(r=>setTimeout(r,2000))]).then(()=>{Ton.start();startJahr()})}
+ if(Ton.ctx()&&Ton.geteilt&&window.VFS_KETTE){Promise.race([Ton.laden(),new Promise(r=>setTimeout(r,2000))]).then(()=>{Ton.start();startJahr()})}
  else if(!Ton.ctx()){startJahr()}
  else{const st=document.createElement("style");st.textContent="@keyframes bitteT{from{opacity:.35}to{opacity:1}}";document.head.appendChild(st);
   const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px VFSPixel,\"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
@@ -652,6 +654,23 @@ function endeBild(){const[sx,sy,s]=P(S.x,0,0),h=1.75*s,w=h*3/4,t=S.ende,n=((Math
   return}
  const handy=t>E_HANDY-.7;bild(STEHT[handy?1:0],mx);
  if(handy){handyPunkt.x=mx+w*(34.5-24)/48;handyPunkt.y=sy-h*(62-23)/64}}
+/* Schlussbild: Strahlen, Konfetti, Pokal, huepfende Buchstaben; "Tippen" blinkt */
+function siegBild(u){const R=(x,y,w,h,f)=>re(Math.round(x),Math.round(y),w,h,f),bunt=["#ffd54a","#ff5a7a","#7dff7a","#5ac8ff","#c88aff","#ff9a3c"];
+ R(0,0,W,H,"rgba(16,10,40,.95)");
+ g.fillStyle="rgba(255,213,74,.10)";for(let i=0;i<12;i++){const w0=u*.35+i*Math.PI/6;g.beginPath();g.moveTo(W/2,62);g.lineTo(W/2+Math.cos(w0)*260,62+Math.sin(w0)*260);g.lineTo(W/2+Math.cos(w0+.24)*260,62+Math.sin(w0+.24)*260);g.fill()}
+ for(let i=0;i<70;i++){const x=(i*47+13)%W+Math.sin(u*2+i)*6,y=(i*29+u*(26+(i%5)*9))%(H+10)-5,q=Math.floor(u*6+i)%2;R(x,y,q?4:2,q?2:4,bunt[i%6])}
+ [[34,40],[286,34],[52,112],[268,108],[24,168],[298,164]].forEach(([x,y],i)=>{const k=Math.round(2+Math.sin(u*5+i*1.9)*2);if(k>0){R(x-k,y,2*k+1,1,"#fff6c8");R(x,y-k,1,2*k+1,"#fff6c8")}});
+ /* Pokal */
+ const px0=W/2,gold="#ffd54a",dunkel="#a86a00";R(px0-12,10,24,4,"#fff3a8");R(px0-11,14,22,9,gold);R(px0-8,23,16,4,gold);R(px0-3,27,6,5,dunkel);R(px0-9,32,18,4,gold);R(px0-9,36,18,2,dunkel);
+ for(const s of[-1,1]){R(px0+(s<0?-18:12),15,6,2,gold);R(px0+(s<0?-18:16),15,2,8,gold);R(px0+(s<0?-18:10),22,8,2,gold)}
+ R(px0-7,15,2,7,"#fff");
+ /* Banner und Schriftzug */
+ R(28,50,264,38,"#b81e4a");R(28,50,264,2,"#ff7a9a");R(28,86,264,2,"#6a0c28");R(16,58,12,30,"#8a1436");R(292,58,12,30,"#8a1436");
+ const wort="GESCHAFFT!";g.font="bold 40px VFSPixel,Courier New,monospace";const breit=g.measureText(wort).width;let x=W/2-breit/2;
+ [...wort].forEach((c,i)=>{const b=g.measureText(c).width;g.font="bold 40px VFSPixel,Courier New,monospace";txt(c,x+b/2,69-Math.max(0,Math.sin(u*6-i*.6))*5,36,bunt[[0,2,3,5][i%4]]);x+=b});
+ txt(S.punkte+" Punkte",W/2,110,20,"#ffd54a");txt("Zeit: "+S.zeit.toFixed(1)+" s",W/2,132,12,"#fff");
+ txt("Stark gefahren, Moritz!",W/2,149,12,"#7dff7a");
+ if(Math.floor(u*1.8)%2===0)txt("Tippen für neuen Versuch",W/2,176,12,"#fff")}
 /* Chat mit Laura auf dem Handybildschirm */
 function chat(){const t=S.ende,R=(x,y,w,h,f)=>re(x,y,w,h,f),x=96,w=128;
  R(0,0,W,H,"#101218");R(x-8,2,w+16,196,"#05060a");R(x-6,4,w+12,192,"#2a2d36");R(x,8,w,184,"#ece5dc");R(x+44,4,40,5,"#05060a");
@@ -664,7 +683,7 @@ function chat(){const t=S.ende,R=(x,y,w,h,f)=>re(x,y,w,h,f),x=96,w=128;
  if(!weg){g.fillText(getippt,x+7,180);if(Math.floor(t*3)%2)R(x+7+g.measureText(getippt).width,175,1,10,"#222")}
  g.fillStyle=getippt&&!weg?"#1f9c6a":"#8a948f";g.beginPath();g.arc(x+115,180,9,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.moveTo(x+111,175);g.lineTo(x+121,180);g.lineTo(x+111,185);g.fill();
  if(weg){const y=142+Math.max(0,1-(t-E_SENDEN)*5)*20;R(x+14,y,110,22,"#c9f2b8");R(x+120,y+18,7,4,"#c9f2b8");g.font="bold 10px VFSPixel,Courier New,monospace";g.fillStyle="#1a2a14";g.fillText(NACHRICHT,x+18,y+9);g.fillStyle="#2a8ad8";g.fillText("✓✓",x+106,y+17)}
- if(t>E_FERTIG){R(0,0,W,H,"rgba(0,0,0,.7)");txt("GESCHAFFT!",W/2,70,26,"#7dff7a");txt(S.punkte+" Punkte",W/2,102,15,"#ffd54a");txt(S.zeit.toFixed(1)+" s",W/2,122,12,"#fff");txt("Tippen für neuen Versuch",W/2,150,11,"#fff")}}
+ if(t>E_FERTIG)siegBild(t-E_FERTIG)}
 function endeUeber(){const t=S.ende;
  if(t<E_ZOOM+.3){if(t<E_ROLL+.4)txt("GESCHAFFT!",W/2,58,22+Math.sin(t*10)*2,"#7dff7a");
   const a=(t-E_ZOOM+.3)/.6;if(a>0){g.globalAlpha=Math.min(1,a);chat();g.globalAlpha=1}}else chat()}

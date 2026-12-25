@@ -166,7 +166,7 @@ function bahnTon(w,dt){const a=btBereit();if(!a||!(dt>0))return;const t=a.curren
   let s=BT.s.get(tr);if(g<.03){if(s){s.still=(s.still||0)+dt;s.gn.gain.setTargetAtTime(0,t,.07);if(s.still>1.5){btWeg(s,a);BT.s.delete(tr)}}return}
   if(!s){s=bahnKette(a,BT.buf,BT.out);BT.s.set(tr,s)}s.still=0;
   s.q.playbackRate.setTargetAtTime(btK(.7,1.45,(BT.CS+BT.vx*ux+BT.vz*uz)/(BT.CS+tr.vs*uz)),t,.03);
-  s.tp.frequency.setTargetAtTime(btK(380,2400,2600/(1+r/7)),t,.05);s.gn.gain.setTargetAtTime(g,t,.07);if(s.pn)s.pn.pan.setTargetAtTime(btK(-.7,.7,dx/6),t,.1)});
+  s.tp.frequency.setTargetAtTime(btK(380,2400,2600/(1+r/7)),t,.05);s.gn.gain.setTargetAtTime(g*.65,t,.07)/* Bahnen auf der Strasse 35 % leiser */;if(s.pn)s.pn.pan.setTargetAtTime(btK(-.7,.7,dx/6),t,.1)});
  clearTimeout(BT.uhr);BT.uhr=setTimeout(bahnTonAus,600)}
 function tick(t){raf=requestAnimationFrame(tick);try{tick0(t)}catch(e){showErr(e)}}
 /* Koenigsstrasse fuellt das ganze Fenster (wie der Startbildschirm): Bild in Fenster-Seitenverhaeltnis, Musik-Knopf im Bild. Auch in der Karlsaue. In der Tram wieder 320x200 (8:5). */

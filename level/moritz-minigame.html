@@ -30,7 +30,7 @@ const Ton=(()=>{let a=null,mg=null,cd=0;const B={};
  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
  function buf(k){if(!B[k])B[k]=new Promise((ok,no)=>{try{const t=atob(SND[k]),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);const q=a.decodeAudioData(u.buffer,ok,no);if(q&&q.catch)q.catch(no)}catch(e){no(e)}}).catch(()=>null);return B[k]}
  /* erst nach dem ersten Tippen/Wischen/Tastendruck (Browser erlauben vorher keinen Ton) */
- function frei(){try{if(!a){a=new(window.AudioContext||window.webkitAudioContext)();mg=a.createGain();mg.gain.value=1;mg.connect(a.destination);Object.keys(SND).forEach(buf)}if(a.state==="suspended")a.resume()}catch(e){a=null}}
+ function frei(){try{if(!a){const P=window.VFS_TON&&parent!==window&&parent.mCtx?parent:null;a=P?P.mCtx():new(window.AudioContext||window.webkitAudioContext)();mg=a.createGain();mg.gain.value=1;mg.connect(a.destination);if(P&&P.fremdReg)P.fremdReg(()=>{try{mg.disconnect()}catch(e){}});Object.keys(SND).forEach(buf)}if(a.state==="suspended")a.resume()}catch(e){a=null}}
  async function spiel(k,v,rate,pan){try{if(!a)return;const b=await buf(k);if(!b)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=v;s.connect(g);let n=g;
   if(pan&&a.createStereoPanner){const q=a.createStereoPanner();q.pan.value=pan;g.connect(q);n=q}n.connect(mg);s.start()}catch(e){}}
  /* Lauras Redesound: Dauer nach der Textlaenge, laenger als die Aufnahme: geloopt; verschwindet die Blase, verstummt er */

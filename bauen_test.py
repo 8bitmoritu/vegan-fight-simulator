@@ -283,7 +283,7 @@ home.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button"
 /* Story Mode: Startseite blendet aus (Bild und Musik), danach blendet das Klassenzimmer noch langsamer ein */
 document.getElementById("hstory").onclick=()=>{if(modus==="gehe")return;modus="gehe";const f=document.getElementById("hfade");f.style.transition="opacity .9s ease";f.style.pointerEvents="auto";f.style.opacity="1";
  try{if(mAC&&mSrc)mGain.gain.setTargetAtTime(0,mAC.currentTime,.3)}catch(x){}
- setTimeout(()=>{modus="story";storyZeige("prolog").then(ok=>{if(ok)oeffne(0,true,true)})},1000)};
+ setTimeout(()=>{modus="story";storyZeige("prolog").then(ok=>{if(ok)oeffne(0,true,true)})},4000)};
 hmbtn.onclick=()=>{if(storyFertig()){hmini.classList.add("auf")}else{hhinweis.textContent="Spiel zuerst die Story durch, dann geht es hier weiter.";clearTimeout(hhT);hhT=setTimeout(()=>hhinweis.textContent="",3500)}};
 document.getElementById("hzurueck").onclick=()=>hmini.classList.remove("auf");
 document.getElementById("hfahrrad").onclick=()=>{modus="mini";oeffne(1)};
@@ -326,9 +326,11 @@ function storyAus(){const S=ST;if(!S)return;ST=null;S.T.forEach(clearTimeout);re
 function storyAbbruch(){const S=ST;if(!S)return;ST=null;S.T.forEach(clearTimeout);removeEventListener("keydown",S.kd);S.el.remove();S.ok(false)}
 const menue=document.getElementById("menue");
 let KETTE=false;
-function quelle(e){let q=LEVEL[e[3]];if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_STORY=1;window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");if(e[3]===1)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
-function oeffne(i,ein,kette){document.getElementById("hzur").style.display=modus==="mini"?"block":"none";if(ST&&!ST.fertig)storyAbbruch();KETTE=!!kette;musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=quelle(e);
- if(ein)n.addEventListener("load",()=>setTimeout(()=>{hf.style.transition="opacity 10s ease";hf.style.opacity="0";hf.style.pointerEvents="none"},3300));
+function quelle(e){let q=LEVEL[e[3]];
+ /* alle Level nutzen die eine Ton-Ausgabe der Startseite (mehrere eigene bringen iPhones durcheinander); VFS_KETTE ueberspringt zusaetzlich "Bitte tippen" */
+ if(mAC){try{if(mAC.state!=="running")mAC.resume()}catch(x){}if(e[3]!==0)q=q.replace("<head>","<head><script>window.VFS_TON=1<\/script>")}if(e[3]===2)q=q.replace("<head>","<head><script>window.VFS_STORY=1;window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");if(e[3]===1)q=q.replace("<head>","<head><script>window.VFS_HASH="+JSON.stringify(e[4])+";window.VFS_KETTE="+(KETTE&&!!mAC&&mAC.state==="running")+"<\/script>");return q}
+function oeffne(i,ein,kette){document.getElementById("hzur").style.display=modus==="mini"?"block":"none";if(ST&&!ST.fertig)storyAbbruch();KETTE=!!kette;musikAus();fremdStopp();const hf=document.getElementById("hfade");if(!ein){hf.style.transition="none";hf.style.opacity="0";hf.style.pointerEvents="none"}home.classList.remove("auf");nr=i;const e=EINTRAEGE[i],n=document.createElement("iframe");n.scrolling="no";n.allow="autoplay; fullscreen; accelerometer; gyroscope";n.title="Level "+(i+1)+": "+e[1];n.srcdoc=ein?quelle(e).replace("<head>","<head><script>window.VFS_EIN=1<\/script>"):quelle(e);
+ if(ein)n.addEventListener("load",()=>setTimeout(()=>{hf.style.transition="opacity 10s ease";hf.style.opacity="0";hf.style.pointerEvents="none";try{n.contentWindow.vfsEin&&n.contentWindow.vfsEin(10)}catch(x){}},3300));
  n.onload=()=>{n.focus();try{n.contentWindow.focus();n.contentWindow.addEventListener("keydown",k=>{if(k.key==="Escape")umschalten()})}catch(x){}};
  if(rahmen)rahmen.replaceWith(n);else document.body.insertBefore(n,document.getElementById("mbtn"));rahmen=n;drehPruefen();menue.classList.remove("auf");if(ST){const S=ST,weg=()=>{if(ST===S)storyAus()};n.addEventListener("load",()=>setTimeout(weg,300));setTimeout(weg,5000)}}
 function umschalten(){const auf=menue.classList.toggle("auf");if(!auf&&rahmen)rahmen.focus()}

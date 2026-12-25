@@ -45,7 +45,10 @@ spricht=false;schlaf=performance.now();await s(1000);
 for(let i=0;i<W.length;i++){if(!ok())return;W.forEach((w,j)=>w.style.display=j===i?"block":"none");if(i===2)c2.style.display="none";await s(400)}
 await s(500);if(!ok())return;N.style.transition="transform 1.6s ease-in";N.style.transform="scale(11)";await s(1700);if(!ok())return;
 run++;redet=false;c.style.display="none";c2.style.display="none"}
-document.getElementById("go").onclick=play;play();
+document.getElementById("go").onclick=play;
+/* im Story Mode (VFS_EIN) blendet der Rahmen das Bild ein: die Szene beginnt erst, wenn sie schon etwas zu sehen ist, das Rauschen kommt mit dem Bild */
+window.vfsEin=d=>{window.VFS_EINDAUER=d;if(window.vfsRausch)window.vfsRausch(d);setTimeout(play,2500)};
+if(!window.VFS_EIN)play();
 </script>
 <script>
 function passeSpiel(){const e=document.getElementById("b");e.style.transform="translate(-50%,-50%) scale("+Math.min((innerWidth-10)/e.offsetWidth,(innerHeight-10)/e.offsetHeight)+")"}
@@ -55,7 +58,9 @@ addEventListener("resize",passeSpiel);addEventListener("load",passeSpiel);passeS
 const BEAMER="@@SND:beamer@@";
 (function(){try{const P=(window.parent!==window&&window.parent.mCtx)?window.parent:null,a=P?P.mCtx():new(window.AudioContext||window.webkitAudioContext)();if(a.state!=="running")a.resume();
  const b=atob(BEAMER),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
- const ok=buf=>{const q=a.createBufferSource(),g=a.createGain();q.buffer=buf;q.loop=true;g.gain.value=0;q.connect(g);g.connect(a.destination);q.start();g.gain.setTargetAtTime(.05,a.currentTime,2.5);
+ const ok=buf=>{const q=a.createBufferSource(),g=a.createGain();q.buffer=buf;q.loop=true;g.gain.value=0;q.connect(g);g.connect(a.destination);q.start();
+  if(!window.VFS_EIN)g.gain.setTargetAtTime(.05,a.currentTime,2.5);
+  else{window.vfsRausch=d=>{const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+d*.6)};if(window.VFS_EINDAUER)window.vfsRausch(window.VFS_EINDAUER)}
   const stopp=()=>{try{g.gain.cancelScheduledValues(a.currentTime);g.gain.setTargetAtTime(0,a.currentTime,.2);setTimeout(()=>{try{q.stop()}catch(e){}},900)}catch(e){}};
   if(P&&P.fremdReg)P.fremdReg(stopp);addEventListener("pagehide",stopp)};
  const pr=a.decodeAudioData(u.buffer,ok,()=>{});if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}})();

@@ -109,6 +109,10 @@ function bahnWeiss(){let e=$("#tjahr");if(!e){e=document.createElement("div");e.
 /* Lauras Schritte im Wagen, genau beim Auftreten im Laufbild (wie in drawTram: Bild = Szenenzeit/76; nach vorn Bild 1 und 3, zur Seite Bild 0 und 2) */
 function tramSchritt(u){if(u<1800||u>=5000){TRAM.bild=-1;return}const i=Math.floor(u/76)%4;if(i===TRAM.bild)return;const alt=TRAM.bild;TRAM.bild=i;
  if(alt!==undefined&&alt!==-1&&(u<=3200?i%2===1:i%2===0))schrittTon("stein")}
+/* Tuer: mechanisches Geraeusch beim Auf- und Zugehen (Zeiten wie in drawTram: auf ab 1000, zu ab 3400) */
+SND.bahn_tuer_auf="@@SND:bahn_tuer_auf@@";SND.bahn_tuer_zu="@@SND:bahn_tuer_zu@@";
+async function tuerTon(k){try{const a=actx(),buf=await sbuf(k);if(!TRAM)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.35;s.connect(g);g.connect(MG);s.start()}catch(e){}}
+function tramTuer(u){if(u>=1000&&!TRAM.tAuf){TRAM.tAuf=1;tuerTon("bahn_tuer_auf")}if(u>=3400&&!TRAM.tZu){TRAM.tZu=1;tuerTon("bahn_tuer_zu")}}
 function tramRollen(ms){tramSchritt(ms*.65);const a=btBereit();if(!a)return;const u=ms*.65,v=u<4000?0:u<6500?(u-4000)/2500:1,kopf=u<6000?0:u<6600?(u-6000)/600:1,t=a.currentTime;
  if(v<=0)return;if(!BT.fahrt)BT.fahrt=bahnKette(a,BT.buf,BT.out);const s=BT.fahrt;
  s.q.playbackRate.setTargetAtTime(.8+.2*v,t,.1);s.tp.frequency.setTargetAtTime(900-480*kopf,t,.2);s.gn.gain.setTargetAtTime(v*(1-.4*kopf),t,.15)}
@@ -118,10 +122,11 @@ function bahnGroesse(){const s=$("#tramscene"),cw=s.clientWidth,ch=s.clientHeigh
  if(tc.width!==tw){tc.width=tw}$("#tz").style.transformOrigin=(((tw-320)/2+.757*320)/tw*100)+"% 23.8%"}
 function tramLoop(t){if(!TRAM){bahnTonAus();return}bahnGroesse();const ms=t-TRAM.t0;zeichneBahn(ms);
  if(ms>=18400){const p=Math.min(1,(ms-18400)/1600);$("#tz").style.transform="scale("+(1+10*p*p)+")"}  /* Zoom in die Wolke: 1,6 s wie im Klassenzimmer */
- if(!TRAM.still)try{tramRollen(ms)}catch(e){}requestAnimationFrame(tramLoop)}
+ if(!TRAM.still)try{tramTuer(ms*.65);tramRollen(ms)}catch(e){}requestAnimationFrame(tramLoop)}
 function startTram(){MODE="tram";music(false);showBtn(null);document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");
  const ts=$("#tramscene"),tz=$("#tz");ts.style.display="block";tz.style.transition="none";tz.style.transform="scale(1)";bahnGroesse();$("#tbub").style.display="none";$("#cloud").style.display="none";bahnWeiss().style.display="none";
- TRAM={t0:performance.now(),T:[],geh:bahnGang(),imgs:[person(7),person(19),person(31)]};const at=(ms,f)=>TRAM.T.push(setTimeout(f,ms));
+ TRAM={t0:performance.now(),T:[],geh:bahnGang(),imgs:[person(7),person(19),person(31)]};
+ try{sbuf("bahn_tuer_auf");sbuf("bahn_tuer_zu")}catch(e){}const at=(ms,f)=>TRAM.T.push(setTimeout(f,ms));
  fadeTo(0,700);
  at(11300,bahnSprechen);
  at(14300,bahnWolke);
