@@ -117,7 +117,7 @@ function bahnGroesse(){const s=$("#tramscene"),cw=s.clientWidth,ch=s.clientHeigh
  if(!$("#tov")){const o=document.createElement("div");o.id="tov";o.style.cssText="position:absolute;top:0;left:50%;height:100%;aspect-ratio:8/5;transform:translateX(-50%);pointer-events:none";o.append($("#tbub"),$("#cloud"));$("#tz").appendChild(o)}
  if(tc.width!==tw){tc.width=tw}$("#tz").style.transformOrigin=(((tw-320)/2+.757*320)/tw*100)+"% 23.8%"}
 function tramLoop(t){if(!TRAM){bahnTonAus();return}bahnGroesse();const ms=t-TRAM.t0;zeichneBahn(ms);
- if(ms>=18400){const p=Math.min(1,(ms-18400)/8500);$("#tz").style.transform="scale("+(1+10*Math.pow(p,2.3))+")"}
+ if(ms>=18400){const p=Math.min(1,(ms-18400)/1600);$("#tz").style.transform="scale("+(1+10*p*p)+")"}  /* Zoom in die Wolke: 1,6 s wie im Klassenzimmer */
  if(!TRAM.still)try{tramRollen(ms)}catch(e){}requestAnimationFrame(tramLoop)}
 function startTram(){MODE="tram";music(false);showBtn(null);document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");
  const ts=$("#tramscene"),tz=$("#tz");ts.style.display="block";tz.style.transition="none";tz.style.transform="scale(1)";bahnGroesse();$("#tbub").style.display="none";$("#cloud").style.display="none";bahnWeiss().style.display="none";
@@ -126,7 +126,7 @@ function startTram(){MODE="tram";music(false);showBtn(null);document.querySelect
  at(11300,bahnSprechen);
  at(14300,bahnWolke);
  /* nach dem Zoom in die Wolke (weisser Schirm): erst die Story-Sequenz, dann "AUCH VOR EINEM JAHR", dann die Karlsaue */
- at(27000,()=>{TRAM.still=1;bahnTonAus();TRAM.gesehen=1;const e=bahnWeiss();e.style.color="#fff";e.style.display="flex";storyScreen("karlsaue").then(()=>{try{entsperre()}catch(x){}if(!TRAM)return;e.style.color="";e.animate([{color:"#fff"},{color:"#111"}],{duration:900});TRAM.T.push(setTimeout(endTram,3500))})});
+ at(20100,()=>{TRAM.still=1;bahnTonAus();TRAM.gesehen=1;const e=bahnWeiss();e.style.color="#fff";e.style.display="flex";storyScreen("karlsaue").then(()=>{try{entsperre()}catch(x){}if(!TRAM)return;e.style.color="";e.animate([{color:"#fff"},{color:"#111"}],{duration:900});TRAM.T.push(setTimeout(endTram,3500))})});
  requestAnimationFrame(tramLoop)}
 /* Story-Screen vor der Karlsaue: nur im Test-Rahmen (VFS_STORY gesetzt) fragt das Spiel dort den Screen an und wartet auf die Antwort; sonst geht es sofort weiter */
 function storyScreen(id){return new Promise(ok=>{if(!window.VFS_STORY||parent===window){ok();return}const h=e=>{if(e.data==="vfs-story-weiter"){removeEventListener("message",h);ok()}};addEventListener("message",h);parent.postMessage({vfs:"story",id},"*")})}

@@ -373,7 +373,7 @@ function step(dt){
   if(parkt()){S.sturz=1;S.tot=.001;S.grund="Ins parkende Auto!"}
   if(trifft()){S.tot=.001;S.sturz=1;S.grund="Von der Bahn erwischt!"}
   if(!S.tot&&S.langsam>GEDULD){S.tot=.001;S.grund="Du warst zu langsam.\nJetzt bist du zu spät zum Treffen"}
-  if(!S.tot&&S.z>=SZENE)endeStart()}}
+  if(!S.tot&&S.z>=ZIEL)endeStart()}}  /* Ende erst nach den vollen 500 m */
 /* beim Sturz faehrt eine Bahn weiter */
 function bahnSturz(dt){if(S.bahn)S.bahn.z+=BV*dt}
 /* Pixelgrafik wie in Karlsaue und Koenigsstrasse */
