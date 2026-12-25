@@ -398,8 +398,9 @@ try{z.push("Level: "+rahmen.contentWindow.eval('MODE+" ac="+(AC?AC.state+(AC===p
 z.push(navigator.userAgent);box.textContent=z.join("\n")}
 addEventListener("message",e=>{if(box||!e.data||e.data.vfs!=="story"||e.data.id!=="karlsaue")return;box=document.createElement("div");box.id="tondiag";box.style.cssText="position:fixed;left:4px;top:4px;max-width:70%;z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.8);color:#7f7;font:11px/1.35 monospace;white-space:pre-wrap;padding:4px 6px";document.body.appendChild(box);setInterval(zeig,700)})})()</script>
 """
-if 'spiel' not in sys.argv[1:]:
-    html=ers(html,'</body></html>',DIAG+'</body></html>')
+html=ers(html,'</body></html>',DIAG+'</body></html>')   # auch auf main: mit diesem Mitlesen blieb der Ton nach der Bahn da
+if 'spiel' in sys.argv[1:]:   # beim Spieler unsichtbar
+    html=ers(html,'</style><script>try{document.fonts','#tondiag{display:none!important}\n</style><script>try{document.fonts')
 if 'spiel' in sys.argv[1:]:   # Spielerfassung fuer main: dasselbe Spiel ohne das Test-Sprungmenue
     html=ers(html,' (Testfassung mit Menü)</title>','</title>')
     html=ers(html,'</style><script>try{document.fonts','#mbtn{display:none!important}\n</style><script>try{document.fonts')
