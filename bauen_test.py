@@ -317,12 +317,6 @@ let ST=null;
 const MTIPP="@@SND:schreibmaschine@@";let tBuf=null;
 function tippLade(){if(!tBuf){const b=atob(MTIPP),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);tBuf=new Promise((ok,no)=>{const p=mCtx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return tBuf}
 async function tippKlack(){try{const a=mCtx();const buf=await tippLade();if(a!==mAC||a.state!=="running")return;const q=a.createBufferSource(),g=a.createGain();q.buffer=buf;q.playbackRate.value=.92+Math.random()*.16;g.gain.value=.3;q.connect(g);g.connect(a.destination);q.start()}catch(x){}}
-/* Nach der Bahn blieb der Ton auf dem iPhone weg, obwohl die Ausgabe "laeuft" meldet. Deshalb gibt es vor der Karlsaue beim naechsten Tippen eine ganz neue Ausgabe (nur im Tippen selbst erlaubt); die Level wechseln in actx() mit */
-let tonFrisch=false;
-function tonErneuern(){if(!tonFrisch||tonAuf||!mAC)return;tonFrisch=false;const alt=mAC;mAC=null;mSrc=null;
- try{const a=mCtx();a.resume();const q=a.createBufferSource();q.buffer=a.createBuffer(1,1,22050);q.connect(a.destination);q.start(0)}catch(x){}
- try{alt.close()}catch(x){}try{rahmen.contentWindow.actx()}catch(x){}}
-["touchend","click","keydown"].forEach(ev=>addEventListener(ev,tonErneuern,true));
 function storyZeige(id,beiVoll){return new Promise(ok=>{storyAbbruch();
  const d=STORY[id]||{kapitel:"",text:""},text=d.text||"",el=document.createElement("div");el.id="story";el.tabIndex=-1;
  el.innerHTML='<div class="sk"></div><div class="sl"></div><div class="st"><span class="sv"></span><i class="sc"></i><span class="su"></span></div><div class="sw">Tippen für weiter</div>';
@@ -361,7 +355,7 @@ let gruppe="",r=null;const liste=document.getElementById("liste");
 document.getElementById("hzur").onclick=()=>zeigeHome();document.getElementById("mbtn").onclick=umschalten;document.getElementById("zu").onclick=umschalten;document.getElementById("zhome").onclick=()=>zeigeHome();
 addEventListener("keydown",e=>{if(e.key==="Escape")umschalten()});
 /* Nach Klassenzimmer und Fahrrad geht es von selbst weiter, wie im normalen Spiel */
-addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();/* Startbildschirm weich aus dem Schwarz einblenden */const f=document.getElementById("hfade");f.style.transition="none";f.style.opacity="1";void f.offsetWidth;f.style.transition="opacity 1.8s ease";f.style.opacity="0";f.style.pointerEvents="none";return}if(e.data&&e.data.vfs==="story"){const f=rahmen;if(e.data.id==="karlsaue")tonFrisch=true;storyZeige(e.data.id).then(ok=>{if(ok&&rahmen===f){try{f.contentWindow.postMessage("vfs-story-weiter","*")}catch(x){}storyAus()}});return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}const nx=WEITER[nr];if(nx===undefined)return;const sid=SCREEN_NACH[nr];if(!sid){oeffne(nx,false,true);return}storyZeige(sid,()=>{fremdStopp();if(rahmen){rahmen.remove();rahmen=null}}).then(ok=>{if(ok)oeffne(nx,false,true)})});
+addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();/* Startbildschirm weich aus dem Schwarz einblenden */const f=document.getElementById("hfade");f.style.transition="none";f.style.opacity="1";void f.offsetWidth;f.style.transition="opacity 1.8s ease";f.style.opacity="0";f.style.pointerEvents="none";return}if(e.data&&e.data.vfs==="story"){const f=rahmen;storyZeige(e.data.id).then(ok=>{if(ok&&rahmen===f){try{f.contentWindow.postMessage("vfs-story-weiter","*")}catch(x){}storyAus()}});return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}const nx=WEITER[nr];if(nx===undefined)return;const sid=SCREEN_NACH[nr];if(!sid){oeffne(nx,false,true);return}storyZeige(sid,()=>{fremdStopp();if(rahmen){rahmen.remove();rahmen=null}}).then(ok=>{if(ok)oeffne(nx,false,true)})});
 const hgate=document.getElementById("hgate");
 /* Dreh-Hinweis: falsche Haltung (nur Touchgeräte) -> Hinweis ueber allem, Spiel/Timer/Ton stehen. Moritz-Minigame = hochkant, alles andere inkl. Startbildschirm = quer. */
 const dreh=document.getElementById("dreh"),MQT=matchMedia("(pointer:coarse)"),MQH=matchMedia("(orientation:portrait)");
@@ -389,18 +383,6 @@ html=html.replace('@@SND:schreibmaschine@@',lies(R+'sounds/schreibmaschine.b64')
 html=html.replace('@@SND:klick@@',lies(R+'sounds/klick.b64').strip())
 html=html.replace('@@SND:musik_start@@',lies(R+'sounds/musik_start.b64').strip())
 import sys
-# Ton-Anzeige (nur test): erscheint ab dem Story-Screen vor der Karlsaue, fuer einen Screenshot
-DIAG=r"""<script>(function(){let box=null,an={},vor={};
-function pegel(c,art){try{const g=c.__vfsBus[art];if(!g)return "-";let a=an[art];if(!a||a.context!==c){a=an[art]=c.createAnalyser();a.fftSize=2048;g.connect(a)}const d=new Float32Array(2048);a.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,v)=>s+v*v,0)/2048).toFixed(3)}catch(e){return "?"}}
-function zeig(){let z=["TON-ANZEIGE (Screenshot an Claude)"];try{const c=mAC;z.push("Rahmen: "+(c?c.state+" zeit "+c.currentTime.toFixed(1)+(vor.c===c&&c.currentTime===vor.t?" STEHT":"")+" rate "+c.sampleRate:"keine"));vor={c:c,t:c&&c.currentTime};
-if(c){const B=c.__vfsBus||{};z.push("Regler musik/fx: "+(B.musik?B.musik.gain.value.toFixed(2):"-")+" / "+(B.fx?B.fx.gain.value.toFixed(2):"-"));z.push("Signal musik/fx: "+pegel(c,"musik")+" / "+pegel(c,"fx"))}}catch(e){z.push("Fehler Rahmen: "+e.message)}
-try{z.push("Level: "+rahmen.contentWindow.eval('MODE+" ac="+(AC?AC.state+(AC===parent.mCtx()?" geteilt":" EIGEN/ALT"):"keine")+" MG="+(MG?MG.gain.value.toFixed(2):"-")+" MM="+(MM?MM.gain.value.toFixed(2):"-")+" musik="+!!MUS'))}catch(e){z.push("Level: "+e.message)}
-z.push(navigator.userAgent);box.textContent=z.join("\n")}
-addEventListener("message",e=>{if(box||!e.data||e.data.vfs!=="story"||e.data.id!=="karlsaue")return;box=document.createElement("div");box.id="tondiag";box.style.cssText="position:fixed;left:4px;top:4px;max-width:70%;z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.8);color:#7f7;font:11px/1.35 monospace;white-space:pre-wrap;padding:4px 6px";document.body.appendChild(box);setInterval(zeig,700)})})()</script>
-"""
-html=ers(html,'</body></html>',DIAG+'</body></html>')   # auch auf main: mit diesem Mitlesen blieb der Ton nach der Bahn da
-if 'spiel' in sys.argv[1:]:   # beim Spieler unsichtbar
-    html=ers(html,'</style><script>try{document.fonts','#tondiag{display:none!important}\n</style><script>try{document.fonts')
 if 'spiel' in sys.argv[1:]:   # Spielerfassung fuer main: dasselbe Spiel ohne das Test-Sprungmenue
     html=ers(html,' (Testfassung mit Menü)</title>','</title>')
     html=ers(html,'</style><script>try{document.fonts','#mbtn{display:none!important}\n</style><script>try{document.fonts')
