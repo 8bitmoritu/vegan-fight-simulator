@@ -67,4 +67,8 @@ Stand 25.12.2026, Story-Ende (Branch `test`): Auf der Bank in der Karlsaue folge
 
 Stand 25.12.2026, Endmelodie (Branch `test`): `musik_ende` (96 s, aus Moritz' `endmelodie2.wav`, 8-Bit-Stil, mono, 11025 Hz, 4 Bit mit mitlaufender Huellkurve, damit das Ausklingen erhalten bleibt) startet mit den Credits. Die Credits laufen nach der Audio-Zeit, mit dem Songende kommt die Errungenschaft (`CR_*` in `src/karlsaue.txt`). Dialog und Gesten der Endszene etwas langsamer (`EN`).
 
+<<<<<<< Updated upstream
 Stand 25.12.2026, Feinschliff (Branch `test`): Zwischen „Story Mode“ und Prolog 3 s laenger schwarz. Klassenzimmer im Story Mode: die Szene beginnt erst 2,5 s nach Beginn der Einblendung, das Beamer-Rauschen blendet mit dem Bild ein (`vfsEin`). Fahrrad: neue Erklaerkarten am Start und neues Schlussbild (`siegBild`, „Tippen“ blinkt). Bahnen auf der Koenigsstrasse 35 % leiser. Tuer-Geraeusch in der Bahn (`bahn_tuer_auf`, `bahn_tuer_zu`, erzeugt, 8-Bit-Stil). Ton: alle Level, auch aus dem Menue gestartet, nutzen die eine Ton-Ausgabe der Startseite (`VFS_TON`), gegen den Totalausfall nach der Bahn auf dem iPhone. Neue Level bitte auch so anbinden (`geteilterTon` in `src/kern.txt`).
+=======
+Stand 25.12.2026, Endszene ueberarbeitet (Branch `test`): Sprechblasen mit fester Groesse ueber den Koepfen; zu den Credits weiche Blende auf eine Einstellung nah hinter den beiden (Koepfe/Schultern, davor der See); Credits als scharfe Schrift mit Spiegelbild; die beiden unterhalten sich (Koepfe zueinander, Blase mit drei Punkten); beim Ausklingen pulsierendes Herz (`CR_NACH`, `herzBild`).
+>>>>>>> Stashed changes

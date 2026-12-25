@@ -329,8 +329,8 @@ function parkHinsetzen(k){// auf geradem Weg vor den Sitzplatz; nur wer hinter d
   k.sitzM=m;k.sitzV=m.material.map;k.sitzH=wTx(lauraSitzt(true));k.stehL=wTx(wSpiegel(wSide(W_WINTER,-1)));k.hocke=wTx(lauraHocke());k.morH=wTx(moritzHinten())}
  k.sitzM.visible=false;k.lock=true;k.sitz={ph:'gehen',wege,t:0};showBtn(null)}
 function parkSitzBlick(k,an){const mo=parkLeute.moritz;
- if(an){k.morV=mo.basis;mo.basis=k.morH;k.sitzV_an=false;k.versteckt=k.baeume.concat(k.wald).filter(b=>b.gr&&b.x>27&&Math.hypot(b.x-SITZ_X,b.z-SITZ_Z)<19&&Math.abs(b.z-SITZ_Z)<13+(b.x>SITZ_X?5:0));k.versteckt.forEach(b=>b.gr.visible=false);W.cam.fov=92;const c=$("#cap");c.style.bottom="auto";c.style.top="12px"}
- else{mo.basis=k.morV;(k.versteckt||[]).forEach(b=>{if(b.gr)b.gr.visible=true});W.cam.fov=55;parkText(null);$("#cap").style.top=$("#cap").style.bottom="";parkEndeAus(k)}
+ if(an){k.morV=mo.basis;mo.basis=k.morH;k.sitzV_an=false;k.versteckt=k.baeume.concat(k.wald).filter(b=>b.gr&&b.x>27&&Math.hypot(b.x-SITZ_X,b.z-SITZ_Z)<19&&Math.abs(b.z-SITZ_Z)<13+(b.x>SITZ_X?5:0));k.versteckt.forEach(b=>b.gr.visible=false);W.cam.fov=92;}
+ else{mo.basis=k.morV;(k.versteckt||[]).forEach(b=>{if(b.gr)b.gr.visible=true});W.cam.fov=55;parkText(null);parkEndeAus(k)}
  W.cam.updateProjectionMatrix();["#bt","#bb"].forEach(q=>$(q).style.display=an?"block":"none")}
 function parkAufstehen(k){showBtn(null);fadeTo(1,400,()=>{parkSitzBlick(k,false);k.sitzM.visible=false;k.lau.visible=k.sh.visible=true;PP.x=SITZ_X-3.4;PP.z=SITZ_LZ;PP.y=.75;k.cx=PP.x;k.cz=PP.z;k.sitz=null;k.lock=false;parkMusik();fadeTo(0,600)})}
 // ===== Story-Ende auf der Bank: Burritos, Credits als Spiegelung im Wasser, Errungenschaft =====
@@ -339,10 +339,16 @@ const BURRITO_SATZ="„Hier, ich habe dir Burritos gemacht.“",LECKER_SATZ="„
 const EN={rutscht:7,reicht:8.6,nimmt:11,lecker:13,leckerBis:17,gibt:18,isstL:20.8,credits:25},ABSTAND=1.15;
 /* im Wasser: je Eintrag ein Bild */
 const CREDITS=["Inspired by Jörn Löwenstein","Music created by Katzenstudios","Designed by love & creativity","Shoutouts to Herbert, Friedrich Merz, Lars Dressel diesen Pissern, Saskia Writzel."];
-/* Kamera zu den Credits: gleitet ueber die beiden hinweg bis an die Spitze der Halbinsel, dann liegt der See gross davor */
-function crSicht(k){if(k.sicht)return k.sicht;const z=SITZ_Z+.6;let nah=SITZ_X;while(nah>SITZ_X-60&&!imSee(k.ep,nah,z))nah-=.25;return k.sicht={x:nah+1,y:6.5,bx:nah-29,by:.5,nah}}
+function imSee(P,x,z){let in_=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)in_=!in_}return in_}
+/* Einstellung fuer die Credits (weiche Blende): nah hinter den beiden, nur Koepfe und Schultern, davor der See */
+function crSicht(k){if(k.sicht)return k.sicht;const z=SITZ_Z+.6;let nah=SITZ_X;while(nah>SITZ_X-60&&!imSee(k.ep,nah,z))nah-=.25;const K={x:nah+1,y:6.5,bx:nah-29,by:.5,nah},cam=W.cam;cam.position.set(K.x,K.y,z);cam.lookAt(K.bx,K.by,z);cam.updateMatrixWorld();
+ /* Platz fuer die beiden: Scheitel auf CR_KOPF der Bildhoehe, CR_NAH vor der Kamera */
+ const v=new THREE.Vector3(0,1-2*CR_KOPF,.5).unproject(cam).sub(cam.position),f=-CR_NAH/v.x;K.px=K.x-CR_NAH;K.py=cam.position.y+v.y*f-3.45;return k.sicht=K}
+const CR_KOPF=.7,CR_NAH=3.8;
+function parkPaar(k,e){const K=crSicht(k),G=gesten(k),mo=parkLeute.moritz.m,m=(a,b)=>a+(b-a)*e;
+ if(k.sitzM)k.sitzM.position.set(m(SITZ_X-.15,K.px),m(.75,K.py),SITZ_LZ);mo.position.x=m(G.ort.x,K.px);mo.position.y=m(G.ort.y,K.py)}
 /* Credits laufen nach der Endmelodie: CR_VOR Kamerafahrt (leiser Anfang), dann die Eintraege gleichmaessig verteilt, CR_NACH Ausklang; Songende = Ende der Szene */
-const CR_VOR=6,CR_NACH=4,CR_EIN=3,CR_AUS=2.5,CR_PAUSE=1,CR_LAENGE=96;
+const CR_VOR=6,CR_NACH=13,CR_EIN=3,CR_AUS=2.5,CR_PAUSE=1,CR_LAENGE=96;
 /* Gesten von hinten (ohne sichtbares Essen): 'reicht' = Arm zum anderen, 'isst0/1' = aeusserer Arm am Mund */
 function lauraGeste(art){const c=lauraSitzt(true),g=c.getContext("2d"),F='#17171b',K='#3c3c46',S='#f1c9ae',O='#261e1a';
  const arm=(x,y,w,h)=>{px(g,x-1,y-1,w+2,h+2,O);px(g,x,y,w,h,F);for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if((i*7+j*13+i*j)%11<2)px(g,i,j,1,1,K)};
@@ -354,8 +360,13 @@ function moritzGeste(art){const c=moritzHinten(),g=c.getContext("2d"),G='#80848a
  if(art==='reicht'){g.clearRect(22,62,11,24);P(30,58,3,28,D);arm(14,54,18,10);arm(2,57,14,8);P(0,57,6,8,S)}
  else{const t=art==='isst1'?6:0;g.clearRect(64,62,11,24);P(63,58,3,28,D);arm(66,54,14,10);arm(74,56,9,18);arm(67,48+t,9,20-t);P(65,39+t,9,9,S)}
  return c}
-function gesten(k){const mo=parkLeute.moritz;return k.gesten||(k.gesten={L:{ruhe:k.sitzH,reicht:wTx(lauraGeste('reicht')),isst0:wTx(lauraGeste('isst0')),isst1:wTx(lauraGeste('isst1'))},
-  M:{ruhe:k.morH,reicht:wTx(moritzGeste('reicht')),isst0:wTx(moritzGeste('isst0')),isst1:wTx(moritzGeste('isst1'))},x:mo.m.position.z})}
+/* Gespraech: Kopf zum anderen gedreht (ein Streifen Gesicht wird sichtbar), 'nick' = 1 Bildpunkt tiefer */
+function lauraSchaut(nick){const q=lauraSitzt(true),c=wCv(),g=c.getContext("2d");g.drawImage(q,0,0);g.clearRect(11,3,27,21);g.drawImage(q,11,3,27,21,13,3+nick,27,21);
+ px(g,34,13+nick,3,9,'#f1c9ae');px(g,35,15+nick,1,2,'#2aa7a0');px(g,37,18+nick,1,2,'#f1c9ae');px(g,35,20+nick,2,1,'#c0605a');return c}
+function moritzSchaut(nick){const q=moritzHinten(),c=document.createElement("canvas");c.width=96;c.height=128;const g=c.getContext("2d");g.drawImage(q,0,0);g.clearRect(30,6,38,38);g.drawImage(q,30,6,38,38,26,6+nick*2,38,38);
+ px(g,31,22+nick*2,7,14,'#f0c3a4');px(g,29,28+nick*2,2,4,'#f0c3a4');px(g,33,25+nick*2,2,3,'#222');px(g,32,33+nick*2,5,2,'#a0524a');return c}
+function gesten(k){const mo=parkLeute.moritz;return k.gesten||(k.gesten={L:{ruhe:k.sitzH,reicht:wTx(lauraGeste('reicht')),isst0:wTx(lauraGeste('isst0')),isst1:wTx(lauraGeste('isst1')),schaut:wTx(lauraSchaut(0)),nick:wTx(lauraSchaut(1))},
+  M:{ruhe:k.morH,reicht:wTx(moritzGeste('reicht')),isst0:wTx(moritzGeste('isst0')),isst1:wTx(moritzGeste('isst1')),schaut:wTx(moritzSchaut(0)),nick:wTx(moritzSchaut(1))},ort:mo.m.position.clone()})}
 /* setzt die Bilder und Moritz' Platz zum Zeitpunkt t */
 function parkGesten(k,t){const G=gesten(k),mo=parkLeute.moritz,kau=(ab,v)=>'isst'+(Math.sin((t-ab)*2.8+v)>0?1:0);
  const u=Math.max(0,Math.min(1,(t-EN.rutscht)/1.6));mo.m.position.z=SITZ_Z-(k.endeGesehen?0:ABSTAND*(1-u*u*(3-2*u)));
@@ -365,50 +376,62 @@ function parkGesten(k,t){const G=gesten(k),mo=parkLeute.moritz,kau=(ab,v)=>'isst
   else if(t>=EN.nimmt&&t<EN.gibt){if(t<EN.lecker||t>=EN.leckerBis-1.4)m=kau(EN.nimmt,0)}
   else if(t>=EN.gibt&&t<EN.isstL){m='reicht';if(t>=EN.gibt+1.2)l='reicht'}
   else if(t>=EN.isstL){m=kau(EN.isstL,0);l=kau(EN.isstL,2.2)}}
+ /* waehrend der Credits unterhalten sie sich abwechselnd; beim Herz schauen sie sich an */
+ const R=k.rede;if(R){if(R.herz){l='schaut';m='schaut'}else{const nick=Math.floor(t*3.2)%2?'nick':'schaut';l=R.wer==='L'?nick:'schaut';m=R.wer==='M'?nick:'schaut'}}
  k.sitzM.material.map=atem(G.L[l],4);mo.basis=G.M[m]}
 function parkEndeTick(k,s,dt){const t=s.t,cap=$("#cap");
  /* Sprechblasen */
  const wer=t>1.3&&t<6.6?'L':t>=EN.lecker&&t<EN.leckerBis?'M':null;
- if(wer!==(s.reden||null)){s.reden=wer;parkText(wer==='L'?"Laura: "+BURRITO_SATZ:wer==='M'?"Moritz: "+LECKER_SATZ:null);if(wer==='L')lauraTon(BURRITO_SATZ,5.3);else lauraStop();if(wer==='M')moritzTon(LECKER_SATZ)}
- if(wer==='L')tippStand(cap,"Laura: "+BURRITO_SATZ,7+Math.floor((t-1.3)/.08)+1);
- if(wer==='M')tippStand(cap,"Moritz: "+LECKER_SATZ,8+Math.floor((t-EN.lecker)/.08)+1);
+ if(wer!==(s.reden||null)){s.reden=wer;const e=endeBlase(k);e.style.display=wer?"flex":"none";if(wer)e.firstChild.textContent=wer==='L'?BURRITO_SATZ:LECKER_SATZ;if(wer==='L')lauraTon(BURRITO_SATZ,5.3);else lauraStop();if(wer==='M')moritzTon(LECKER_SATZ)}
+ if(wer){const e=k.blaseEl,satz=wer==='L'?BURRITO_SATZ:LECKER_SATZ;tippStand(e.firstChild,satz,Math.floor((t-(wer==='L'?1.3:EN.lecker))/.08)+1);ueberKopf(e,wer==='L'?k.sitzM.position:parkLeute.moritz.m.position,4.1)}
  if(k.endeGesehen){parkGesten(k,t);if(t>=5.5)showBtn("Aufstehen ▸",()=>parkAufstehen(k));return}
  parkGesten(k,t);
- if(t>=EN.credits){const M=s.musik||(s.musik=parkEndeMusik(k));
+ if(t>=EN.credits){if(!s.blende){s.blende=true;fadeTo(1,700,()=>{if(k.sitz!==s)return;s.schnitt=true;fadeTo(0,900)})}
+  const M=s.musik||(s.musik=parkEndeMusik(k));
   /* Zeit laeuft mit dem Ton mit, damit Bild und Song zusammen enden (ohne Ton: Spielzeit) */
   M.c=M.a&&M.a.state==="running"?M.a.currentTime-M.ab:M.c+dt;const ende=M.dauer,je=(ende-CR_VOR-CR_NACH)/CREDITS.length,c=M.c-CR_VOR,i=Math.floor(c/je);
   if(c>=0&&i<CREDITS.length){const p=c-i*je,bis=je-CR_PAUSE;creditsBild(k,CREDITS[i],Math.max(0,Math.min(1,p/CR_EIN,(bis-p)/CR_AUS)),t)}else creditsBild(k,null);
+  const herz=M.c>=ende-CR_NACH+.5;k.rede=c>=0?{herz,wer:Math.floor(c/4.5)%2?'M':'L'}:null;
+  redeBlase(k,c>=0&&!herz&&!s.erfolg?k.rede.wer:null,t);herzBild(k,herz?Math.min(1,(M.c-(ende-CR_NACH+.5))/1.5):0,t);
   if(M.c>=ende&&!s.erfolg){s.erfolg=true;parkErfolg(k)}}}
 /* Endmelodie einmal abspielen (Regler Musik, Stummschalten wie die Parkmusik) */
 SND.musik_ende="@@SND:musik_ende@@";
 function parkEndeMusik(k){const M={c:0,dauer:CR_LAENGE,a:null,ab:0},nr=++MT;
  (async()=>{try{const a=actx(),buf=await sbuf("musik_ende");if(nr!==MT||MODE!=="park")return;const q=a.createBufferSource(),g=a.createGain();q.buffer=buf;g.gain.value=MUTES.world?0:.3;q.connect(g);g.connect(MM);
   const vor=M.c;q.start(0,Math.min(vor,buf.duration));M.dauer=buf.duration;M.a=a;M.ab=a.currentTime-vor;MUS={s:q,g,a,ctx:"world",vol:.3}}catch(e){}})();return M}
-/* Schrift flach auf dem See: eine Flaeche auf der Wasseroberflaeche im Streifen zwischen Halbinsel und Ufer, Zeilen wackeln mit den Wellen */
-function imSee(P,x,z){let in_=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)in_=!in_}return in_}
-function creditsFlaeche(k){const cam=W.cam,z=SITZ_Z+.6,H=$("#wbox").clientHeight,Bp=$("#wbox").clientWidth;
- const K=crSicht(k),nah=K.nah;cam.position.set(K.x,K.y,z);cam.lookAt(K.bx,K.by,z);cam.updateMatrixWorld();
- let fern=nah;while(fern>SITZ_X-200&&imSee(k.ep,fern,z))fern-=.5;
- const sy=x=>(.5-new THREE.Vector3(x,.06,z).project(cam).y*.5)*H,unten=H*.86,oben=Math.max(sy(fern)+4,H*.48);
- const bei=py=>{const v=new THREE.Vector3(0,1-2*py/H,.5).unproject(cam).sub(cam.position);return cam.position.x+v.x*(.06-cam.position.y)/v.y};
- /* ein Punkt der Flaeche = ein Bildpunkt des Spiels, so bleibt die Schrift scharf */
- const f=1.7*Bp/W.R.domElement.width,c=document.createElement("canvas");c.width=Math.round(Bp*.9/f);c.height=Math.max(40,Math.round((unten-oben)/f));
- /* jede Zeile der Flaeche einzeln aufs Wasser gelegt, damit die Schrift nicht gestaucht wird; nach hinten etwas schmaler */
- const N=24,geo=new THREE.PlaneGeometry(1,1,1,N),pos=geo.attributes.position,vor=new THREE.Vector3();cam.getWorldDirection(vor);
- for(let iy=0;iy<=N;iy++){const u=iy/N,py=oben+(unten-oben)*u,x=bei(py),d=(x-cam.position.x)*vor.x+(.06-cam.position.y)*vor.y,halb=Bp*.9*(.9+.1*u)/2*d*2*Math.tan(cam.fov*Math.PI/360)/H;
-  pos.setXYZ(iy*2,x,.06,z+halb);pos.setXYZ(iy*2+1,x,.06,z-halb)}
- pos.needsUpdate=true;geo.computeBoundingSphere();
- const tex=wTx(c),m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide}));
- m.renderOrder=3;k.sc.add(m);return {m,c,tex,q:document.createElement("canvas")}}
-function creditsBild(k,text,a,t){if(!text){if(k.cr)k.cr.m.visible=false;return}
- const cr=k.cr||(k.cr=creditsFlaeche(k)),{c,q}=cr,w=c.width,h=c.height,g=c.getContext("2d"),qg=q.getContext("2d");cr.m.visible=true;g.clearRect(0,0,w,h);qg.font="10px VFSPixel,monospace";
- const zeilen=[];let z="";text.split(" ").forEach(wort=>{const n=z?z+" "+wort:wort;if(z&&qg.measureText(n).width>w*.92){zeilen.push(z);z=wort}else z=n});zeilen.push(z);
- q.width=w;q.height=zeilen.length*12+2;qg.font="10px VFSPixel,monospace";qg.textAlign="center";qg.textBaseline="top";
- zeilen.forEach((zl,i)=>{const y=1+i*12;qg.fillStyle="#17406c";qg.fillText(zl,Math.round(w/2)+1,y+1);qg.fillStyle="#e6f6ff";qg.fillText(zl,Math.round(w/2),y)});
- const y0=Math.max(0,Math.round((h-q.height)*.4)),stark=.3+(1-a)*4;
- for(let y=0;y<q.height;y++){const o=Math.round(Math.sin(y*.32+t*2.2)*stark);g.globalAlpha=a*(y%5===0?.8:1);g.drawImage(q,0,y,w,1,o,y0+y,w,1)}
- for(let y=0;y<q.height&&y0+q.height+y<h;y+=2){const o=Math.round(Math.sin(y*.4-t*3.1)*(stark+1));g.globalAlpha=a*.22*(1-y/q.height);g.drawImage(q,0,q.height-1-y,w,1,o,y0+q.height+y,w,1)}
- g.globalAlpha=1;cr.tex.needsUpdate=true}
+function endeBlase(k){if(k.blaseEl)return k.blaseEl;const e=k.blaseEl=document.createElement("div");
+ e.style.cssText="position:absolute;width:230px;height:50px;box-sizing:border-box;padding:2px 6px;display:none;align-items:center;justify-content:center;text-align:center;background:#fff;color:#111;border:2px solid #111;font:14px/19px VFSPixel,monospace;-webkit-text-size-adjust:100%;text-size-adjust:100%;transform:translate(-50%,-100%);pointer-events:none;z-index:3";
+ e.appendChild(document.createElement("div"));$("#wbox").appendChild(e);return e}
+/* Blase ueber dem Kopf, bleibt ganz im Bild */
+function ueberKopf(e,p,h){const box=$("#wbox"),v=new THREE.Vector3(p.x,p.y+h,p.z).project(W.cam),B=box.clientWidth,H=box.clientHeight;
+ e.style.left=Math.max(120,Math.min(B-120,(v.x*.5+.5)*B))+"px";e.style.top=Math.max(96,(.5-v.y*.5)*H)+"px"}
+/* kleine Blase mit drei Punkten neben dem Kopf dessen, der gerade redet */
+function redeBlase(k,wer,t){let e=k.punkte;if(!wer){if(e)e.style.display="none";return}
+ if(!e){e=k.punkte=document.createElement("div");e.style.cssText="position:absolute;width:44px;height:24px;box-sizing:border-box;background:#fff;border:2px solid #111;border-radius:10px;transform:translate(-50%,-50%);pointer-events:none;z-index:3";
+  for(let i=0;i<3;i++){const d=document.createElement("i");d.style.cssText="position:absolute;width:5px;height:5px;background:#111;left:"+(9+i*9)+"px";e.appendChild(d)}$("#wbox").appendChild(e)}
+ const p=wer==='L'?k.sitzM.position:parkLeute.moritz.m.position,box=$("#wbox"),v=new THREE.Vector3(p.x,p.y+2.9,p.z+(wer==='L'?1.25:-1.25)).project(W.cam);
+ e.style.display="block";e.style.left=(v.x*.5+.5)*box.clientWidth+"px";e.style.top=(.5-v.y*.5)*box.clientHeight+"px";
+ [...e.children].forEach((d,i)=>d.style.top=(Math.floor(t*4)%3===i?5:9)+"px")}
+/* pulsierendes Pixelherz ueber beiden Koepfen */
+function herzBild(k,a,t){let c=k.herz;if(!a){if(c)c.style.display="none";return}
+ if(!c){c=k.herz=document.createElement("canvas");c.width=13;c.height=11;const g=c.getContext("2d"),Z=["..ooo...ooo..",".orrro.orrro.","orwwrrorrrrro","orwrrrrrrrrro","orrrrrrrrrrro",".orrrrrrrrro.","..orrrrrrro..","...orrrrro...","....orrro....",".....oro.....","......o......"];
+  Z.forEach((z,y)=>[...z].forEach((ch,x)=>{if(ch!=='.')px(g,x,y,1,1,{o:'#5a0f18',r:'#e8364a',w:'#ffc2ca'}[ch])}));
+  c.style.cssText="position:absolute;width:39px;height:33px;image-rendering:pixelated;pointer-events:none;z-index:3";$("#wbox").appendChild(c)}
+ const A=k.sitzM.position,B=parkLeute.moritz.m.position,box=$("#wbox"),v=new THREE.Vector3(A.x,A.y+4.25,(A.z+B.z)/2).project(W.cam),puls=1+.14*Math.max(0,Math.sin(t*4.2));
+ c.style.display="block";c.style.opacity=a;c.style.left=(v.x*.5+.5)*box.clientWidth+"px";c.style.top=(.5-v.y*.5)*box.clientHeight+"px";c.style.transform="translate(-50%,-50%) scale("+puls+")"}
+/* Schrift im Wasser: im Streifen zwischen fernem Ufer und den Koepfen, scharf; darunter ein leicht welliges Spiegelbild */
+function creditsBild(k,text,a,t){let c=k.crC;if(!text){if(c)c.style.display="none";return}
+ if(!c){c=k.crC=document.createElement("canvas");c.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:2";k.crQ=document.createElement("canvas");$("#wbox").appendChild(c)}
+ const box=$("#wbox"),f=Math.max(1,Math.round(box.clientWidth/370)),w=Math.ceil(box.clientWidth/f),h=Math.ceil(box.clientHeight/f);
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}c.style.display="block";
+ const g=c.getContext("2d"),q=k.crQ,qg=q.getContext("2d");g.clearRect(0,0,w,h);qg.font="10px VFSPixel,monospace";
+ const zeilen=[];let z="";text.split(" ").forEach(wort=>{const n=z?z+" "+wort:wort;if(z&&qg.measureText(n).width>w*.9){zeilen.push(z);z=wort}else z=n});zeilen.push(z);
+ q.width=w;q.height=zeilen.length*13+2;qg.font="10px VFSPixel,monospace";qg.textAlign="center";qg.textBaseline="top";
+ zeilen.forEach((zl,i)=>{const x=Math.round(w/2),y=1+i*13;qg.fillStyle="#0d2a4a";[[-1,0],[1,0],[0,-1],[0,1],[1,1]].forEach(([dx,dy])=>qg.fillText(zl,x+dx,y+dy));qg.fillStyle="#ffffff";qg.fillText(zl,x,y)});
+ const y0=Math.round(h*(zeilen.length>1?.49:.515));g.globalAlpha=a;g.drawImage(q,0,y0);
+ /* Spiegelbild nur bis zu den Koepfen */
+ for(let y=0;y<q.height&&y0+q.height+y<h*.68;y++){g.globalAlpha=a*.4*(1-y/q.height);g.drawImage(q,0,q.height-1-y,w,1,Math.round(Math.sin(y*.6-t*2.5)),y0+q.height+y,w,1)}
+ g.globalAlpha=1}
 function parkErfolg(k){const e=k.erfolgEl=document.createElement("div");e.tabIndex=-1;
  e.style.cssText="position:absolute;left:50%;top:10%;transform:translate(-50%,-16px);opacity:0;transition:opacity .6s,transform .6s;background:rgba(16,18,20,.92);color:#fff;border:3px solid #ffd54a;padding:12px 18px;text-align:center;font:10px/1.6 VFSPixel,monospace;z-index:6;cursor:pointer;width:max-content;max-width:86%";
  e.innerHTML='<div style="color:#ffd54a">★ Errungenschaft freigeschaltet ★</div><div style="font-size:20px">Minispiele</div><div>Du findest sie auf dem Startbildschirm.</div><div style="opacity:.6">Tippen für weiter</div>';
@@ -419,7 +442,8 @@ function parkErfolg(k){const e=k.erfolgEl=document.createElement("div");e.tabInd
   else{e.remove();k.erfolgEl=null;showBtn("Aufstehen ▸",()=>parkAufstehen(k))}};
  k.erfolgWeg=()=>{removeEventListener("keydown",weiter,true);e.remove();k.erfolgEl=null};
  e.addEventListener("click",weiter);addEventListener("keydown",weiter,true)}
-function parkEndeAus(k){parkLeute.moritz.m.position.z=SITZ_Z;if(k.cr){k.sc.remove(k.cr.m);k.cr.m.geometry.dispose();k.cr.tex.dispose();k.cr=null}if(k.erfolgEl)k.erfolgWeg()}
+function parkEndeAus(k){const mo=parkLeute.moritz.m;if(k.gesten)mo.position.copy(k.gesten.ort);mo.position.z=SITZ_Z;k.rede=null;
+ ["blaseEl","punkte","herz","crC"].forEach(n=>{if(k[n])k[n].style.display="none"});if(k.erfolgEl)k.erfolgWeg()}
 // ein Bild waehrend des Hinsetzens und Sitzens
 function parkSitzTick(k,t,dt){const s=k.sitz,w=W;s.t+=dt;
  if(s.ph==='gehen'){const [x,z]=s.wege[0],dx=x-PP.x,dz=z-PP.z,d=Math.hypot(dx,dz),v=4*dt;
@@ -429,7 +453,7 @@ function parkSitzTick(k,t,dt){const s=k.sitz,w=W;s.t+=dt;
  if(s.ph==='setzen'){const u=Math.min(1,s.t/.55),e=u*u*(3-2*u);k.sitzM.material.map=u<.6?k.hocke:k.sitzV;k.sitzM.position.set(SITZ_X-.9+.75*e,.75,SITZ_LZ);if(u>=1){s.ph='sitzt';s.t=0}}
  if(s.ph==='sitzt'){k.sitzM.material.map=atem(k.sitzV,4);if(s.t>=1.5){s.ph='blende';fadeTo(1,500,()=>{if(k.sitz!==s)return;parkMusikAus();if(!k.endeGesehen)try{sbuf("musik_ende").catch(()=>{})}catch(e){}s.ph='blick';s.t=0;parkSitzBlick(k,true);fadeTo(0,900)})}}
  if(s.ph==='blick'){parkEndeTick(k,s,dt)}
- if(s.ph==='blick'){const z=SITZ_Z+.6;const u=k.endeGesehen?0:Math.max(0,Math.min(1,(s.t-EN.credits)/CR_VOR)),e=u*u*(3-2*u),K=crSicht(k),m=(a,b)=>a+(b-a)*e;w.cam.position.set(m(SITZ_X+4.4,K.x),m(5.5,K.y),z);w.cam.lookAt(m(SITZ_X-30,K.bx),m(1.4,K.by),z)}
+ if(s.ph==='blick'){const z=SITZ_Z+.6;const u=!k.endeGesehen&&s.schnitt?1:0,e=u*u*(3-2*u),K=crSicht(k),m=(a,b)=>a+(b-a)*e;if(u>0||s.paar){s.paar=u>0;parkPaar(k,e);W.cam.updateMatrixWorld()}w.cam.position.set(m(SITZ_X+4.4,K.x),m(5.5,K.y),z);w.cam.lookAt(m(SITZ_X-30,K.bx),m(1.4,K.by),z)}
  else{k.cx+=(PP.x-k.cx)*.12;k.cz+=(PP.z-k.cz)*.12;k.cy+=(PP.y-k.cy)*.1;w.cam.position.set(k.cx,4.4+k.cy,k.cz+8.5);w.cam.lookAt(k.cx,2.4+k.cy,k.cz-8)}
  w.cam.updateMatrixWorld();if(s.ph!=='blick')parkFrei(k,dt);parkBank(k,dt)}
 // Moritz auf der Halbinsel-Bank: doppelt aufgeloest, damit Brille und Piercings erkennbar sind.
