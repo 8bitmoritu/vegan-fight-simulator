@@ -336,12 +336,13 @@ function parkAufstehen(k){showBtn(null);fadeTo(1,400,()=>{parkSitzBlick(k,false)
 // ===== Story-Ende auf der Bank: Burritos, Credits als Spiegelung im Wasser, Errungenschaft =====
 const BURRITO_SATZ="„Hier, ich habe dir Burritos gemacht.“",LECKER_SATZ="„Boah sind die lecker.“";
 /* Zeiten in s ab dem Blick auf den See; ABSTAND: so weit sitzt Moritz anfangs weg */
-const EN={rutscht:5.8,reicht:6.7,nimmt:8.3,lecker:9.4,leckerBis:12.4,gibt:12.8,isstL:14.2,credits:17},ABSTAND=1.15;
+const EN={rutscht:7,reicht:8.6,nimmt:11,lecker:13,leckerBis:17,gibt:18,isstL:20.8,credits:25},ABSTAND=1.15;
 /* im Wasser: je Eintrag ein Bild */
 const CREDITS=["Inspired by Jörn Löwenstein","Music created by Katzenstudios","Designed by love & creativity","Shoutouts to Herbert, Friedrich Merz, Lars Dressel diesen Pissern, Saskia Writzel."];
 /* Kamera zu den Credits: gleitet ueber die beiden hinweg bis an die Spitze der Halbinsel, dann liegt der See gross davor */
 function crSicht(k){if(k.sicht)return k.sicht;const z=SITZ_Z+.6;let nah=SITZ_X;while(nah>SITZ_X-60&&!imSee(k.ep,nah,z))nah-=.25;return k.sicht={x:nah+1,y:6.5,bx:nah-29,by:.5,nah}}
-const CR_EIN=1.6,CR_STEHT=3.4,CR_AUS=1.2,CR_PAUSE=.5,CR_EINS=CR_EIN+CR_STEHT+CR_AUS+CR_PAUSE;
+/* Credits laufen nach der Endmelodie: CR_VOR Kamerafahrt (leiser Anfang), dann die Eintraege gleichmaessig verteilt, CR_NACH Ausklang; Songende = Ende der Szene */
+const CR_VOR=6,CR_NACH=4,CR_EIN=3,CR_AUS=2.5,CR_PAUSE=1,CR_LAENGE=96;
 /* Gesten von hinten (ohne sichtbares Essen): 'reicht' = Arm zum anderen, 'isst0/1' = aeusserer Arm am Mund */
 function lauraGeste(art){const c=lauraSitzt(true),g=c.getContext("2d"),F='#17171b',K='#3c3c46',S='#f1c9ae',O='#261e1a';
  const arm=(x,y,w,h)=>{px(g,x-1,y-1,w+2,h+2,O);px(g,x,y,w,h,F);for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if((i*7+j*13+i*j)%11<2)px(g,i,j,1,1,K)};
@@ -356,26 +357,33 @@ function moritzGeste(art){const c=moritzHinten(),g=c.getContext("2d"),G='#80848a
 function gesten(k){const mo=parkLeute.moritz;return k.gesten||(k.gesten={L:{ruhe:k.sitzH,reicht:wTx(lauraGeste('reicht')),isst0:wTx(lauraGeste('isst0')),isst1:wTx(lauraGeste('isst1'))},
   M:{ruhe:k.morH,reicht:wTx(moritzGeste('reicht')),isst0:wTx(moritzGeste('isst0')),isst1:wTx(moritzGeste('isst1'))},x:mo.m.position.z})}
 /* setzt die Bilder und Moritz' Platz zum Zeitpunkt t */
-function parkGesten(k,t){const G=gesten(k),mo=parkLeute.moritz,kau=(ab,v)=>'isst'+(Math.sin((t-ab)*4+v)>0?1:0);
- const u=Math.max(0,Math.min(1,(t-EN.rutscht)/1));mo.m.position.z=SITZ_Z-(k.endeGesehen?0:ABSTAND*(1-u*u*(3-2*u)));
+function parkGesten(k,t){const G=gesten(k),mo=parkLeute.moritz,kau=(ab,v)=>'isst'+(Math.sin((t-ab)*2.8+v)>0?1:0);
+ const u=Math.max(0,Math.min(1,(t-EN.rutscht)/1.6));mo.m.position.z=SITZ_Z-(k.endeGesehen?0:ABSTAND*(1-u*u*(3-2*u)));
  let l='ruhe',m='ruhe';
  if(!k.endeGesehen){
-  if(t>=EN.reicht&&t<EN.nimmt){l='reicht';if(t>=EN.reicht+.6)m='reicht'}
-  else if(t>=EN.nimmt&&t<EN.gibt){if(t<EN.lecker||t>=EN.leckerBis-1)m=kau(EN.nimmt,0)}
-  else if(t>=EN.gibt&&t<EN.isstL){m='reicht';if(t>=EN.gibt+.6)l='reicht'}
+  if(t>=EN.reicht&&t<EN.nimmt){l='reicht';if(t>=EN.reicht+1)m='reicht'}
+  else if(t>=EN.nimmt&&t<EN.gibt){if(t<EN.lecker||t>=EN.leckerBis-1.4)m=kau(EN.nimmt,0)}
+  else if(t>=EN.gibt&&t<EN.isstL){m='reicht';if(t>=EN.gibt+1.2)l='reicht'}
   else if(t>=EN.isstL){m=kau(EN.isstL,0);l=kau(EN.isstL,2.2)}}
  k.sitzM.material.map=atem(G.L[l],4);mo.basis=G.M[m]}
 function parkEndeTick(k,s,dt){const t=s.t,cap=$("#cap");
  /* Sprechblasen */
- const wer=t>.9&&t<5.5?'L':t>=EN.lecker&&t<EN.leckerBis?'M':null;
- if(wer!==(s.reden||null)){s.reden=wer;parkText(wer==='L'?"Laura: "+BURRITO_SATZ:wer==='M'?"Moritz: "+LECKER_SATZ:null);if(wer==='L')lauraTon(BURRITO_SATZ,4.6);else lauraStop();if(wer==='M')moritzTon(LECKER_SATZ)}
- if(wer==='L')tippStand(cap,"Laura: "+BURRITO_SATZ,7+Math.floor((t-.9)/.08)+1);
+ const wer=t>1.3&&t<6.6?'L':t>=EN.lecker&&t<EN.leckerBis?'M':null;
+ if(wer!==(s.reden||null)){s.reden=wer;parkText(wer==='L'?"Laura: "+BURRITO_SATZ:wer==='M'?"Moritz: "+LECKER_SATZ:null);if(wer==='L')lauraTon(BURRITO_SATZ,5.3);else lauraStop();if(wer==='M')moritzTon(LECKER_SATZ)}
+ if(wer==='L')tippStand(cap,"Laura: "+BURRITO_SATZ,7+Math.floor((t-1.3)/.08)+1);
  if(wer==='M')tippStand(cap,"Moritz: "+LECKER_SATZ,8+Math.floor((t-EN.lecker)/.08)+1);
  if(k.endeGesehen){parkGesten(k,t);if(t>=5.5)showBtn("Aufstehen ▸",()=>parkAufstehen(k));return}
  parkGesten(k,t);
- if(t>=EN.credits){const c=t-EN.credits,i=Math.floor(c/CR_EINS);
-  if(i<CREDITS.length){const p=c-i*CR_EINS;creditsBild(k,CREDITS[i],Math.max(0,Math.min(1,p/CR_EIN,(CR_EIN+CR_STEHT+CR_AUS-p)/CR_AUS)),t)}
-  else{creditsBild(k,null);if(!s.erfolg){s.erfolg=true;parkErfolg(k)}}}}
+ if(t>=EN.credits){const M=s.musik||(s.musik=parkEndeMusik(k));
+  /* Zeit laeuft mit dem Ton mit, damit Bild und Song zusammen enden (ohne Ton: Spielzeit) */
+  M.c=M.a&&M.a.state==="running"?M.a.currentTime-M.ab:M.c+dt;const ende=M.dauer,je=(ende-CR_VOR-CR_NACH)/CREDITS.length,c=M.c-CR_VOR,i=Math.floor(c/je);
+  if(c>=0&&i<CREDITS.length){const p=c-i*je,bis=je-CR_PAUSE;creditsBild(k,CREDITS[i],Math.max(0,Math.min(1,p/CR_EIN,(bis-p)/CR_AUS)),t)}else creditsBild(k,null);
+  if(M.c>=ende&&!s.erfolg){s.erfolg=true;parkErfolg(k)}}}
+/* Endmelodie einmal abspielen (Regler Musik, Stummschalten wie die Parkmusik) */
+SND.musik_ende="@@SND:musik_ende@@";
+function parkEndeMusik(k){const M={c:0,dauer:CR_LAENGE,a:null,ab:0},nr=++MT;
+ (async()=>{try{const a=actx(),buf=await sbuf("musik_ende");if(nr!==MT||MODE!=="park")return;const q=a.createBufferSource(),g=a.createGain();q.buffer=buf;g.gain.value=MUTES.world?0:.3;q.connect(g);g.connect(MM);
+  const vor=M.c;q.start(0,Math.min(vor,buf.duration));M.dauer=buf.duration;M.a=a;M.ab=a.currentTime-vor;MUS={s:q,g,a,ctx:"world",vol:.3}}catch(e){}})();return M}
 /* Schrift flach auf dem See: eine Flaeche auf der Wasseroberflaeche im Streifen zwischen Halbinsel und Ufer, Zeilen wackeln mit den Wellen */
 function imSee(P,x,z){let in_=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)in_=!in_}return in_}
 function creditsFlaeche(k){const cam=W.cam,z=SITZ_Z+.6,H=$("#wbox").clientHeight,Bp=$("#wbox").clientWidth;
@@ -419,9 +427,9 @@ function parkSitzTick(k,t,dt){const s=k.sitz,w=W;s.t+=dt;
   PP.y+=(.75-PP.y)*Math.min(1,dt*14);k.lau.position.set(PP.x,PP.y,PP.z);k.sh.position.set(PP.x,PP.y+.05,PP.z)}
  if(s.ph==='drehen'&&s.t>.18){s.ph='setzen';s.t=0;k.sitzM.scale.set(2.8,3.73,1)}
  if(s.ph==='setzen'){const u=Math.min(1,s.t/.55),e=u*u*(3-2*u);k.sitzM.material.map=u<.6?k.hocke:k.sitzV;k.sitzM.position.set(SITZ_X-.9+.75*e,.75,SITZ_LZ);if(u>=1){s.ph='sitzt';s.t=0}}
- if(s.ph==='sitzt'){k.sitzM.material.map=atem(k.sitzV,4);if(s.t>=1.5){s.ph='blende';fadeTo(1,500,()=>{if(k.sitz!==s)return;parkMusikAus();/* hier kommt spaeter die neue Melodie der Endszene */s.ph='blick';s.t=0;parkSitzBlick(k,true);fadeTo(0,900)})}}
+ if(s.ph==='sitzt'){k.sitzM.material.map=atem(k.sitzV,4);if(s.t>=1.5){s.ph='blende';fadeTo(1,500,()=>{if(k.sitz!==s)return;parkMusikAus();if(!k.endeGesehen)try{sbuf("musik_ende").catch(()=>{})}catch(e){}s.ph='blick';s.t=0;parkSitzBlick(k,true);fadeTo(0,900)})}}
  if(s.ph==='blick'){parkEndeTick(k,s,dt)}
- if(s.ph==='blick'){const z=SITZ_Z+.6;const u=k.endeGesehen?0:Math.max(0,Math.min(1,(s.t-EN.credits+2)/4)),e=u*u*(3-2*u),K=crSicht(k),m=(a,b)=>a+(b-a)*e;w.cam.position.set(m(SITZ_X+4.4,K.x),m(5.5,K.y),z);w.cam.lookAt(m(SITZ_X-30,K.bx),m(1.4,K.by),z)}
+ if(s.ph==='blick'){const z=SITZ_Z+.6;const u=k.endeGesehen?0:Math.max(0,Math.min(1,(s.t-EN.credits)/CR_VOR)),e=u*u*(3-2*u),K=crSicht(k),m=(a,b)=>a+(b-a)*e;w.cam.position.set(m(SITZ_X+4.4,K.x),m(5.5,K.y),z);w.cam.lookAt(m(SITZ_X-30,K.bx),m(1.4,K.by),z)}
  else{k.cx+=(PP.x-k.cx)*.12;k.cz+=(PP.z-k.cz)*.12;k.cy+=(PP.y-k.cy)*.1;w.cam.position.set(k.cx,4.4+k.cy,k.cz+8.5);w.cam.lookAt(k.cx,2.4+k.cy,k.cz-8)}
  w.cam.updateMatrixWorld();if(s.ph!=='blick')parkFrei(k,dt);parkBank(k,dt)}
 // Moritz auf der Halbinsel-Bank: doppelt aufgeloest, damit Brille und Piercings erkennbar sind.
