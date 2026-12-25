@@ -79,3 +79,5 @@ Stand 25.12.2026, Credits weiter hinten (Branch `test`): kleinere Schrift naeher
 Stand 25.12.2026, Lars-Toene (Branch `test`): `lars_reden` (geloopt, solange Lars' Sprechblase tippt, `larsSagt` in `src/kampf3-lars.txt`), `lars_schaden_1`-`3` (zufaellig bei Schaden) und `lars_besiegt` (beim K.o. bzw. wenn er abgefuehrt wird). Aus Moritz' `.aup4`-Aufnahmen, 8-Bit-Stil, mono, 11025 Hz, 4 Bit.
 
 Spielerfassung (Branch `main`): dasselbe Spiel ohne das Test-Sprungmenue. Bauen mit `python3 bauen_test.py spiel` (sonst wie `test`). `main` wird nur auf ausdrueckliche Ansage aktualisiert.
+
+Stand 25.12.2026, Bahn und Story (Branch `test`): Laura traegt in der Bahn die Kleidung aus der Koenigsstrasse (`bahnLaura`). Story-Screens tippen mit `schreibmaschine` (erzeugt, 8-Bit-Stil, mono, 11025 Hz, 4 Bit). Gegen den fehlenden Ton nach der Bahn: ab dem Story-Screen vor der Karlsaue legt der Rahmen beim naechsten Tippen eine neue Tonausgabe an (`tonErneuern`, `tonWechsel` in `src/kern.txt`); auf dem iPhone noch nicht bestaetigt.
