@@ -85,3 +85,5 @@ Stand 25.12.2026, Bahn und Story (Branch `test`): Laura traegt in der Bahn die K
 Stand 25.12.2026 spaet: `tonErneuern`, `tonWechsel` und die Ton-Anzeige wieder entfernt (Ton auf iPhone SE 2022, Safari, weiter weg). In der Karlsaue bricht dort `outline` (`getImageData`) mit InvalidStateError ab; Verdacht: Speicher voll.
 
 Stand 25.12.2026: Speicherleck beim Atmen der stehenden Passanten behoben (`src/karlsaue.txt`); beim Blick aus der Bahn entstanden tausende Bilder. Wahrscheinliche Ursache fuer Fehler und Tonausfall auf dem iPhone, dort noch nicht bestaetigt.
+
+Stand 25.12.2026: Nach der Bahn laedt der Rahmen die Karlsaue frisch als eigenes Level (`karlsaueFrisch`), weil dem iPhone SE trotz Leck-Fix der Grafikspeicher ausging (Menschen unsichtbar, Ton weg beim Herauszoomen).
