@@ -744,7 +744,8 @@ function wBild(st,satz,x,z){const dx=x-(st.x??x),dz=z-(st.z??z),d=Math.hypot(dx,
      W.lau.position.y=0;let tex=wBild(wLauraSt,wStr,P.x,P.z);if(MODE==="street")schrittNachBild(wLauraSt,"stein");if(Object.values(wStr).some(l=>l[4]===tex))tex=atem(tex,0);W.lau.material.map=tex}
     W.en.forEach((m,k)=>{m.position.y=0;const q=m.material.userData||(m.material.userData={});q.ruhe=q.ruhe||m.material.map;m.material.map=atem(q.ruhe,k*2+1)});
     W.npcs.forEach((n,i)=>{if(!n.hop)n.m.position.y=0;
-     if(n.hop||!n.sp){const a=n.m.material,t=atem(a.map,i*1.3);if(t!==a.map)n.m.material=a.atemM||(a.atemM=new THREE.SpriteMaterial({map:t,transparent:true,alphaTest:.1}));return}
+     if(n.hop||!n.sp){/* immer vom ruhenden Bild aus atmen: sonst entsteht (z. B. beim Blick aus der Bahn) endlos Bild um Bild, bis dem iPhone der Speicher ausgeht */
+      const a=n.m.material.userData.ruhe||n.m.material,t=atem(a.map,i*1.3);if(t===a.map)n.m.material=a;else{if(!a.atemM){a.atemM=new THREE.SpriteMaterial({map:t,transparent:true,alphaTest:.1});a.atemM.userData.ruhe=a}n.m.material=a.atemM}return}
      let e=wLeute.get(n.f);if(!e){const s=wSatz(n.f.map.image,n.b.map.image,wPerson((i%12)*37+5)),mat=a=>a.map(t=>new THREE.SpriteMaterial({map:t,transparent:true,alphaTest:.1}));e={v:mat(s.v),h:mat(s.h)};wLeute.set(n.f,e)}
      const vorn=!((n.sp<0)&&performance.now()>=n.until);const bild=Math.floor(performance.now()*Math.abs(n.sp)/700+i)%4;n.m.material=e[vorn?'v':'h'][bild];passantSchritt(n,bild)})}
    else if(PK&&sc===PK.sc){if(!wPark)wPark=kopfSchnee(wSatz(PK.lauF.image,PK.lauB.image,W_WINTER));
