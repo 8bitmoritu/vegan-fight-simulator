@@ -1,5 +1,5 @@
 //@@TEIL 04
- {name:"Lars",lv:25,hp:150,pm:150,comeback:"„Kannst du dich eigentlich mal rasieren? Du siehst aus wie ein Obdachloser. Was eher eine Beleidigung gegen Obdachlose ist.“",draw:an=>lars(an),intro:"Endgegner Lars erscheint! Der Adler auf seinem Shirt flext beide Bizeps!",ko:"Lars geht in die Knie und flüstert: „Der Adler ... ist ... müde.“",foe:[
+ {name:"Lars",lv:25,hp:150,pm:150,snd:{hit:["lars_schaden_1","lars_schaden_2","lars_schaden_3"],talk:"lars_reden",ko:"lars_besiegt"},comeback:"„Kannst du dich eigentlich mal rasieren? Du siehst aus wie ein Obdachloser. Was eher eine Beleidigung gegen Obdachlose ist.“",draw:an=>lars(an),intro:"Endgegner Lars erscheint! Der Adler auf seinem Shirt flext beide Bizeps!",ko:"Lars geht in die Knie und flüstert: „Der Adler ... ist ... müde.“",foe:[
   {n:"Geschichtsrevisionismus",t:"Lars labert einfach nur Müll!",run:revis},
   {n:"Unsensibel sein",t:"Lars kann den Raum nicht lesen und hat null Feingefühl!",run:unsens},
   {n:"Adlerkette",t:"Lars' Adlerkette glitzert in der Sonne. Er denkt, er kann damit Schaden anrichten!",run:chain}]}
@@ -38,8 +38,16 @@ async function arrest(){
   if(d)$("#sEn").style.transform="translateX("+Math.round(d*360)+"%)";
   agent(c,Math.round(160-68*u+d*90),30);agent(c,Math.round(176-34*u+d*90),30)});
  $("#sEn").style.opacity=0;$("#sEn").style.transform=""}
+/* Lars' Toene; er spricht wie Dietrich: Redesound geloopt, nur solange seine Woerter entstehen */
+SND.lars_reden="@@SND:lars_reden@@";
+SND.lars_schaden_1="@@SND:lars_schaden_1@@";
+SND.lars_schaden_2="@@SND:lars_schaden_2@@";
+SND.lars_schaden_3="@@SND:lars_schaden_3@@";
+SND.lars_besiegt="@@SND:lars_besiegt@@";
+async function larsTippt(b,t){voice("lars_reden",true);await tippe(b,t);voiceStop()}
+async function larsSagt(t,ms){await blase($("#bubbleE"),t,ms,larsTippt);await sleep(500)}
 async function revis(){
- await bubbleE("„H*tler war doch eigentlich links ...“",4500);
+ await larsSagt("„H*tler war doch eigentlich links ...“",4500);
  $("#sPl").classList.add("rage");await say("Laura ist fassungslos!");await hurt(45);$("#sPl").classList.remove("rage");
  if(pl.hp>0&&Math.random()<.4){
   await say("Verfassungsschutzbeamte führen Lars wegen Relativierung des Nationalsozialismus ab!");
@@ -49,7 +57,7 @@ async function revis(){
   const e=$("#sEn");e.style.transition="none";e.style.transform="translateX(360%)";e.style.opacity=1;void e.offsetWidth;
   e.style.transition="transform .8s";e.style.transform="";await sleep(900);e.style.transition=""}}
 async function unsens(){
- await bubbleE("„Ich hab kein Bock auf ein veganes Restaurant.“",3500);
+ await larsSagt("„Ich hab kein Bock auf ein veganes Restaurant.“",3500);
  const b=$("#bubble"),old=b.textContent,satz="„Toll, jetzt kann ich schon wieder nur Pommes mit Salz essen.“";await blase(b,satz,4000,lauraSagt);b.textContent=old;await sleep(500);
  $("#sPl").classList.add("rage");await say("Laura ist sehr frustriert!");await hurt(20);$("#sPl").classList.remove("rage")}
 async function chain(){

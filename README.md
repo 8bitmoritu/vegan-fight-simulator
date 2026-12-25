@@ -75,3 +75,5 @@ Stand 25.12.2026, Menue-Knopf (Branch `test`): Statt „Musik an/aus“ gibt es 
 Stand 25.12.2026, Endszene Feinschliff (Branch `test`): Statt der Nahaufnahme (ersetzt den Stand davor) hebt sich die Kamera zu den Credits nur leicht (`CR_CAM`), das Paar bleibt sichtbar auf der Bank; das Spiegelbild spart die beiden aus. Zur Errungenschaft ein kurzes Bing (`erfolg_bing`). Die Einblendung bleibt 4,5 s stehen, dann blendet die Szene von selbst aus und der Startbildschirm blendet ein (`bauen_test.py`).
 
 Stand 25.12.2026, Credits weiter hinten (Branch `test`): kleinere Schrift naeher am anderen Ufer, je Eintrag moeglichst eine Zeile, Spiegelbild auf dem Wasser; in der Szene auf der Bank ist das Steuerrad ausgeblendet (`steuerrad()` in `src/karlsaue.txt`).
+
+Stand 25.12.2026, Lars-Toene (Branch `test`): `lars_reden` (geloopt, solange Lars' Sprechblase tippt, `larsSagt` in `src/kampf3-lars.txt`), `lars_schaden_1`-`3` (zufaellig bei Schaden) und `lars_besiegt` (beim K.o. bzw. wenn er abgefuehrt wird). Aus Moritz' `.aup4`-Aufnahmen, 8-Bit-Stil, mono, 11025 Hz, 4 Bit.
