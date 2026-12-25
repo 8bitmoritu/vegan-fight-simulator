@@ -7,18 +7,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fahrrad Minigame</title>
-<style>
-body{margin:0;background:#141816;color:#eef0e8;font:bold 15px "Courier New",monospace;display:flex;flex-direction:column;align-items:center;padding:8px;user-select:none;-webkit-user-select:none}
+<style>@font-face{font-family:VFSPixel;src:url(data:font/woff;base64,@@FONT@@) format("woff");font-weight:100 900;font-display:block}
+body{margin:0;background:#141816;color:#eef0e8;font:bold 15px VFSPixel,"Courier New",monospace;display:flex;flex-direction:column;align-items:center;padding:8px;user-select:none;-webkit-user-select:none}
 #b{position:relative;width:min(100%,760px);aspect-ratio:8/5;border:3px solid #eef0e8;touch-action:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .p{position:absolute;bottom:8px;display:flex;gap:8px}
-.p button{width:clamp(44px,10vw,66px);height:clamp(44px,10vw,66px);border-radius:50%;border:3px solid #eef0e8;background:rgba(0,0,0,.55);color:#eef0e8;font:bold 22px "Courier New",monospace;touch-action:none;cursor:pointer;padding:0}
+.p button{width:clamp(44px,10vw,66px);height:clamp(44px,10vw,66px);border-radius:50%;border:3px solid #eef0e8;background:rgba(0,0,0,.55);color:#eef0e8;font:bold 22px VFSPixel,"Courier New",monospace;touch-action:none;cursor:pointer;padding:0}
 
 #b{container-type:inline-size}
 #start{position:absolute;inset:0;z-index:2;cursor:pointer;font-size:clamp(8px,2.4cqw,17px);line-height:1.25;text-align:center;text-shadow:1px 1px 0 #000,-1px -1px 0 #000}
 #start div{position:absolute;box-sizing:border-box}
 #start .t{background:rgba(0,0,0,.75);border:2px solid #eef0e8;padding:.4em .5em}
-#los{left:0;right:0;top:52%;font-size:1.9em;white-space:nowrap;color:#ffd54a;animation:blink 1s steps(1) infinite}
+#start #erkl{left:22.5%;width:55%;bottom:2.5%;font-size:1.08em;line-height:1.35;border-color:#ffd54a;border-width:3px}
+#erkl span{display:flex;align-items:center;justify-content:center;gap:.6em;margin-top:.35em;text-align:left;color:#ffd54a}
+#erkl svg{width:5.2em;flex:none}
+#los{left:0;right:0;top:47%;font-size:1.9em;white-space:nowrap;color:#ffd54a;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:.15}}
 #start .t::after{position:absolute;left:0;right:0;color:#ffd54a;font-size:1.3em;animation:wipp .6s ease-in-out infinite alternate}
 .oben::after{content:"▲";bottom:100%}.unten::after{content:"▼";top:100%}
@@ -31,8 +34,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 @keyframes schweben{to{transform:translate(9cqw,-4cqw) scale(1.25)}}
 #traum b{position:absolute;width:4px;height:4px;background:#fff;box-shadow:0 0 8px 3px #fff6c8;animation:funkeln 1.8s ease-in-out infinite alternate}
 @keyframes funkeln{from{opacity:.1}}
-#jahr{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font:bold clamp(16px,7cqw,54px) Courier New,monospace;letter-spacing:.08em;transition:opacity .7s}
+#jahr{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font:bold clamp(16px,7cqw,54px) VFSPixel,Courier New,monospace;letter-spacing:.08em;transition:opacity .7s}
 #jahr span{animation:jahr 6s ease-in-out both}
+body:not(.ton) #jahr span,body:not(.ton) #jahr u{animation-play-state:paused}
 @keyframes jahr{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
 #jahr u{position:absolute;width:var(--g);height:var(--g);background:#fff6c8;opacity:0;filter:drop-shadow(0 0 4px #ffd54a);animation:glitzer 1.1s ease-in-out infinite;
  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
@@ -66,6 +70,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 #balkenR{width:60cqw;height:2.2cqw;border:.4cqw solid #eef0e8;border-radius:1.5cqw;overflow:hidden}
 #balken{display:block;height:100%;width:0;background:#7dff7a}
 #quer{display:none}
+@media (pointer:fine){body{height:100vh;box-sizing:border-box;overflow:hidden;justify-content:center}body>p{display:none}#b{flex:none;width:min(calc(100vw - 22px),calc((100vh - 22px)*1.6))}}
 @media (pointer:coarse){
  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);position:fixed;inset:0;margin:0;box-sizing:border-box;flex-direction:column;justify-content:center;align-items:center;touch-action:none;overflow:hidden;background:#000}
  #b{width:100%;max-width:none;border-width:0;flex:none}
@@ -80,7 +85,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
  #quer.weg{display:none}
  @keyframes dreh{to{transform:rotate(-90deg)}}
 }
-</style>
+</style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head>
 <body>
 <div id="quer"><span>📱</span>Bitte das Handy quer halten<button type="button" id="querOk">Trotzdem spielen</button></div>
@@ -99,11 +104,10 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 <div>Halte das Handy so, wie du beim Fahren spielst: gerade, wie eine Wasserwaage. Halte die Blase 3 Sekunden lang in der Mitte.</div>
 <div id="kalH">Warte auf den Bewegungssensor ...</div><button type="button" id="kalSkip2" class="sk">Weiter ohne Lenkung</button></div></div>
 <div id="start" role="button" tabindex="0" aria-label="Spiel starten">
-<div class="t oben" style="left:33%;width:34%;top:19%">Im richtigen Rhythmus treten, um Punkte zu sammeln</div>
+<div class="t oben" style="left:1%;width:29%;top:19%">Ein guter Rhythmus gibt gute Punkte. Streng dich an!</div>
 <div class="t oben" style="right:1%;width:29%;top:19%">Du musst mind. 15 km/h fahren, sonst kommst du zu spät!</div>
 <div id="los">Los geht's!</div>
-<div class="t" style="left:38.5%;width:23%;bottom:25%">Handy neigen zum Lenken</div>
-<div class="t unten" style="right:1%;width:31%;bottom:40%">Abwechselnd treten, um schneller zu fahren</div>
+<div class="t" id="erkl">Drücke die beiden Pedale links und rechts abwechselnd. Orientiere dich am Rhythmus der Musik!<span>Zum Lenken musst du das Handy neigen.<svg viewBox="0 0 34 22" aria-label="Handy nach links und rechts neigen" shape-rendering="crispEdges"><path d="M5 8C10 0 24 0 29 8" fill="none" stroke="#ffd54a" stroke-width="2" shape-rendering="auto"/><path d="M2 4l1 9 8-3z M32 4l-1 9-8-3z" fill="#ffd54a"/><rect x="9" y="11" width="16" height="10" fill="#eef0e8"/><rect x="11" y="13" width="10" height="6" fill="#4ab0e8"/><rect x="22" y="15" width="2" height="2" fill="#15161a"/></svg></span></div>
 </div>
 <div class="p" id="tr"><button data-t="L">L</button><button data-t="R">R</button></div></div>
 <p>Abwechselnd L und R im Takt treten. Handy neigen lenkt stufenlos. Über die Schienen nur dort, wo sie die Spur wechseln!<br>Tastatur: A / D treten, ← / → lenken (nur am Computer)</p>
@@ -112,7 +116,7 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webk
 const FG=(()=>{
 const g=document.getElementById("c").getContext("2d");g.imageSmoothingEnabled=false;
 const W=320,H=200,F=184,CH=2.55,CD=3.7,HOR=50,RAD=95,SEITE=42;
-const LW=1.25,ZIEL=500,SZENE=480,TAKT=.4,VMAX=30/3.6,CATCH=.16,QUER=6.5; /* QUER: Spurwechsel bei Hoechsttempo, darunter anteilig langsamer */
+const LW=1.25,ZIEL=500,SZENE=480,TAKT=60/180,VMAX=30/3.6,CATCH=.16,QUER=6.5; /* QUER: Spurwechsel bei Hoechsttempo, darunter anteilig langsamer */
 const lx=l=>(l-2)*LW;
 let S,last=0;
 /* Weltkugel: je weiter weg, desto tiefer sinkt der Boden */
@@ -130,10 +134,12 @@ function band(x0,x1,d0,d1,f){d0=Math.max(d0,-2.4);d1=Math.min(d1,DH);if(d1<=d0)r
 /* Gleis: durchgehend, zwei Spuren breit, wechselt immer wieder die Richtung.
    Stuetzpunkte {z,l}: l = linke der beiden Gleisspuren */
 const KURVE=10;
-function gleise(){return weiter([{z:-10,l:0},{z:30,l:0}])}
-function weiter(a){let{z,l}=a[a.length-1];
- while(z<ZIEL+40){let n;do n=Math.floor(Math.random()*4);while(n===l);
-  z+=KURVE;a.push({z,l:n});l=n;z+=9+Math.random()*14;a.push({z,l})}return a}
+const WECHSEL=1.2;   /* so viel oefter wechseln die Schienen die Spur (frueher: Abstand 19-33 m, jetzt durch 1,2) */
+function gleise(){return weiter([{z:-10,l:0},{z:30,l:0}],ZIEL+40)}
+/* mitte: nur zwischen den Spuren 1 und 2 wechseln, dann bleiben die beiden Raender (Spur 0 und 4) immer frei */
+function weiter(a,bis,mitte){let{z,l}=a[a.length-1];
+ while(z<bis){let n;if(mitte)n=l<1?1:l>2?2:3-l;else do n=Math.floor(Math.random()*4);while(n===l);
+  z+=KURVE;a.push({z,l:n});l=n;z+=(KURVE+9+Math.random()*14)/WECHSEL-KURVE;a.push({z,l})}return a}
 /* nur wo die Schienen die Spur wechseln, darf man darueber fahren */
 const quer=z=>S.rail.some((q,i)=>i&&q.l!==S.rail[i-1].l&&z>S.rail[i-1].z-.3&&z<q.z+.3);
 /* linke Spur des Gleises an der Stelle z, beim Wechsel schraeg mit harten Knicken */
@@ -152,23 +158,41 @@ function bahnStep(dt){if(S.bahn){S.bahn.z+=BV*dt;if(S.bahn.z>S.z+45)S.bahn=null}
  if(!S.geraeumt&&S.bahnUhr>=TAKT_BAHN-PLANEN){S.geraeumt=1;raeumen()}
  if(S.bahnUhr>=TAKT_BAHN){S.bahnUhr-=TAKT_BAHN;S.geraeumt=0;S.bahn={z:S.z-5-BL_}}}
 const warnt=()=>!S.fertig&&!S.tot&&S.bahnUhr>=TAKT_BAHN-WARN;
+/* Bahn-Geraeusch: Abstand -> Lautstaerke und Dumpfheit, Doppler -> Tonhoehe, parkendes Auto neben dem Rad -> Spiegelung.
+   Es setzt mit dem Warnzeichen "!" ein: die Bahn kommt so weit hinter Moritz heran, wie sie bei seinem Tempo noch braucht. */
+const CS=100; /* Schallgeschwindigkeit im Spiel in m/s (echt 343): so ist die Tonhoehenaenderung beim Vorbeifahren deutlich zu hoeren */
+function bahnTon(){let bz=null;
+ if(S.bahn)bz=S.bahn.z;else if(warnt())bz=S.z-5-BL_-(BV-S.v)*(TAKT_BAHN-S.bahnUhr);
+ if(bz===null||S.fertig){Ton.bahn(null);return}
+ const zc=bz+BL_/2,dx=lx(gl(zc)+.5)-S.x,dz=zc-S.z,k=dz/Math.max(1,Math.hypot(dx,dz)),   /* k: -1 Bahn genau hinter mir ... +1 genau vor mir */
+  r=Math.hypot(Math.max(.5,Math.abs(dx)-1.1),Math.max(0,Math.abs(dz)-BL_/2));           /* Abstand zur Bahn (Seite bzw. naechstes Ende) */
+ let nah=0;   /* Spiegelung: Auto rechts oder links ganz nah neben dem Rad, vorn und hinten klingt es aus */
+ for(const p of S.park){const da=Math.max(0,p.z-S.z,S.z-(p.z+2.3)),dq=Math.abs(S.x-p.s*2*LW)-.55;
+  if(da<3.2&&dq<2.6){const wz=1-da/3.2;nah=Math.max(nah,wz*wz*(3-2*wz)*(1-Math.max(0,dq-.2)/2.4))}}
+ Ton.bahn({rate:Math.max(.7,Math.min(1.45,(CS+S.v*k)/(CS+BV*k))),g:1/(1+Math.pow(r/7,1.5)),fc:Math.max(380,Math.min(2400,2600/(1+r/7))),pan:Math.max(-.7,Math.min(.7,dx/6)),nah})}
 const trifft=()=>{const b=S.bahn;return!!b&&S.z+.8>b.z&&S.z-.8<b.z+BL_&&Math.abs(S.x-lx(gl(S.z)+.5))<1.1};
 /* manchmal parkt ein Auto auf einer aeusseren Spur. Nur dort, wo daneben noch
    eine Spur bis zum Gleis frei ist, damit man nie eingesperrt wird */
 function parker(kreuz,frei){const a=[];for(const s of[-1,1])for(let z=8+Math.random()*15;z<ZIEL+30;z+=6+Math.random()*22)
  if(z>20&&frei(s,z)&&!kreuz.some(k=>z>k.z-6&&z<k.z+10))a.push({s,z,c:Math.floor(Math.random()*5)});return a}
-/* Damit man der Bahn immer entkommt: 6 s bevor sie kommt, wird die Strecke, auf der sie
-   einen ueberholt, gerade gemacht. Geaendert wird nur, was noch hinter dem Horizont liegt. */
-const PLANEN=6,GERADE=85;
+/* Damit man der Bahn immer entkommt: 6 s bevor sie kommt, wechseln die Schienen auf der Strecke,
+   auf der sie einen ueberholt, nur noch zwischen den Spuren 1 und 2. Die Bahn faehrt auch durch
+   diese Spurwechsel. Spur 0 und 4 sind dort immer frei, man kann sich also nie am Rand eingesperrt
+   fuehlen. Geaendert wird nur, was noch hinter dem Horizont liegt. */
+const PLANEN=6,SCHUTZ=85;
 const freiNeben=(s,z)=>{for(let d=-12;d<=4;d+=.5){const l=gl(z+d);if(s<0?l<1.99:l>1.01)return false}return true};
 function raeumen(){const ab=S.z+DH+2,a=S.rail.filter(q=>q.z<ab),n=S.rail[a.length];
  if(n&&n.l!==a[a.length-1].l)a.push(n);            /* ein schon sichtbarer Wechsel bleibt */
- const{z,l}=a[a.length-1];a.push({z:Math.max(S.z+GERADE,z+9),l});S.rail=weiter(a);
+ let{z,l}=a[a.length-1];if(z<ab+2){z=ab+2;a.push({z,l})}
+ S.rail=weiter(weiter(a,S.z+SCHUTZ,true),ZIEL+40);
  S.park=S.park.filter(p=>p.z<ab||freiNeben(p.s,p.z))}
+let KHT=0; /* Kopfhoerer schon einmal aufgesetzt: bei neuen Versuchen behaelt Moritz sie auf */
 function neu(){halten=0;neuS();S.x=GX;S.camX=GX*.7}
-function neuS(){S={z:0,v:0,dir:0,x:0,camX:0,rail:gleise(),foot:null,since:9,msg:"",msgT:0,q:"#fff",combo:0,inRill:0,tot:0,fertig:0,kurbel:0,zeit:0,kreuz:kreuzungen(),park:null,bahn:null,bahnUhr:0,geraeumt:0,langsam:0,los:0,schnell:0,sturz:0,ende:0,e0:null,e1:0,ex:0,neig:0,punkte:0,uhr:0,leute:passanten(),intro:.001,roll:0,grund:""};S.park=parker(S.kreuz,freiNeben)}
+function neuS(){S={z:0,v:0,dir:0,x:0,camX:0,rail:gleise(),foot:null,since:9,msg:"",msgT:0,q:"#fff",combo:0,inRill:0,tot:0,fertig:0,kurbel:0,kurbelZiel:0,zeit:0,kreuz:kreuzungen(),park:null,bahn:null,bahnUhr:0,geraeumt:0,langsam:0,los:0,schnell:0,sturz:0,ende:0,e0:null,e1:0,ex:0,neig:0,punkte:0,uhr:0,leute:passanten(),intro:.001,roll:0,grund:"",kopf:KHT?9:0,kh:KHT};S.park=parker(S.kreuz,freiNeben)}
 /* Kombo: ab 5 Perfekten doppelt, ab 10 dreifach, ab 30 zehnfach */
 const malNehmen=c=>c>=30?10:c>=10?3:c>=5?2:1;
+/* Moritz tritt genau im Takt der Taps: jeder Tritt dreht die Kurbel eine halbe Umdrehung, der getretene Fuss steht dabei unten */
+function kurbelZielFuer(f,z){const b=f==="L"?Math.PI/2:Math.PI*1.5,T=Math.PI*2;return b+Math.ceil((z+.3-b)/T)*T}
 /* Treten */
 function tritt(f){if(S.intro||S.tot||S.fertig)return;const dt=S.since;let p,m,q="#fff";
  if(f===S.foot){p=-.6;m="Abwechseln!";q="#ff6a5a";S.combo=0}
@@ -177,7 +201,7 @@ function tritt(f){if(S.intro||S.tot||S.fertig)return;const dt=S.since;let p,m,q=
   if(e<.06){S.combo++;p=.85+Math.min(S.combo,10)*.03;const mal=malNehmen(S.combo);S.punkte+=25*mal;m="Perfekt! x"+S.combo;q="#7dff7a"}
   else if(e<.12){p=.45;S.punkte+=10;m="Gut";q="#ffd54a";S.combo=0}
   else{p=.08;m=dt<TAKT?"Zu schnell":"Zu langsam";q="#ff9a4a";S.combo=0}}
- S.v=Math.max(0,Math.min(VMAX,S.v+p));S.foot=f;S.since=0;S.msg=m;S.q=q;S.msgT=.8}
+ S.kurbelZiel=kurbelZielFuer(f,S.kurbelZiel);S.v=Math.max(0,Math.min(VMAX,S.v+p));S.foot=f;S.since=0;S.msg=m;S.q=q;S.msgT=.8}
 /* Lenken stufenlos: Neigung des Geraets (Handy) oder gehaltene Tasten/Knoepfe */
 let halten=0,neigung=0,neutral=null,sensor=0,roh_=0;
 function lenk(d){halten=d}
@@ -199,9 +223,13 @@ const parkt=()=>S.park.some(a=>S.z+.6>a.z&&S.z-.6<a.z+2.3&&Math.abs(S.x-a.s*2*LW
 /* Anlauf: auf dem Gehweg Schwung holen, aufsteigen, auf die Fahrbahn einschwenken */
 const LAUF=1.9,SPRUNG=2.6,START=3.8,GX=4.1;
 const weich=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
-function anlauf(dt){S.intro+=dt;const t=S.intro,v=1.8+(VMIN-1.8)*Math.min(1,t/SPRUNG);
+/* Vor dem Losfahren: Moritz setzt die schwarzen Kopfhoerer auf, dann wird die Musik laut */
+const KOPF=1.5,KH_T=.95;
+function anlauf(dt){if(S.kopf<KOPF){const a=S.kopf;S.kopf+=dt;if(a<KH_T&&S.kopf>=KH_T){S.kh=KHT=1;Ton.laut()}return}S.intro+=dt;const t=S.intro,v=1.8+(VMIN-1.8)*Math.min(1,t/SPRUNG);
  S.z+=v*dt;S.v=v;S.kurbel+=v*dt*1.6;S.x=GX*(1-weich((t-SPRUNG)/(START-SPRUNG)));S.camX=S.x*.7;
- if(t>=START){S.intro=0;S.x=0;S.camX=0;S.v=VMIN;S.schnell=1;S.roll=2;S.msg="Tritt los: L oder R";S.msgT=2.5}}
+ if(t>=START){S.intro=0;S.kurbelZiel=S.kurbel;S.x=0;S.camX=0;S.v=VMIN;S.schnell=1;S.roll=2;S.msg="Tritt los: L oder R";S.msgT=2.5}}
+/* Menue "Fahrrad fertig": ohne Eroeffnung und Fahrt gleich zur Ankunft (Anschliessen, Handy, Chat); Moritz hat die Kopfhoerer schon auf */
+function fertigStart(){KHT=1;neu();S.x=0;S.camX=0;S.intro=0;S.foot="L";S.z=SZENE;S.v=VMAX;S.kurbelZiel=S.kurbel;los();Ton.laut();endeStart()}
 function leuteStep(dt){S.uhr+=dt;for(const p of S.leute){p.z+=p.sp*dt;
  if((warte||S.intro)&&p.x>0&&p.z>S.z-3&&p.z<S.z+21)p.z+=26}}
 let warte=1;
@@ -224,7 +252,76 @@ function weiterDenken(){if(!traum)return;if(jahr){jahrVorbei();return}
  if(zeichen<GEDANKEN[satz].length){clearInterval(tipper);zeichen=GEDANKEN[satz].length;schreib()}
  else if(++satz<GEDANKEN.length)neuerSatz();else{traum=0;traumEl.classList.add("weg");kalZeigen()}}
 traumEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();weiterDenken()});
-jahrUhr=setTimeout(jahrVorbei,6000);
+/* Musik: obere Spur (Schlagzeug-Loop, 32 Beats) ab "VOR EINEM JAHR" mit Glitzer, untere Spur (Klangteppich, 24 Beats) ab Spielstart.
+   Beide laufen mit genau 180 BPM; die untere setzt auf dem naechsten Takt (4 Beats) der oberen ein, also immer im selben Beat. */
+const RAD_OBEN="@@SND:rad_oben@@",RAD_UNTEN="@@SND:rad_unten@@",RAD_GLITZER="@@SND:rad_glitzer@@",RAD_KNALL="@@SND:rad_knall@@",RAD_BAHN="@@SND:rad_bahn@@",CH_AN="@@SND:handy_an@@",CH_SENDEN="@@SND:senden@@",CH_TIPP="@@SND:tippen_hell@@",RAD_SCHLOSS="@@SND:rad_schloss@@";
+const Ton=(()=>{const BEAT=60/180;let a=null,teil=null,buf=null,bereit=null,T0=0,vol=.6,uStart=0,laeuft=0,aus=0,gO=null,gU=null,gG=null,sO=null,sU=null,sG=null,untenOffen=0,pause=0;
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
+ function ctx(){if(a)return a;try{const P=((window.VFS_KETTE||window.VFS_TON)&&window.parent!==window&&window.parent.mCtx)?window.parent:null;
+  if(P){const c=P.mCtx();if(window.VFS_TON||c.state==="running"){a=c;teil=P;return a}}a=new(window.AudioContext||window.webkitAudioContext)()}catch(e){a=null}return a}
+ function dec(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Promise((ok,nok)=>{const p=a.decodeAudioData(u.buffer,ok,nok);if(p&&p.catch)p.catch(nok)})}
+ const dk=s=>{try{return dec(s).catch(()=>null)}catch(e){return Promise.resolve(null)}};
+ function laden(){if(bereit)return bereit;if(!ctx())return bereit=Promise.resolve(false);return bereit=Promise.resolve().then(()=>Promise.all([dec(RAD_OBEN),dec(RAD_UNTEN),dec(RAD_GLITZER),dec(RAD_KNALL),dk(RAD_BAHN),dk(CH_AN),dk(CH_SENDEN),dk(CH_TIPP),dk(RAD_SCHLOSS)])).then(b=>{buf=b;return true},()=>false)}
+ function quelle(b,loop,g,t){const q=a.createBufferSource();q.buffer=b;q.loop=loop;q.connect(g);q.start(t);return q}
+ function beginne(){const c=a;T0=c.currentTime+.08;
+  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26*vol,T0+2);gO.__vfsMusik=1;gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
+  gG=c.createGain();gG.gain.value=.5;gG.__vfsMusik=1;gG.connect(c.destination);sG=quelle(buf[2],false,gG,T0+2*BEAT);
+  if(teil&&teil.fremdReg)teil.fremdReg(stopp);
+  if(untenOffen)unten()}
+ /* mit dem Tippen bzw. sofort (Story): Ton freischalten und starten */
+ function start(){if(laeuft)return;laeuft=1;const c=ctx();if(!c)return;const r=(c.state!=="running"&&c.resume)?c.resume():0;
+  Promise.all([laden(),r]).then(x=>{if(x[0]&&!aus)beginne()}).catch(()=>{})}
+ /* Spielstart: untere Spur auf dem naechsten Takt der oberen, sanft eingeblendet */
+ function unten(){if(sU)return;if(!T0){untenOffen=1;return}const c=a,bar=4*BEAT,k=Math.max(1,Math.ceil((c.currentTime+.12-T0)/bar)),t=T0+k*bar;
+  uStart=t;gU=c.createGain();gU.gain.setValueAtTime(0,t);gU.gain.linearRampToValueAtTime(.24*vol,t+1);gU.__vfsMusik=1;gU.connect(c.destination);sU=quelle(buf[1],true,gU,t)}
+ /* Sturz: kleiner Knall, Musik bricht ab; erst nach dem Wegdruecken des Startbildschirms geht sie wieder los (beide Spuren zusammen auf Beat 1) */
+ function sturz(){if(!T0||aus||pause)return;pause=1;try{const c=a,t=c.currentTime;[gO,gU].forEach(g=>{if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t,.04)}});
+  const o=sO,u=sU;sO=sU=null;setTimeout(()=>{[o,u].forEach(q=>{try{q&&q.stop()}catch(e){}})},400);
+  const g=c.createGain();g.gain.value=.7;g.connect(c.destination);quelle(buf[3],false,g,t)}catch(e){}}
+ function weiter(){if(!pause){unten();return}pause=0;if(aus)return;const c=a;T0=c.currentTime+.08;
+  gO=c.createGain();gO.gain.setValueAtTime(0,T0);gO.gain.linearRampToValueAtTime(.26*vol,T0+.3);gO.__vfsMusik=1;gO.connect(c.destination);sO=quelle(buf[0],true,gO,T0);
+  uStart=T0;gU=c.createGain();gU.gain.setValueAtTime(0,T0);gU.gain.linearRampToValueAtTime(.24*vol,T0+.3);gU.__vfsMusik=1;gU.connect(c.destination);sU=quelle(buf[1],true,gU,T0)}
+ /* Kopfhoerer sitzen: Musik wird auf volle Lautstaerke geholt */
+ function laut(){vol=1;if(!a||aus||pause)return;const t=a.currentTime;
+  if(gO){gO.gain.cancelScheduledValues(t);gO.gain.setValueAtTime(gO.gain.value,t);gO.gain.linearRampToValueAtTime(.26,t+.6)}
+  if(gU){gU.gain.cancelScheduledValues(t);if(t<uStart){gU.gain.setValueAtTime(0,uStart);gU.gain.linearRampToValueAtTime(.24,uStart+1)}else{gU.gain.setValueAtTime(gU.gain.value,t);gU.gain.linearRampToValueAtTime(.24,t+.6)}}}
+ function stopp(){if(aus)return;aus=1;bAus();try{const t=a.currentTime;[gO,gU,gG].forEach(g=>{if(g){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t,.2)}});
+  setTimeout(()=>{[sO,sU,sG].forEach(q=>{try{q&&q.stop()}catch(e){}});[gO,gU,gG].forEach(g=>{try{g&&g.disconnect()}catch(e){}})},900)}catch(e){}}
+ /* Welt-Ton: Bahn-Geraeusch (Schleife aus Rollen und Motorbrummen, gedaempft wie unter Kopfhoerern).
+    p = {g: Lautstaerke nach Abstand, fc: Tiefpass nach Abstand, rate: Doppler, pan, nah: 0..1 Spiegelung am parkenden Auto}; bahn(null) blendet aus */
+ let B=null,bUhr=0;
+ function bBau(){const c=a,q=c.createBufferSource(),tp=c.createBiquadFilter(),gn=c.createGain(),bus=c.createGain(),out=c.createGain(),send=c.createGain(),sum=c.createGain(),wl=c.createBiquadFilter();
+  q.buffer=buf[4];q.loop=true;tp.type="lowpass";tp.frequency.value=600;tp.Q.value=.5;gn.gain.value=0;out.gain.value=.32;send.gain.value=0;wl.type="lowpass";wl.frequency.value=1700;
+  let pn=null;q.connect(tp);tp.connect(gn);if(c.createStereoPanner){pn=c.createStereoPanner();gn.connect(pn);pn.connect(bus)}else gn.connect(bus);
+  bus.connect(out);out.connect(c.destination);
+  /* Spiegelung an der Autoseite: drei kurze Echos (4 bis 13 ms, das sind 0,7 bis 2,3 m Umweg), von der Karosserie etwas gedaempft */
+  bus.connect(send);[[.0042,.5],[.0079,.32],[.0133,.2]].forEach(([d,v])=>{const dl=c.createDelay(.05),dg=c.createGain();dl.delayTime.value=d;dg.gain.value=v;send.connect(dl);dl.connect(dg);dg.connect(sum)});
+  sum.connect(wl);wl.connect(out);q.start();B={q,tp,gn,pn,send,nodes:[tp,gn,pn,bus,out,send,sum,wl]}}
+ function bahn(p){if(!a||!buf||!buf[4]||aus)return;if(!p){bAus();return}
+  if(!B)bBau();const t=a.currentTime;
+  B.q.playbackRate.setTargetAtTime(p.rate,t,.03);B.tp.frequency.setTargetAtTime(p.fc,t,.05);B.gn.gain.setTargetAtTime(p.g,t,.07);
+  if(B.pn)B.pn.pan.setTargetAtTime(p.pan,t,.1);B.send.gain.setTargetAtTime(p.nah*.8,t,.12);
+  clearTimeout(bUhr);bUhr=setTimeout(bAus,600)}
+ function bAus(){clearTimeout(bUhr);const o=B;if(!o)return;B=null;
+  try{const t=a.currentTime;o.gn.gain.cancelScheduledValues(t);o.gn.gain.setValueAtTime(o.gn.gain.value,t);o.gn.gain.setTargetAtTime(0,t,.1);o.send.gain.setTargetAtTime(0,t,.1)}catch(e){}
+  setTimeout(()=>{try{o.q.stop()}catch(e){}o.nodes.forEach(n=>{try{n&&n.disconnect()}catch(e){}})},800)}
+ /* Einzel-Effekte (Ende): 5 Handy an, 6 Senden, 7 Tippen, 8 Schloss */
+ function effekt(i,v){if(!a||!buf||!buf[i]||aus)return;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=buf[i];g.gain.value=v;s.connect(g);g.connect(a.destination);s.start()}catch(e){}}
+ addEventListener("pagehide",stopp);
+ return{ctx,laden,start,unten,sturz,weiter,laut,stopp,bahn,effekt,get geteilt(){return !!teil},get T0(){return T0},get laeuft(){return laeuft}}})();
+/* Eroeffnung "VOR EINEM JAHR" beginnt erst, wenn der Ton bereit ist: Story = sofort, Menue = nach "Bitte tippen" */
+function startJahr(){if(startJahr.ok)return;startJahr.ok=1;document.body.classList.add("ton");if(window.VFS_HASH==="#fertig"){setTimeout(fertigStart,0);return}jahrUhr=setTimeout(jahrVorbei,6000)}
+{Ton.laden();
+ if(Ton.ctx()&&Ton.geteilt&&window.VFS_KETTE){Promise.race([Ton.laden(),new Promise(r=>setTimeout(r,2000))]).then(()=>{Ton.start();startJahr()})}
+ else if(!Ton.ctx()){startJahr()}
+ else{const st=document.createElement("style");st.textContent="@keyframes bitteT{from{opacity:.35}to{opacity:1}}";document.head.appendChild(st);
+  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px VFSPixel,\"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
+  o.innerHTML='<span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span>';
+  /* Der Schirm geht zuerst ganz weg (er blendet ueber den schwarzen Eroeffnungsschirm aus); erst dann beginnen Musik und Inhalt. Das Tippen gehoert nur dem Schirm. */
+  let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;e.stopPropagation();if(e.type!=="keydown"&&e.cancelable)e.preventDefault();
+   ["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));const c=Ton.ctx();try{if(c&&c.state!=="running"&&c.resume)c.resume()}catch(x){}   /* Ton freischalten: nur direkt im Tippen */
+   o.style.pointerEvents="none";o.style.opacity="0";setTimeout(()=>{o.remove();Ton.start();startJahr()},950)};
+  document.body.appendChild(o);["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}}
 const startEl=document.getElementById("start");
 const grob=matchMedia("(pointer:coarse)").matches;
 /* Handy: Bild (8:5) so gross wie moeglich, ganz im sichtbaren Bereich, nichts abgeschnitten */
@@ -258,16 +355,16 @@ document.getElementById("querOk").addEventListener("click",()=>document.getEleme
 addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("orientationchange",()=>{neutral=null});
 if(screen.orientation)screen.orientation.addEventListener("change",()=>{neutral=null});
-function los(){vollbild();kalOn=0;kalibriert=true;kalEl.style.display="none";if(!warte)return;warte=0;traum=0;jahr=0;clearTimeout(jahrUhr);clearInterval(tipper);traumEl.style.display="none";startEl.style.display="none"}
+function los(){vollbild();kalOn=0;kalibriert=true;kalEl.style.display="none";if(!warte)return;warte=0;Ton.weiter();traum=0;jahr=0;clearTimeout(jahrUhr);clearInterval(tipper);traumEl.style.display="none";startEl.style.display="none"}
 startEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();los()});
 function step(dt){
  leuteStep(dt);if(warte)return;
  if(S.intro){anlauf(dt);return}
- if(S.tot){S.tot+=dt;if(S.sturz)bahnSturz(dt);if(S.tot>3){const sturz=S.sturz;neu();if(sturz){warte=1;startEl.style.display=""}}return}
+ if(S.tot){if(!S.knall&&(S.sturz||S.tot>=.75)){S.knall=1;Ton.sturz()}S.tot+=dt;if(S.sturz)bahnSturz(dt);if(S.tot>3){const sturz=S.sturz;neu();if(sturz){warte=1;startEl.style.display=""}else Ton.weiter()}return}
  S.since+=dt;S.msgT-=dt;
  if(S.fertig){endeStep(dt);return}
  if(S.fertig){S.v=Math.max(0,S.v-5*dt)}else{S.zeit+=dt;S.roll=S.foot===null?S.roll-dt:0;if(S.roll<=0)S.v=Math.max(0,S.v-(.9+S.v*.17)*dt)}
- S.z+=S.v*dt;bahnStep(dt);S.kurbel+=S.v*dt*1.6;
+ S.z+=S.v*dt;bahnStep(dt);S.kurbel+=(S.kurbelZiel-S.kurbel)*(1-Math.exp(-dt/.06));
  /* beim Treten wiegt das Rad um 3 Grad zur Seite des getretenen Pedals, Moritz bleibt gerade */
  const kipp=S.foot&&S.since<.6&&!S.fertig?(S.foot==="L"?-3:3)*Math.PI/180:0;S.neig+=(kipp-S.neig)*Math.min(1,dt*14);
  S.dir+=(lenkung()-S.dir)*Math.min(1,dt*10);
@@ -277,8 +374,8 @@ function step(dt){
   if(inRille()){S.sturz=1;S.tot=.001;S.grund="In der Rille verfangen!"}
   if(parkt()){S.sturz=1;S.tot=.001;S.grund="Ins parkende Auto!"}
   if(trifft()){S.tot=.001;S.sturz=1;S.grund="Von der Bahn erwischt!"}
-  if(!S.tot&&S.langsam>GEDULD){S.tot=.001;S.grund="Zu spät! Zu langsam."}
-  if(!S.tot&&S.z>=SZENE)endeStart()}}
+  if(!S.tot&&S.langsam>GEDULD){S.tot=.001;S.grund="Du warst zu langsam.\nJetzt bist du zu spät zum Treffen"}
+  if(!S.tot&&S.z>=ZIEL)endeStart()}}  /* Ende erst nach den vollen 500 m */
 /* beim Sturz faehrt eine Bahn weiter */
 function bahnSturz(dt){if(S.bahn)S.bahn.z+=BV*dt}
 /* Pixelgrafik wie in Karlsaue und Koenigsstrasse */
@@ -292,9 +389,11 @@ function outline(c,[r,gr,b]){const w=c.canvas.width,h=c.canvas.height,a=c.getIma
  c.putImageData(new ImageData(o,w,h),0,0)}
 /* Linie aus Pixelbloecken, ohne Glaettung */
 function pl(c,x0,y0,x1,y1,w,f){const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))||1;for(let i=0;i<=n;i++)px(c,x0+(x1-x0)*i/n-w/2,y0+(y1-y0)*i/n-w/2,w,w,f)}
+/* schwarze Kopfhoerer von hinten: m = Kopfmitte, T = Oberkante der Haare, R = Zeichenfunktion, dy = Hoehe (fuer das Aufsetzen) */
+function kopfH(R,m,T,dy=0){const k="#16161a";T+=dy;R(m-5,T+1,10,1,k);R(m-7,T+2,2,5,k);R(m+5,T+2,2,5,k);R(m-9,T+6,4,7,k);R(m+5,T+6,4,7,k);R(m-9,T+8,1,4,"#3c3c46");R(m+8,T+8,1,4,"#3c3c46")}
 /* Moritz auf dem Rennrad von hinten, 8 Trittphasen */
 /* teil: "rad" oder "er" fuer die einzelnen Ebenen, ohne Angabe beides */
-const radBilder=teil=>[...Array(8)].map((_,n)=>tcv(48,64,c=>{const k=n/8*Math.PI*2,m=24;let ebene="rad";
+const radBilder=(teil,kh)=>[...Array(8)].map((_,n)=>tcv(48,64,c=>{const k=n/8*Math.PI*2,m=24;let ebene="rad";
  const an=()=>!teil||teil===ebene,R=(x,y,w,h,f)=>{if(an())px(c,x,y,w,h,f)},L=(a,b,d,e,w,f)=>{if(an())pl(c,a,b,d,e,w,f)};
  const w=Math.round(Math.sin(k));
  /* Rennbuegel */
@@ -318,8 +417,9 @@ const radBilder=teil=>[...Array(8)].map((_,n)=>tcv(48,64,c=>{const k=n/8*Math.PI
  R(22+w,17,4,4,"#d69f80");R(17+w,10,2,4,"#f0c3a4");R(29+w,10,2,4,"#f0c3a4");
  R(20+w,4,8,1,"#c4471f");R(19+w,5,10,1,"#c4471f");R(18+w,6,12,10,"#c4471f");R(19+w,16,10,2,"#c4471f");R(21+w,18,6,1,"#c4471f");
  R(21+w,8,1,7,"#96320f");R(26+w,9,1,8,"#96320f");R(23+w,6,4,1,"#dd6532");
+ if(kh)kopfH(R,24+w,4);
  outline(c,[30,24,22])}));
-const RADS=radBilder(),NUR_RAD=radBilder("rad"),NUR_ER=radBilder("er");
+const RADS=radBilder(),NUR_RAD=radBilder("rad"),NUR_ER=radBilder("er"),RADSk=radBilder(0,1),NUR_ERk=radBilder("er",1);
 /* Hausfassaden: Altbauten mit Stuck und Dach, dazwischen Nachkriegsbauten */
 const LADEN=["DÖNER","CAFÉ","BÄCKER","KIOSK","FRISEUR","APOTHEKE","BÜCHER","SPÄTI"];
 function haus_tex(i){const alt=i%4!==3,st=alt?3+i%2:4,h=st*20+(alt?40:24);
@@ -417,10 +517,10 @@ function bahnTeil(z0,z1,heck){const d0=Math.max(-2.2,z0-S.z),d1=z1-S.z;if(d1<=d0
 const WRACK=tcv(48,36,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),ring=(x,y)=>{for(let i=0;i<40;i++){const a=i/40*6.283;px(c,x+9*Math.cos(a)-1,y+9*Math.sin(a)-1,2,2,"#15161a")}L(x-7,y,x+7,y,1,"#c9ced4");L(x,y-7,x,y+7,1,"#c9ced4")};
  ring(11,23);ring(36,23);L(11,23,20,13,2,"#3a3d44");L(20,13,32,13,2,"#3a3d44");L(20,13,24,25,2,"#3a3d44");L(24,25,32,13,2,"#3a3d44");L(11,23,24,25,2,"#3a3d44");L(32,13,36,23,2,"#3a3d44");
  px(c,17,10,7,2,"#111114");L(32,13,34,8,2,"#222228");L(34,8,39,8,2,"#222228");L(39,8,39,13,2,"#222228");outline(c,[30,24,22])});
-const FLUG=tcv(48,56,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
+const flugBild=kh=>tcv(48,56,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
  L(20,34,12,50,6,"#18181c");L(28,34,37,49,6,"#18181c");R(8,48,8,5,"#2a2a2e");R(34,47,8,5,"#2a2a2e");
  R(16,18,16,18,"#80848a");R(23,19,1,16,"#5d6066");L(17,21,5,11,5,"#5d6066");L(31,21,43,11,5,"#5d6066");R(2,7,5,5,"#f0c3a4");R(41,7,5,5,"#f0c3a4");
- R(20,6,9,12,"#c4471f");R(18,8,13,8,"#c4471f");R(22,9,1,7,"#96320f");R(26,8,1,8,"#96320f");outline(c,[30,24,22])});
+ R(20,6,9,12,"#c4471f");R(18,8,13,8,"#c4471f");R(22,9,1,7,"#96320f");R(26,8,1,8,"#96320f");if(kh)kopfH(R,24,6);outline(c,[30,24,22])}),FLUG=flugBild(0),FLUGk=flugBild(1);
 const STERN=tcv(7,7,c=>{px(c,3,0,1,7,"#ffd54a");px(c,0,3,7,1,"#ffd54a");px(c,2,2,3,3,"#fff2a8")});
 function sturzBild(){const[sx,sy,s]=P(S.x,0,0),t=S.tot,e=Math.min(1,t/.8),M=1.75*s,R=S.x>0?-1:1;
  const bild=(img,x,y,h,w)=>{const b=h*img.width/img.height;g.save();g.translate(Math.round(x),Math.round(y));g.rotate(w);g.drawImage(img,-b/2,-h/2,b,h);g.restore()};
@@ -436,7 +536,7 @@ function sturzBild(){const[sx,sy,s]=P(S.x,0,0),t=S.tot,e=Math.min(1,t/.8),M=1.75
  const f=Math.min(1,t/.9),nach=t>.9&&t<1.2?Math.sin((t-.9)/.3*Math.PI)*8:0,
   mx=sx+R*f*48,my=sy-M*.45*(1-f)-Math.sin(f*Math.PI)*55-8*f-nach;
  g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(mx,sy-2,16+f*6,4,0,0,7);g.fill();
- bild(FLUG,mx,my,M*(.8-f*.12),R*f*(Math.PI*2+1.5));
+ bild(S.kh?FLUGk:FLUG,mx,my,M*(.8-f*.12),R*f*(Math.PI*2+1.5));
  if(t>1.1)for(let i=0;i<4;i++){const a=t*5+i*Math.PI/2;bild(STERN,mx+14+Math.cos(a)*14,my-14+Math.sin(a)*5,7,0)}}
 /* Rad ohne Fahrer und der laufende Moritz, beide von hinten */
 const LEER=tcv(48,64,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
@@ -444,7 +544,7 @@ const LEER=tcv(48,64,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=
  R(22,44,4,18,"#15161a");R(23,45,2,16,"#c9ced4");L(24,50,21,40,1,"#3a3d44");L(24,50,27,40,1,"#3a3d44");R(23,33,2,20,"#3a3d44");R(23,33,1,20,"#9aa0a8");
  L(24,49,16,52,1,"#9aa0a8");L(24,49,32,46,1,"#9aa0a8");R(13,52,6,3,"#ddd");R(29,45,6,3,"#ddd");R(21,34,6,3,"#111114");outline(c,[30,24,22])});
 /* Spurwechsel: Rad und Moritz etwa 30 Grad zur Fahrtrichtung gedreht (rechts; links gespiegelt) */
-const schraegBilder=nurRad=>[1,-1].map(dir=>[...Array(8)].map((_,n)=>tcv(64,64,c=>{if(dir<0){c.translate(64,0);c.scale(-1,1)}
+const schraegBilder=(nurRad,kh)=>[1,-1].map(dir=>[...Array(8)].map((_,n)=>tcv(64,64,c=>{if(dir<0){c.translate(64,0);c.scale(-1,1)}
  const k=n/8*Math.PI*2,L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
  const rad_=(x,y,a,b)=>{for(let i=0;i<48;i++){const q=i/48*6.283;R(x+a*Math.cos(q)-1,y+b*Math.sin(q)-1,2,2,"#15161a")}for(let i=0;i<4;i++){const q=k/2+i*Math.PI/4;L(x-(a-2)*Math.cos(q),y-(b-2)*Math.sin(q),x+(a-2)*Math.cos(q),y+(b-2)*Math.sin(q),1,"#8a9097")}};
  const bein=(hx,hy,x1,y1,x2,y2,f)=>{L(hx,hy,x1,y1,5,f);L(x1,y1,x2,y2-2,4,f);R(x2-3,y2-3,7,4,"#2a2a2e");R(x2-3,y2,7,1,"#d8d8d8")};
@@ -461,14 +561,16 @@ const schraegBilder=nurRad=>[1,-1].map(dir=>[...Array(8)].map((_,n)=>tcv(64,64,c
  L(44+w,22,47,26,3,"#5d6066");L(47,26,46,29,3,"#5d6066");R(44,29,4,3,"#f0c3a4");
  L(29+w,23,30,29,4,"#5d6066");L(30,29,31,31,3,"#5d6066");R(30,30,4,3,"#f0c3a4");
  const m=38+w;R(m-2,15,4,5,"#d69f80");R(m-4,3,8,1,"#c4471f");R(m-5,4,10,1,"#c4471f");R(m-6,5,12,10,"#c4471f");R(m-5,15,9,2,"#c4471f");R(m+5,9,2,5,"#f0c3a4");R(m-3,7,1,7,"#96320f");R(m+1,6,1,8,"#96320f");R(m-1,5,4,1,"#dd6532");
+ if(kh)kopfH(R,m,3);
  }
  outline(c,[30,24,22])})));
-const SCHRAEG=schraegBilder(false),SCHRAEG_LEER=schraegBilder(true);
+const SCHRAEG=schraegBilder(false),SCHRAEG_LEER=schraegBilder(true),SCHRAEGk=schraegBilder(false,1);
 /* Aufsteigen: Haende am Lenker, linker Fuss auf dem linken Pedal, rechts anschubsen,
    dann das rechte Bein ueber den Sattel. [Koerpermitte, rechter Fuss x, y, Knie x, y] */
 const AUF=[[17,16,61,18,48],[16,6,59,11,47],[17,11,53,10,43],   /* Anschwung */
  [20,6,40,13,36],[26,44,26,33,25],[31,43,47,43,35]];          /* Bein ueber den Sattel */
-const AUFB=AUF.map(([bx,fx,fy,kx,ky],n)=>tcv(64,64,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
+/* hand: 0 = Haende am Lenker, 1 = Haende am Kopf; hp: Kopfhoerer {dy}; oben: Platz ueber dem Kopf */
+const aufBild=([bx,fx,fy,kx,ky],n,hand=0,hp=null,oben=0)=>tcv(64,64+oben,c=>{c.translate(0,oben);const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
  const bein=(hx,hy,x1,y1,x2,y2)=>{L(hx,hy,x1,y1,6,"#18181c");L(x1,y1,x2,y2-2,5,"#18181c");R(x2-3,y2-3,7,4,"#2a2a2e");R(x2-3,y2,7,1,"#d8d8d8")};
  const t=tcv(64,64,d=>d.drawImage(LEER,8,0));c.drawImage(t,0,0);
  const links=()=>bein(bx-3,34,n<5?(n<3?24:bx+1):24,43,24,52);            /* linker Fuss auf dem Pedal */
@@ -477,10 +579,12 @@ const AUFB=AUF.map(([bx,fx,fy,kx,ky],n)=>tcv(64,64,c=>{const L=(a,b,d,e,w,f)=>pl
  const y0=n===1?1:0;
  for(let y=17;y<36;y++){const h=Math.round(9-(y-17)*.2),m=bx+Math.round((35-y)*.12);R(m-h,y+y0,h*2,1,"#80848a");R(m,y+y0,1,1,"#5d6066")}
  const m=bx+2;R(m-7,17+y0,4,1,"#a4a8ae");R(m+3,17+y0,4,1,"#a4a8ae");
- for(const[a,hx]of[[m-8,22],[m+8,42]]){L(a,20+y0,(a+hx)/2+(a<m?-3:3),27+y0,4,"#5d6066");L((a+hx)/2+(a<m?-3:3),27+y0,hx,31,3,"#5d6066");R(hx-2,30,4,3,"#f0c3a4")}
+ for(const[a,hx0]of[[m-8,22],[m+8,42]]){const hx=hx0+((a<m?m-11:m+11)-hx0)*hand,hy=31-23*hand,ex=(a+hx)/2+(a<m?-3:3),ey=27+y0+(hy-31)*.55;L(a,20+y0,ex,ey,4,"#5d6066");L(ex,ey,hx,hy,3,"#5d6066");R(hx-2,hy-1,4,3,"#f0c3a4")}
  R(m-2,13+y0,4,5,"#d69f80");R(m-4,y0,8,1,"#c4471f");R(m-5,1+y0,10,1,"#c4471f");R(m-6,2+y0,12,10,"#c4471f");R(m-5,12+y0,10,2,"#c4471f");R(m-3,4+y0,1,7,"#96320f");R(m+2,5+y0,1,8,"#96320f");R(m-1,2+y0,4,1,"#dd6532");
+ if(hp)kopfH(R,m,y0,hp.dy);
  if(n>=3)bein(bx+3,34,kx,ky,fx,fy);
- outline(c,[30,24,22])}));
+ outline(c,[30,24,22])});
+const AUFB=AUF.map((a,n)=>aufBild(a,n)),AUFBk=AUF.map((a,n)=>aufBild(a,n,0,{dy:0}));
 /* Passanten wie in der Koenigsstrasse */
 function person(seed,back){return tcv(48,64,g=>{
  const r=n=>{seed=(seed*9301+49297)%233280;return Math.floor(seed/233280*n)},R=(x,y,w,h,f)=>px(g,x,y,w,h,f);
@@ -509,15 +613,22 @@ function wolken(){const o=[];for(let i=0;i<7;i++){const f=(((i*.381-S.z*.006-S.u
 const E_ROLL=2.2,E_SCHLOSS=4.6,E_HANDY=5.8,E_ZOOM=7,E_TIPP=7.6,E_SENDEN=9.2,E_FERTIG=10.4,NACHRICHT="bin gleich da :)";
 function endeStart(){S.fertig=1;S.ende=0;S.bahn=null;S.e0={x:S.x,z:S.z};const zs=ZIEL+7;S.e1=zs;S.ex=S.x;S.neig=0;
  S.park=S.park.filter(p=>p.z<S.z-3);S.leute=S.leute.filter(p=>!(p.x>0&&p.z>S.z-5&&p.z<zs+25))}
+/* Sounds im Ende: Schloss-Klack beim Zuschliessen ("KLICK!"), dann wie am Anfang der Karlsaue: Handy an (sobald das Handy leuchtet), Tippgeraeusch (heller) je Buchstabe, Senden */
+function endeTon(){const t=S.ende;
+ if(!S.tSchl&&t>=E_SCHLOSS-1){S.tSchl=1;Ton.effekt(8,.9)}
+ if(!S.tAn&&t>=E_HANDY-.7){S.tAn=1;Ton.effekt(5,.8)}
+ const n=t<E_SENDEN?Math.max(0,Math.min(NACHRICHT.length,Math.floor((t-E_TIPP)*14))):NACHRICHT.length;
+ if(n>(S.tBuch||0)){S.tBuch=n;Ton.effekt(7,.45)}
+ if(!S.tSend&&t>=E_SENDEN){S.tSend=1;Ton.effekt(6,.8)}}
 function endeStep(dt){
  if(!S.ende&&S.z<ZIEL-2){   /* ab 480 m faehrt Moritz von allein weiter bis ans Ende der Strasse */
   const v=Math.max(S.v,VMIN),weg=Math.min(v*dt,ZIEL-2-S.z);S.z+=weg;S.v=v;S.kurbel+=weg*1.6;
   S.x+=Math.sign(S.ex-S.x)*Math.min(Math.abs(S.ex-S.x),dt*QUER*.6);S.camX=S.x*.7;S.e0={x:S.x,z:S.z};return}
- S.ende+=dt;const u=Math.min(1,S.ende/E_ROLL),e=1-(1-u)*(1-u),vorher=S.z;
+ S.ende+=dt;endeTon();const u=Math.min(1,S.ende/E_ROLL),e=1-(1-u)*(1-u),vorher=S.z;
  S.z=S.e0.z+(S.e1-S.e0.z)*e;S.x=S.e0.x+(S.ex-S.e0.x)*weich(S.ende/.6);S.camX=S.x*.7;
  S.v=u<1?Math.min(VMAX,(S.z-vorher)/dt):0;S.kurbel+=S.v*dt*1.6}
 /* Moritz in der Hocke beim Anschliessen und stehend mit Handy, von hinten */
-function mKopf(c,y){const R=(x,y_,w,h,f)=>px(c,x,y_,w,h,f);R(22,y+13,4,5,"#d69f80");R(20,y,8,1,"#c4471f");R(19,y+1,10,1,"#c4471f");R(18,y+2,12,10,"#c4471f");R(19,y+12,10,2,"#c4471f");R(21,y+4,1,7,"#96320f");R(26,y+5,1,8,"#96320f");R(23,y+2,4,1,"#dd6532")}
+function mKopf(c,y){const R=(x,y_,w,h,f)=>px(c,x,y_,w,h,f);R(22,y+13,4,5,"#d69f80");R(20,y,8,1,"#c4471f");R(19,y+1,10,1,"#c4471f");R(18,y+2,12,10,"#c4471f");R(19,y+12,10,2,"#c4471f");R(21,y+4,1,7,"#96320f");R(26,y+5,1,8,"#96320f");R(23,y+2,4,1,"#dd6532");kopfH(R,24,y)}
 const HOCKT=[0,1].map(n=>tcv(48,64,c=>{const L=(a,b,d,e,w,f)=>pl(c,a,b,d,e,w,f),R=(x,y,w,h,f)=>px(c,x,y,w,h,f);
  L(20,47,13,52,7,"#18181c");L(13,52,18,60,6,"#18181c");L(28,47,35,52,7,"#18181c");L(35,52,30,60,6,"#18181c");R(14,59,8,4,"#2a2a2e");R(27,59,8,4,"#2a2a2e");
  R(16,30,16,18,"#80848a");R(23,31,1,16,"#5d6066");R(18,30,4,1,"#a4a8ae");L(17,33,13,41,4,"#5d6066");L(31,33,40,39+n,4,"#5d6066");L(40,39+n,44,44+n,3,"#5d6066");R(43,43+n,4,4,"#f0c3a4");mKopf(c,13);outline(c,[30,24,22])}));
@@ -534,7 +645,7 @@ const handyPunkt={x:W/2,y:H/2};
 function endeBild(){const[sx,sy,s]=P(S.x,0,0),h=1.75*s,w=h*3/4,t=S.ende,n=((Math.floor(S.kurbel/(Math.PI/4))%8)+8)%8;
  const bild=(img,x,b=w)=>g.drawImage(img,Math.round(x-b/2),Math.round(sy-h*62/64),Math.round(b),Math.round(h));
  g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(sx,sy,w*.45,w*.1,0,0,7);g.fill();
- if(t<E_ROLL){bild(RADS[n],sx);return}
+ if(t<E_ROLL){bild((S.kh?RADSk:RADS)[n],sx);return}
  bild(LEER,sx);
  const mx=sx-w*.78;g.beginPath();g.fillStyle="rgba(0,0,0,.3)";g.ellipse(mx,sy,w*.35,w*.08,0,0,7);g.fill();
  if(t<E_SCHLOSS){bild(HOCKT[t<E_SCHLOSS-.7?Math.floor(t*5)%2:0],mx);
@@ -543,6 +654,23 @@ function endeBild(){const[sx,sy,s]=P(S.x,0,0),h=1.75*s,w=h*3/4,t=S.ende,n=((Math
   return}
  const handy=t>E_HANDY-.7;bild(STEHT[handy?1:0],mx);
  if(handy){handyPunkt.x=mx+w*(34.5-24)/48;handyPunkt.y=sy-h*(62-23)/64}}
+/* Schlussbild: Strahlen, Konfetti, Pokal, huepfende Buchstaben; "Tippen" blinkt */
+function siegBild(u){const R=(x,y,w,h,f)=>re(Math.round(x),Math.round(y),w,h,f),bunt=["#ffd54a","#ff5a7a","#7dff7a","#5ac8ff","#c88aff","#ff9a3c"];
+ R(0,0,W,H,"rgba(16,10,40,.95)");
+ g.fillStyle="rgba(255,213,74,.10)";for(let i=0;i<12;i++){const w0=u*.35+i*Math.PI/6;g.beginPath();g.moveTo(W/2,62);g.lineTo(W/2+Math.cos(w0)*260,62+Math.sin(w0)*260);g.lineTo(W/2+Math.cos(w0+.24)*260,62+Math.sin(w0+.24)*260);g.fill()}
+ for(let i=0;i<70;i++){const x=(i*47+13)%W+Math.sin(u*2+i)*6,y=(i*29+u*(26+(i%5)*9))%(H+10)-5,q=Math.floor(u*6+i)%2;R(x,y,q?4:2,q?2:4,bunt[i%6])}
+ [[34,40],[286,34],[52,112],[268,108],[24,168],[298,164]].forEach(([x,y],i)=>{const k=Math.round(2+Math.sin(u*5+i*1.9)*2);if(k>0){R(x-k,y,2*k+1,1,"#fff6c8");R(x,y-k,1,2*k+1,"#fff6c8")}});
+ /* Pokal */
+ const px0=W/2,gold="#ffd54a",dunkel="#a86a00";R(px0-12,10,24,4,"#fff3a8");R(px0-11,14,22,9,gold);R(px0-8,23,16,4,gold);R(px0-3,27,6,5,dunkel);R(px0-9,32,18,4,gold);R(px0-9,36,18,2,dunkel);
+ for(const s of[-1,1]){R(px0+(s<0?-18:12),15,6,2,gold);R(px0+(s<0?-18:16),15,2,8,gold);R(px0+(s<0?-18:10),22,8,2,gold)}
+ R(px0-7,15,2,7,"#fff");
+ /* Banner und Schriftzug */
+ R(28,50,264,38,"#b81e4a");R(28,50,264,2,"#ff7a9a");R(28,86,264,2,"#6a0c28");R(16,58,12,30,"#8a1436");R(292,58,12,30,"#8a1436");
+ const wort="GESCHAFFT!";g.font="bold 40px VFSPixel,Courier New,monospace";const breit=g.measureText(wort).width;let x=W/2-breit/2;
+ [...wort].forEach((c,i)=>{const b=g.measureText(c).width;g.font="bold 40px VFSPixel,Courier New,monospace";txt(c,x+b/2,69-Math.max(0,Math.sin(u*6-i*.6))*5,36,bunt[[0,2,3,5][i%4]]);x+=b});
+ txt(S.punkte+" Punkte",W/2,110,20,"#ffd54a");txt("Zeit: "+S.zeit.toFixed(1)+" s",W/2,132,12,"#fff");
+ txt("Stark gefahren, Moritz!",W/2,149,12,"#7dff7a");
+ if(Math.floor(u*1.8)%2===0)txt("Tippen für neuen Versuch",W/2,176,12,"#fff")}
 /* Chat mit Laura auf dem Handybildschirm */
 function chat(){const t=S.ende,R=(x,y,w,h,f)=>re(x,y,w,h,f),x=96,w=128;
  R(0,0,W,H,"#101218");R(x-8,2,w+16,196,"#05060a");R(x-6,4,w+12,192,"#2a2d36");R(x,8,w,184,"#ece5dc");R(x+44,4,40,5,"#05060a");
@@ -551,20 +679,28 @@ function chat(){const t=S.ende,R=(x,y,w,h,f)=>re(x,y,w,h,f),x=96,w=128;
  for(let i=0;i<40;i++)R(x+6+(i*47)%116,40+(i*31)%122,2,2,"#ddd4c8");
  const getippt=NACHRICHT.slice(0,Math.max(0,Math.floor((t-E_TIPP)*14))),weg=t>E_SENDEN;
  R(x,168,w,24,"#d8d2c8");R(x+4,171,100,18,"#fff");
- g.font="bold 10px Courier New";g.textAlign="left";g.textBaseline="middle";g.fillStyle="#222";
+ g.font="bold 10px VFSPixel,Courier New,monospace";g.textAlign="left";g.textBaseline="middle";g.fillStyle="#222";
  if(!weg){g.fillText(getippt,x+7,180);if(Math.floor(t*3)%2)R(x+7+g.measureText(getippt).width,175,1,10,"#222")}
  g.fillStyle=getippt&&!weg?"#1f9c6a":"#8a948f";g.beginPath();g.arc(x+115,180,9,0,7);g.fill();g.fillStyle="#fff";g.beginPath();g.moveTo(x+111,175);g.lineTo(x+121,180);g.lineTo(x+111,185);g.fill();
- if(weg){const y=142+Math.max(0,1-(t-E_SENDEN)*5)*20;R(x+14,y,110,22,"#c9f2b8");R(x+120,y+18,7,4,"#c9f2b8");g.font="bold 10px Courier New";g.fillStyle="#1a2a14";g.fillText(NACHRICHT,x+18,y+9);g.fillStyle="#2a8ad8";g.fillText("✓✓",x+106,y+17)}
- if(t>E_FERTIG){R(0,0,W,H,"rgba(0,0,0,.7)");txt("GESCHAFFT!",W/2,70,26,"#7dff7a");txt(S.punkte+" Punkte",W/2,102,15,"#ffd54a");txt(S.zeit.toFixed(1)+" s",W/2,122,12,"#fff");txt("Tippen für neuen Versuch",W/2,150,11,"#fff")}}
+ if(weg){const y=142+Math.max(0,1-(t-E_SENDEN)*5)*20;R(x+14,y,110,22,"#c9f2b8");R(x+120,y+18,7,4,"#c9f2b8");g.font="bold 10px VFSPixel,Courier New,monospace";g.fillStyle="#1a2a14";g.fillText(NACHRICHT,x+18,y+9);g.fillStyle="#2a8ad8";g.fillText("✓✓",x+106,y+17)}
+ if(t>E_FERTIG)siegBild(t-E_FERTIG)}
 function endeUeber(){const t=S.ende;
  if(t<E_ZOOM+.3){if(t<E_ROLL+.4)txt("GESCHAFFT!",W/2,58,22+Math.sin(t*10)*2,"#7dff7a");
   const a=(t-E_ZOOM+.3)/.6;if(a>0){g.globalAlpha=Math.min(1,a);chat();g.globalAlpha=1}}else chat()}
-function anlaufBild(){const[sx,sy,s]=P(S.x,0,0),h=1.75*s,t=S.intro;
+const kopfCache={};
+function kopfBild(){const[sx,sy,s]=P(S.x,0,0),h=1.75*s,t=S.kopf,w=h,OB=12;
+ let hand=0,hp=null;
+ if(t>=.25&&t<.7){hand=weich((t-.25)/.45)*1.3}else if(t>=.7&&t<KH_T){hand=1.3-.3*weich((t-.7)/(KH_T-.7))}else if(t>=KH_T&&t<1.15){hand=1}else if(t>=1.15){hand=1-weich((t-1.15)/(KOPF-1.15))}
+ if(t>=.25&&t<KH_T)hp={dy:Math.round(31-23*hand-9)};else if(t>=KH_T)hp={dy:0};
+ const key=Math.round(hand*30)+"|"+(hp?hp.dy:"-"),img=kopfCache[key]||(kopfCache[key]=aufBild(AUF[0],0,hand,hp,OB));
+ g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(sx-h*.08,sy,h*.34,h*.07,0,0,7);g.fill();
+ g.drawImage(img,Math.round(sx-w/2),Math.round(sy-h*62/64-OB*h/64),Math.round(w),Math.round(h*(64+OB)/64))}
+function anlaufBild(){if(S.kopf<KOPF){kopfBild();return}const[sx,sy,s]=P(S.x,0,0),h=1.75*s,t=S.intro;
  let img,w=h,hops=0;
- if(t<LAUF){const n=Math.floor(t*7)%4;img=AUFB[[0,1,2,1][n]];hops=n===1?0:h*.015}
- else if(t<SPRUNG){const u=(t-LAUF)/(SPRUNG-LAUF);img=AUFB[3+Math.min(2,Math.floor(u*3))];hops=Math.sin(u*Math.PI)*h*.04}
+ if(t<LAUF){const n=Math.floor(t*7)%4;img=(S.kh?AUFBk:AUFB)[[0,1,2,1][n]];hops=n===1?0:h*.015}
+ else if(t<SPRUNG){const u=(t-LAUF)/(SPRUNG-LAUF);img=(S.kh?AUFBk:AUFB)[3+Math.min(2,Math.floor(u*3))];hops=Math.sin(u*Math.PI)*h*.04}
  else{const n=((Math.floor(S.kurbel/(Math.PI/4))%8)+8)%8;
-  if(S.x>.15&&S.x<GX-.05)img=SCHRAEG[1][n];else{img=RADS[n];w=h*3/4}}
+  if(S.x>.15&&S.x<GX-.05)img=(S.kh?SCHRAEGk:SCHRAEG)[1][n];else{img=(S.kh?RADSk:RADS)[n];w=h*3/4}}
  g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(sx-(t<SPRUNG?h*.08:0),sy,h*.34,h*.07,0,0,7);g.fill();
  g.drawImage(img,Math.round(sx-w/2),Math.round(sy-h*62/64-hops),Math.round(w),Math.round(h))}
 function rad(){if(S.intro){anlaufBild();return}
@@ -573,15 +709,17 @@ function rad(){if(S.intro){anlaufBild();return}
  g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(sx,sy,w*.4,w*.09,0,0,7);g.fill();
  g.save();g.translate(Math.round(sx),Math.round(sy));
  const quer_=S.dir*2,n=((Math.floor(S.kurbel/(Math.PI/4))%8)+8)%8;
- g.rotate(Math.max(-.07,Math.min(.07,quer_*.035)));
- const schraeg=Math.abs(quer_)>.4&&!S.tot,img=schraeg?SCHRAEG[quer_>0?0:1][n]:RADS[n],b=schraeg?h:w;
+ /* zu langsam: Moritz bleibt stehen und kippt zur Seite um (immer schneller), prallt auf, huepft kurz und bleibt liegen */
+ const tt=S.tot,fall=tt?(S.x>0?-1:1)*(Math.PI/2*Math.min(1,tt/.75)**2-(tt>.75&&tt<.95?Math.sin((tt-.75)/.2*Math.PI)*.07:0)):0;
+ g.rotate(tt?fall:Math.max(-.07,Math.min(.07,quer_*.035)));
+ const schraeg=Math.abs(quer_)>.4&&!S.tot,img=schraeg?(S.kh?SCHRAEGk:SCHRAEG)[quer_>0?0:1][n]:(S.kh?RADSk:RADS)[n],b=schraeg?h:w;
  const male=i=>g.drawImage(i,Math.round(-b/2),Math.round(-h*62/64),Math.round(b),Math.round(h));
  if(schraeg||S.tot)male(img);
- else{g.save();g.rotate(S.neig);male(NUR_RAD[n]);g.restore();male(NUR_ER[n])}
+ else{g.save();g.rotate(S.neig);male(NUR_RAD[n]);g.restore();male((S.kh?NUR_ERk:NUR_ER)[n])}
  g.restore()}
 function bogen(d){const a=P(-3.6,0,d),b=P(3.6,0,d),t=P(0,3.2,d),s=a[2];
  for(const q of[a,b])ln(q[0],q[1],q[0],t[1],Math.max(1,.18*s),"#ddd");
- re(a[0],t[1],b[0]-a[0],.7*s,"#e3182d");g.fillStyle="#fff";g.font="bold "+Math.max(4,.55*s)+"px Courier New";g.textAlign="center";g.textBaseline="middle";g.fillText("ZIEL",t[0],t[1]+.36*s)}
+ re(a[0],t[1],b[0]-a[0],.7*s,"#e3182d");g.fillStyle="#fff";g.font="bold "+Math.max(4,.55*s)+"px VFSPixel,Courier New,monospace";g.textAlign="center";g.textBaseline="middle";g.fillText("ZIEL",t[0],t[1]+.36*s)}
 /* Dinge hinter dem Horizont nur oberhalb der Bodenkante zeigen */
 function hinterKugel(d,fn){if(d<=DH){fn();return}g.save();const k=kante();g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,H);for(let i=k.length-1;i>=0;i--)g.lineTo(k[i][0],k[i][1]);g.lineTo(0,H);g.closePath();g.clip();fn();g.restore()}
 function gleisZeichnen(){
@@ -639,7 +777,7 @@ function zeichne(){g.save();
  if(S.tot&&S.sturz&&S.tot<.15)re(0,0,W,H,"rgba(255,255,255,.6)");
  if(warte)re(0,0,W,H,"rgba(0,0,0,.62)");
  if(S.fertig)endeUeber();else hud()}
-function txt(t,x,y,s,f,a="center"){g.font="bold "+s+"px Courier New";g.textAlign=a;g.textBaseline="middle";g.lineWidth=3;g.lineJoin="round";g.strokeStyle="#000";g.strokeText(t,x,y);g.fillStyle=f;g.fillText(t,x,y)}
+function txt(t,x,y,s,f,a="center"){const p=s<17?10:s<36?20:Math.round(s/10)*10;g.font="bold "+p+"px VFSPixel,Courier New,monospace";g.textBaseline="middle";g.textAlign="left";const w=g.measureText(t).width;let X=a==="center"?x-w/2:a==="right"?x-w:x;X=Math.round(X);y=Math.round(y);g.lineWidth=p/5;g.lineJoin="miter";g.miterLimit=4;g.strokeStyle="#000";g.strokeText(t,X,y);g.fillStyle=f;g.fillText(t,X,y)}
 /* pulsierender Schriftzug zur Kombo, je hoeher desto groesser */
 function komboBild(){const mal=malNehmen(S.combo);if(mal<2||S.tot||S.fertig||S.since>.9)return;
  const ultra=mal===10,puls=1+Math.sin(S.uhr*(ultra?18:11))*(ultra?.2:.13);
@@ -653,16 +791,40 @@ function hud(){
  re(W-70,22,62,6,"#000");re(W-69,23,60*S.v/VMAX,4,"#7dff7a");
  /* Taktanzeige: Ring zieht sich zusammen, treten wenn er den Kreis trifft */
  const cx=W/2,cy=22;g.lineWidth=3;g.strokeStyle="#fff";g.beginPath();g.arc(cx,cy,9,0,7);g.stroke();
- if(S.foot&&S.since<.9){const e=Math.abs(S.since-TAKT),r=Math.max(2,9+(TAKT-S.since)*60);
+ if(S.foot&&S.since<.9){const e=Math.abs(S.since-TAKT),r=Math.max(2,9+(TAKT-S.since)*(24/TAKT));
   g.strokeStyle=e<.06?"#7dff7a":"#ffd54a";g.beginPath();g.arc(cx,cy,r,0,7);g.stroke()}
  txt(S.foot==="L"?"R":"L",cx,cy+1,11,"#fff");
  if(warnt()&&Math.floor(S.bahnUhr*5)%2===0)txt("!",W/2,H/2,96,"#ff2a2a")
  if(!S.tot&&!S.fertig&&S.langsam>0)txt("Schneller! "+Math.max(1,Math.ceil(GEDULD-S.langsam)),W/2,62,14,"#ff9a4a");
  if(S.msgT>0)txt(S.msg,cx,48,12,S.q);
- if(S.tot>(S.sturz?1.3:0))kasten(S.grund,"Gleich nochmal ...");}
-function kasten(a,b){re(30,72,260,48,"rgba(0,0,0,.8)");txt(a,W/2,87,15,"#fff");txt(b,W/2,106,11,"#ffd54a")}
+ if(S.tot>(S.sturz?1.3:.75))kasten(S.grund,"Gleich nochmal ...");}
+/* Pixelschrift fuer die Meldungen: echte 5x7-Pixelbuchstaben (fett, mit Umriss), keine geglaettete Schrift */
+const PIXF=(()=>{const G={};const d=(c,r,o=0)=>{G[c]={r,o}};
+ d("a",[".###.","....#",".####","#...#",".####"],2);d("b",["#....","#....","####.","#...#","#...#","#...#","####."]);d("c",[".###.","#...#","#....","#...#",".###."],2);
+ d("d",["....#","....#",".####","#...#","#...#","#...#",".####"]);d("e",[".###.","#...#","#####","#....",".###."],2);d("f",["..##.",".#..#",".#...","###..",".#...",".#...",".#..."]);
+ d("g",[".####","#...#","#...#","#...#",".####","....#",".###."],2);d("h",["#....","#....","#.##.","##..#","#...#","#...#","#...#"]);
+ d("i",["#",".","#","#","#","#","#"]);d("k",["#....","#....","#..#.","#.#..","##...","#.#..","#..#."]);d("l",["#","#","#","#","#","#","#"]);
+ d("m",["##.#.","#.#.#","#.#.#","#.#.#","#.#.#"],2);d("n",["#.##.","##..#","#...#","#...#","#...#"],2);d("o",[".###.","#...#","#...#","#...#",".###."],2);
+ d("p",["####.","#...#","#...#","#...#","####.","#....","#...."],2);d("r",["#.##.","##..#","#....","#....","#...."],2);d("s",[".####","#....",".###.","....#","####."],2);
+ d("t",[".#..",".#..","###.",".#..",".#..",".#..","..##"]);d("u",["#...#","#...#","#...#","#..##",".##.#"],2);d("v",["#...#","#...#","#...#",".#.#.","..#.."],2);
+ d("w",["#...#","#...#","#.#.#","#.#.#",".#.#."],2);d("z",["#####","...#.","..#..",".#...","#####"],2);
+ d("ä",[".#.#.",".....",".###.","....#",".####","#...#",".####"]);
+ d("A",[".###.","#...#","#...#","#####","#...#","#...#","#...#"]);d("B",["####.","#...#","#...#","####.","#...#","#...#","####."]);
+ d("D",["####.","#...#","#...#","#...#","#...#","#...#","####."]);d("G",[".###.","#...#","#....","#..##","#...#","#...#",".####"]);
+ d("I",["###",".#.",".#.",".#.",".#.",".#.","###"]);d("J",["..###","...#.","...#.","...#.","...#.","#..#.",".##.."]);
+ d("R",["####.","#...#","#...#","####.","#.#..","#..#.","#...#"]);d("T",["#####","..#..","..#..","..#..","..#..","..#..","..#.."]);
+ d("V",["#...#","#...#","#...#","#...#","#...#",".#.#.","..#.."]);d("!",["#","#","#","#","#",".","#"]);d(".",["#"],6);d(" ",["..."],0);
+ const br=c=>{const q=G[c]||G[" "];return Math.max(...q.r.map(x=>x.length))+1};
+ const breite=t=>{let w=0;for(const c of t)w+=br(c)+1;return w};   /* +1 durch die fette Schrift */
+ const mal=(t,x,y,f)=>{let px=Math.round(x-breite(t)/2);const o=G;
+  for(const pass of[0,1]){for(const c of t){const q=G[c]||G[" "];
+   q.r.forEach((z,j)=>{for(let i=0;i<z.length;i++)if(z[i]==="#"){const X=px+i,Y=y-4+q.o+j;
+    if(!pass){for(let a=-1;a<=2;a++)for(let b=-1;b<=1;b++)re(X+a,Y+b,1,1,"#000")}else{re(X,Y,2,1,f)}}});px+=br(c)+1}
+   px=Math.round(x-breite(t)/2)}};
+ return{mal,breite}})();
+function kasten(a,b){const z=a.split("\n");if(z.length>1){re(14,60,292,70,"rgba(0,0,0,.8)");PIXF.mal(z[0],W/2,78,"#fff");PIXF.mal(z[1],W/2,95,"#fff");PIXF.mal(b,W/2,114,"#ffd54a");return}re(30,70,260,52,"rgba(0,0,0,.8)");PIXF.mal(a,W/2,88,"#fff");PIXF.mal(b,W/2,106,"#ffd54a")}
 const trB=[...document.querySelectorAll("#tr button")];
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);zeichne();
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);bahnTon();zeichne();
  for(const b of trB)b.classList.toggle("next",!!S.foot&&b.dataset.t!==S.foot&&Math.abs(S.since-TAKT)<.06)}
 document.querySelectorAll(".p button").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();tritt(b.dataset.t)});
 });
@@ -672,7 +834,7 @@ addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(e.repeat)return;
  if(k==="arrowleft")lenk(-1);else if(k==="arrowright")lenk(1);else if(k==="a")tritt("L");else if(k==="d")tritt("R");else if(k==="enter"&&S.fertig&&S.ende>E_FERTIG)neu();else return;e.preventDefault()});
 document.getElementById("b").addEventListener("pointerdown",()=>{if(S.fertig&&S.ende>E_FERTIG)neu()});
 neu();requestAnimationFrame(frame);
-return{los,neu,tritt,lenk,step,zeichne,get S(){return S}}
+return{los,neu,tritt,lenk,step,zeichne,Ton,get S(){return S}}
 })();
 </script>
 </body>

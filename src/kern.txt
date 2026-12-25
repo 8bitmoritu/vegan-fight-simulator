@@ -42,7 +42,8 @@ body{display:flex;justify-content:center;align-items:center}
 #menu small{display:block;opacity:.7;font-size:.8em}
 #again{grid-column:1/-1}
 canvas{image-rendering:pixelated;width:100%;height:auto;display:block}
-html,body{font-family:"Courier New",ui-monospace,monospace;font-weight:700}
+@font-face{font-family:VFSPixel;src:url(data:font/woff;base64,@@FONT@@) format("woff");font-weight:100 900;font-display:block}
+html,body{font-family:VFSPixel,"Courier New",ui-monospace,monospace;font-weight:700}
 #sEn{width:26%;right:11%;top:4%}#sPl{width:30%;left:9%;bottom:8%}
 #scene,#ui,.box,#menu button{border-radius:0}
 #scene{background:linear-gradient(var(--sky1) 0 55%,var(--ground) 55%)}
@@ -75,12 +76,9 @@ html,body{font-family:"Courier New",ui-monospace,monospace;font-weight:700}
 #world{display:none;width:min(100%,520px);padding:10px}
 #wbox{position:relative;border:3px solid var(--line);background:#9fd6e8}
 #w3{width:100%;aspect-ratio:8/5;display:block;image-rendering:pixelated}
-#hud{position:absolute;left:8px;top:6px;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:2px 8px;font-size:13px}
 #wmsg{position:absolute;left:8px;right:8px;top:40px;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:6px 10px;font-size:clamp(12px,3.2vw,15px);display:none}
 #stick{position:absolute;left:12px;bottom:12px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(0,0,0,.4);touch-action:none}
 #knob{position:absolute;left:27px;top:27px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55)}
-#whint{margin-top:8px;font-size:clamp(11px,3vw,13px)}
-#wnew{position:absolute;right:8px;top:6px;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}
 .npcb{position:absolute;background:#fff;color:#111;border:2px solid #111;padding:2px 6px;font-size:clamp(11px,3.2vw,14px);white-space:nowrap;transform:translate(-50%,-100%);display:none;pointer-events:none;z-index:2}
 .bar2{position:absolute;left:0;right:0;height:11%;background:#000;display:none;z-index:2;transition:height 1.5s cubic-bezier(.45,0,.2,1)}.bar2.out{height:0}
 #bt{top:0}#bb{bottom:0}
@@ -91,8 +89,8 @@ html,body{font-family:"Courier New",ui-monospace,monospace;font-weight:700}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .npcb{animation:fadein .3s}
 #cap{transition:opacity .35s}
-#wbox.cut #hud,#wbox.cut #stick,#wbox.cut #wnew{display:none}
-#hud,#stick,#wnew{animation:fadein 1.2s}
+#wbox.cut #stick{display:none}
+#stick{animation:fadein 1.2s}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:6}
 #ptitle{position:absolute;left:0;right:0;top:42%;text-align:center;color:#fff;font-size:clamp(22px,7vw,40px);letter-spacing:.15em;text-shadow:3px 3px 0 #000;opacity:0;transition:opacity 1s;z-index:7;pointer-events:none}
 #bbtn{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);display:none;z-index:4;background:var(--panel);color:var(--ink);border:3px solid var(--line);padding:8px 16px;font:inherit;font-size:clamp(13px,3.6vw,17px);cursor:pointer}
@@ -100,19 +98,53 @@ html,body{font-family:"Courier New",ui-monospace,monospace;font-weight:700}
 #tz{position:absolute;inset:0;transform-origin:73% 17%}
 #tc{width:100%;height:100%;image-rendering:pixelated;display:block}
 .tb{position:absolute;left:4%;top:10%;max-width:44%;background:#fff;color:#111;border:2px solid #111;padding:6px 10px;font-size:clamp(11px,3vw,14px);line-height:1.3;display:none;animation:fadein .62s}
+/* Lauras Denkblasen (Koenigsstrasse, Bahn): rund, mit zwei kleinen Blasen zum Kopf; gedacht, also ohne Ton */
+#lsay,#tbub{border-radius:18px}
+#lsay{margin-top:-28px;padding:4px 12px}
+#lsay::before,#lsay::after,#tbub::before,#tbub::after{content:"";position:absolute;box-sizing:border-box;border-radius:50%;background:#fff;border:2px solid #111}
+#lsay::before{width:14px;height:14px;left:50%;margin-left:-10px;bottom:-17px}
+#lsay::after{width:9px;height:9px;left:50%;margin-left:-2px;bottom:-28px}
+#tbub::before{width:14px;height:14px;right:16px;bottom:-17px}
+#tbub::after{width:9px;height:9px;right:3px;bottom:-28px}
 #cloud{position:absolute;left:56%;top:2%;width:34%;height:30%;background:#fff;border:3px solid #111;border-radius:50%;display:none;animation:fadein 1.2s}
 #cloud canvas{position:absolute;left:12%;top:12%;width:76%;height:76%;image-rendering:pixelated;border-radius:40%}
 #cloud i{position:absolute;background:#fff;border:3px solid #111;border-radius:50%}
 #cloud .d1{left:-6%;bottom:-16%;width:9%;height:13%}#cloud .d2{left:-14%;bottom:-34%;width:5%;height:8%}
 .mute{display:block;margin:8px 0 0 auto;font:inherit;font-size:clamp(11px,3vw,13px);padding:6px 12px;background:var(--panel);color:var(--ink);border:2px solid var(--line);cursor:pointer}.mute:focus-visible{outline:3px solid var(--hp-mid);outline-offset:1px}
 #tskip{position:absolute;right:8px;bottom:8px;z-index:2;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}
-</style>
+/* Spiel fuellt das ganze Fenster: passeSpiel() skaliert #world und #game, ohne etwas abzuschneiden.
+   .quer = Fenster breiter als hoch (Kampf zweispaltig), .breit = sehr breit (Musik-Knopf neben dem Bild) */
+body{overflow:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+/* position:fixed, damit nichts ueber den Rand ragt: iPhone-Safari vergroessert sonst den Rahmen und schneidet ab */
+body{position:fixed;inset:0;height:auto}
+#world,#game{position:fixed;left:50%;top:calc(50% + (env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/2);transform-origin:50% 50%;transform:translate(-50%,-50%);padding:8px}
+body:not(.quer) #ui{min-height:230px}
+body.breit #world{width:692px;padding:8px 96px}
+body.breit #world .mute{position:absolute;right:6px;bottom:8px;width:auto;white-space:nowrap;margin:0;font-size:10px;padding:4px 6px}
+body.quer #game{width:734px}
+body.quer #scene{float:left;width:440px}
+body.quer #ui{float:right;width:270px;height:292px;margin:0;display:flex;flex-direction:column;min-height:0;overflow:auto}
+body.quer #txt{flex:1 0 auto;min-height:56px;font-size:14px;padding:8px 10px;border-right:0;border-bottom:2px solid var(--line)}
+body.quer #menu{padding:6px;gap:5px}
+body.quer #menu button{font-size:12px;padding:5px 3px}
+body.quer #game .mute{float:right;margin:6px 0 0;font-size:11px;padding:5px 10px}
+body.quer #intro b{font-size:22px}
+/* Handy hochkant gehalten: Hinweis, dass das Spiel im Querformat gespielt wird (Tippen auf "Trotzdem spielen" blendet ihn aus) */
+#drehen{display:none}
+@media (pointer:coarse) and (orientation:portrait){
+ #drehen{display:flex;position:fixed;inset:0;z-index:2147483000;background:rgba(10,12,11,.94);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;font-size:18px;padding:24px;font-family:VFSPixel,"Courier New",monospace;font-weight:700}
+ #drehen span{font-size:64px;display:block;animation:drehen 1.6s ease-in-out infinite alternate}
+ #drehen button{font:inherit;color:#ffd54a;background:none;border:2px solid #ffd54a;padding:10px 16px;border-radius:8px;cursor:pointer}
+ #drehen.weg{display:none}
+ @keyframes drehen{to{transform:rotate(-90deg)}}
+}
+</style><script>try{document.fonts.load("10px VFSPixel")}catch(e){}</script>
 </head>
 <body>
+<div id="drehen"><span>📱</span>Bitte das Handy quer halten<button type="button" id="drehenOk">Trotzdem spielen</button></div>
 <div id="world">
- <div id="wbox"><canvas id="w3" width="320" height="200"></canvas><div id="hud"></div><button id="wnew">Neues Spiel</button><div id="wmsg"></div><div class="bar2" id="bt"></div><div class="bar2" id="bb"></div><div id="cap"></div><div class="npcb" id="lsay">Was glotzt der mich eigentlich so an?</div><button id="cskip">Überspringen ▸</button><div id="fade"></div><div id="ptitle">KARLSAUE</div><button id="bbtn"></button>
+ <div id="wbox"><canvas id="w3" width="320" height="200"></canvas><div id="wmsg"></div><div class="bar2" id="bt"></div><div class="bar2" id="bb"></div><div id="cap"></div><div class="npcb" id="lsay">Was glotzt der mich eigentlich so an?</div><button id="cskip">Überspringen ▸</button><div id="fade"></div><div id="ptitle">KARLSAUE</div><button id="bbtn"></button>
 <div id="tramscene"><div id="tz"><canvas id="tc" width="320" height="200"></canvas><div id="tbub" class="tb">Oh man, was war das denn heute....</div><div id="cloud"><canvas id="cc" width="64" height="40"></canvas><i class="d1"></i><i class="d2"></i></div></div><button id="tskip">Überspringen ▸</button></div><div id="stick"><div id="knob"></div></div></div>
- <div id="whint">Untere Königsstraße, Kassel. Bewegen: WASD / Pfeiltasten oder Stick unten links. Folge der Straße nach vorn. Wenn du mit einem Gegner zusammenstößt, beginnt der Kampf.</div>
  <button class="mute" data-ctx="world" type="button"></button>
 </div>
 <div id="game">
@@ -133,31 +165,64 @@ html,body{font-family:"Courier New",ui-monospace,monospace;font-weight:700}
  <button class="mute" data-ctx="battle" type="button"></button>
 </div>
 <div id="err" style="display:none;position:fixed;left:0;right:0;bottom:0;background:#a00;color:#fff;font:12px monospace;padding:6px;z-index:99;white-space:pre-wrap"></div>
+<script>
+function passeSpiel(){const b=document.body,v=innerWidth/innerHeight;b.classList.toggle("quer",v>1);b.classList.toggle("breit",v>1.7);
+ const c=getComputedStyle(b),w=b.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),h=b.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);
+ for(const id of ["world","game"]){const e=document.getElementById(id);if(e.offsetWidth&&e.offsetHeight)e.style.transform="translate(-50%,-50%) scale("+Math.min(w/e.offsetWidth,h/e.offsetHeight)+")"}}
+addEventListener("resize",passeSpiel);
+if(window.ResizeObserver){const o=new ResizeObserver(passeSpiel);for(const e of [document.body,document.getElementById("world"),document.getElementById("game")])o.observe(e)}
+passeSpiel();
+document.getElementById("drehenOk").addEventListener("click",()=>document.getElementById("drehen").classList.add("weg"));
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 window.onerror=(m,u,l)=>{const e=document.getElementById("err");e.style.display="block";e.textContent="Fehler: "+m+" (Zeile "+l+")"};
 function showErr(e){const b=document.getElementById("err");b.style.display="block";b.textContent="Fehler: "+(e&&e.message||e)+(e&&e.stack?"\n"+String(e.stack).split("\n")[1]:"")}
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SND={musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@"};
-const MUTES={world:false,battle:false};try{MUTES.world=localStorage.getItem("laura-mute-world")==="1";MUTES.battle=localStorage.getItem("laura-mute-battle")==="1"}catch(e){}
-let AC=null,MG=null,CUR=null,VT=0;const SB={};
-function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C();MG=AC.createGain();MG.gain.value=1;MG.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
+const SND={laura_reden:"@@SND:laura_reden@@",musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@",musik_kampf:"@@SND:musik_kampf@@",wurstpeitsche:"@@SND:wurstpeitsche@@",baerenbrueller:"@@SND:baerenbrueller@@",dietrich_herz_reden:"@@SND:dietrich_herz_reden@@",dietrich_herz_schmerz_1:"@@SND:dietrich_herz_schmerz_1@@",dietrich_herz_schmerz_2:"@@SND:dietrich_herz_schmerz_2@@",dietrich_herz_schmerz_3:"@@SND:dietrich_herz_schmerz_3@@"};
+const MUTES={world:false,battle:false};
+let AC=null,MG=null,MM=null,CUR=null,VT=0;const SB={};
+/* In der Story-Kette nutzen die Level den schon freigeschalteten Ton der Startseite mit; sonst eigener Ton (dann braucht es ein Tippen) */
+function geteilterTon(){try{if(!(window.VFS_KETTE||window.VFS_TON)||!window.parent||window.parent===window||!window.parent.mCtx)return null;const a=window.parent.mCtx();return window.VFS_TON||a.state==="running"?a:null}catch(e){return null}}
+function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext,P=geteilterTon();if(P){AC=P;try{window.parent.fremdReg(()=>{try{const PW=window.parent;try{music(false);voiceStop();lauraStop();bahnTonAus()}catch(e){}MG.gain.setTargetAtTime(0,AC.currentTime,.15);MM.gain.setTargetAtTime(0,AC.currentTime,.15);PW.setTimeout(()=>{try{MG.disconnect();MM.disconnect()}catch(e){}},700)}catch(e){}})}catch(e){}}else AC=new C();MG=AC.createGain();MG.gain.value=1;MG.connect(AC.destination);/* MM: nur Musik (eigener Lautstaerkeregler im Startbildschirm), MG: Geraeusche */MM=AC.createGain();MM.__vfsMusik=1;MM.connect(AC.destination)}if(AC.state==="suspended"&&!tonGehalten())AC.resume();return AC}
+/* solange das Menue "Sounds" ueber dem Level offen ist, darf nichts den Ton wieder starten */
+function tonGehalten(){try{return !!window.parent.tonAuf}catch(e){return false}}
 function sbuf(k){if(!SB[k]){const b=atob(SND[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);SB[k]=new Promise((ok,no)=>{const p=actx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return SB[k]}
 function voiceStop(){VT++;if(CUR){try{CUR.stop()}catch(e){}CUR=null}}
-async function voice(k,loop){if(!k||!SND[k])return;voiceStop();const t=VT;try{const a=actx(),buf=await sbuf(k);if(t!==VT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=!!loop;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();CUR=s}catch(e){}}
+/* TONENDE: wann der zuletzt gestartete Ton ausklingt; luft() wartet das ab, plus eine Atempause */
+let TONENDE=0;const tonBis=buf=>{TONENDE=Math.max(TONENDE,performance.now()+buf.duration*1000)};
+const luft=pause=>sleep(Math.min(4000,Math.max(0,TONENDE-performance.now()))+pause);
+/* Sprechblase im Kampf: Buchstabe fuer Buchstabe, der unsichtbare Rest haelt die Groesse der Blase fest */
+async function tippe(b,text){const da=document.createElement("span"),rest=document.createElement("span");rest.style.visibility="hidden";rest.textContent=text;b.replaceChildren(da,rest);b.style.display="block";
+ const t0=performance.now();let n=0;while(n<text.length&&da.isConnected){await sleep(22);n=Math.min(text.length,Math.floor((performance.now()-t0)/22));da.textContent=text.slice(0,n);rest.textContent=text.slice(n)}}
+/* tippen und stehen lassen: mindestens ms, und nach dem letzten Buchstaben noch Zeit zum Lesen */
+/* Redeton nur, solange die Woerter entstehen: Ton starten (laeuft in Schleife, falls zu kurz), tippen, beim letzten Buchstaben abschneiden.
+   Jede vertonte Sprechblase laeuft ueber lauraSagt bzw. eine eigene Funktion nach diesem Muster */
+async function lauraSagt(b,text){lauraTon(text);const n=LRT;await tippe(b,text);if(n===LRT)lauraStop()}
+/* Text bis Buchstabe n zeigen, der Rest steht unsichtbar da (fuer Blasen, die im Bildtakt tippen) */
+function tippStand(b,text,n){n=Math.max(0,Math.min(text.length,n));if(b.tippN===n&&b.firstChild&&b.textContent===text)return;b.tippN=n;const da=document.createElement("span"),rest=document.createElement("span");rest.style.visibility="hidden";da.textContent=text.slice(0,n);rest.textContent=text.slice(n);b.replaceChildren(da,rest)}
+async function blase(b,text,ms,tipper=tippe){const t0=performance.now();await tipper(b,text);await sleep(Math.max(2200,ms-(performance.now()-t0)));b.style.display="none"}
+async function voice(k,loop){if(!k||!SND[k])return;voiceStop();const t=VT;try{const a=actx(),buf=await sbuf(k);if(t!==VT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=!!loop;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();CUR=s;if(!loop)tonBis(buf)}catch(e){}}
+/* Angriffs-Geraeusch auf eigenem Kanal, damit der Schadenston des Gegners es nicht abschneidet */
+async function sfx(k){try{const a=actx(),buf=await sbuf(k),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.8;s.connect(g);g.connect(MG);s.start();tonBis(buf)}catch(e){}}
 function eHit(){const h=E&&E.snd&&E.snd.hit;if(h&&en.hp>0)voice(h[Math.floor(Math.random()*h.length)])}
 let MUS=null,MT=0;
 async function music(on,ctx){ctx=ctx||"world";const key=ctx==="world"?"musik_stadt":"musik_kampf",t=++MT,have=on&&SND[key];
  if(MUS){const o=MUS;MUS=null;try{if(have)o.s.stop();else{o.g.gain.setTargetAtTime(0,o.a.currentTime,.12);o.s.stop(o.a.currentTime+.7)}}catch(e){}}
- if(!have)return;try{const a=actx(),buf=await sbuf(key);if(t!==MT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.3,a.currentTime,.9);s.connect(g);g.connect(MG);s.start();MUS={s,g,a,ctx}}catch(e){}}
-["pointerdown","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{if(AC&&AC.state==="suspended")AC.resume()},{passive:true}));
-function setMute(ctx,v,keep){MUTES[ctx]=!!v;if(!keep)try{localStorage.setItem("laura-mute-"+ctx,v?"1":"0")}catch(e){}
+ if(!have)return;try{const a=actx(),buf=await sbuf(key);if(t!==MT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;if(key==="musik_kampf"){s.loopStart=5.18;s.loopEnd=77.18}/* Schlagzeug-Vorspiel nur einmal, Schleife ab Riff */g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.3,a.currentTime,ctx==="battle"?.05:.9);s.connect(g);g.connect(MM);s.start();MUS={s,g,a,ctx}}catch(e){}}
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
+function entsperre(){if(tonGehalten())return;try{const a=actx();if(a.state!=="running")a.resume();if(!entsperre.ok){entsperre.ok=1;const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}}catch(e){}}/* iOS schaltet Ton nur bei touchend/click frei */
+["pointerdown","pointerup","keydown","touchstart","touchend","click"].forEach(ev=>addEventListener(ev,()=>{if(tonGehalten())return;if(AC&&AC.state!=="running")AC.resume();entsperre()},{passive:true}));
+/* Knopf "♪ Menü" (Taste M): der Rahmen haelt das Spiel an und zeigt dieselben Regler wie "Sounds" im Startbildschirm; ohne Rahmen schaltet er nur die Musik */
+function imRahmen(){try{return window.parent!==window&&!!window.parent.tonMenue}catch(e){return false}}
+function tonKnopf(c){if(imRahmen())window.parent.tonMenue();else setMute(c,!MUTES[c])}
+function setMute(ctx,v){MUTES[ctx]=!!v;
  if(MUS&&MUS.ctx===ctx)MUS.g.gain.setTargetAtTime(v?0:.3,MUS.a.currentTime,.02);
- document.querySelectorAll('.mute[data-ctx="'+ctx+'"]').forEach(b=>{b.textContent=v?"Musik: aus (M)":"Musik: an (M)";b.setAttribute("aria-pressed",!!v)})}
-document.querySelectorAll(".mute").forEach(b=>b.onclick=()=>{const c=b.dataset.ctx;setMute(c,!MUTES[c]);b.blur()});
-addEventListener("keydown",e=>{if(e.key.toLowerCase()!=="m"||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const c=$("#game").style.display==="block"?"battle":"world";setMute(c,!MUTES[c])});
-setMute("world",MUTES.world,1);setMute("battle",MUTES.battle,1);
+ document.querySelectorAll('.mute[data-ctx="'+ctx+'"]').forEach(b=>{b.textContent=imRahmen()?"♪ Menü":v?"Musik: aus (M)":"Musik: an (M)"})}
+document.querySelectorAll(".mute").forEach(b=>b.onclick=()=>{b.blur();tonKnopf(b.dataset.ctx)});
+addEventListener("keydown",e=>{if(e.key.toLowerCase()!=="m"||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const c=$("#game").style.display==="block"?"battle":"world";tonKnopf(c)});
+setMute("world",false);setMute("battle",false);
 let pl,en,coffee,busy,power=false,ei=0,E,blind=false;
 const moves=[
  {n:"Vegane Wurstpeitsche",s:"20 Schaden",dmg:20,fx:whip,t:"Laura zückt die vegane Wurstpeitsche!"},
@@ -169,6 +234,15 @@ const moves=[
 const ENEMIES=[
 //@@TEIL 05
 ];
+/* Lauras Redesound, gilt fuer jede Sprechblase, in der Laura etwas sagt: Dauer nach der Textlaenge (wie bei Moritz), laenger als die Aufnahme: geloopt.
+   sichtbar = Sekunden, die die Blase zu sehen ist (der Ton hoert nie spaeter auf als die Blase) */
+let LR=null,LRT=0;
+function lauraStop(){LRT++;if(!LR)return;const o=LR;LR=null;try{const t=AC.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.02);o.s.stop(t+.1)}catch(e){}}
+async function lauraTon(txt,sichtbar){lauraStop();const n=LRT;try{const a=actx(),buf=await sbuf("laura_reden");if(n!==LRT)return;
+ const d=Math.min(sichtbar||1e9,Math.max(.35,(txt||"").length*.08)),V=.35,s=a.createBufferSource(),g=a.createGain(),t=a.currentTime;
+ s.buffer=buf;if(d>buf.duration-.1){s.loop=true;s.loopStart=.05;s.loopEnd=buf.duration-.05}
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(V,t+.015);g.gain.setValueAtTime(V,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d);
+ s.connect(g);g.connect(MG);s.start(t);s.stop(t+d+.02);LR={s,g}}catch(e){}}
 const rnd=([a,b])=>a+Math.floor(Math.random()*(b-a+1));
 async function say(t,v,loop){const e=$("#txt");e.textContent="";if(v)voice(v,loop);for(const c of t){e.textContent+=c;await sleep(22)}if(loop)voiceStop();await sleep(1500)}
 function bar(box,u){const i=box.querySelector("i"),p=Math.max(0,u.hp)/u.max;i.style.width=p*100+"%";i.style.background=p>.5?"var(--hp-ok)":p>.2?"var(--hp-mid)":"var(--hp-low)"}
@@ -182,6 +256,7 @@ async function hitFoe0(mv){
  await say(mv.t);
  if(blind){blind=false;setBl();if(Math.random()<.4){await say("Geblendet verfehlt Laura "+E.name+"!");return}}
  const r=await mv.fx();
+ await luft(350);
  if(r===false){await say(E.name+" bleibt völlig ungerührt.");return}
  const dm=mv.dmg*(power?2:1);en.hp-=dm;eHit();await flash($("#sEn"));draw();
  if(power){power=false;setPow();await say("Die Superkraft verdoppelt den Schaden: "+dm+"!")}
@@ -191,6 +266,7 @@ async function turn(i){
  if(busy)return;busy=true;menu(false);
  if(i===-1){coffee--;pl.hp=Math.min(pl.max,pl.hp+20);pl.mp=Math.min(50,pl.mp+10);draw();await say("Laura trinkt Schwarztee mit Milch und erholt sich um 20 LP, aber die Milch macht müde: +10 MP!");if(!power&&pl.mp<50&&Math.random()<.2){power=true;setPow();await say("Superkräfte! Lauras nächster Angriff macht doppelten Schaden!")}}
  else await hitFoe(moves[i]);
+ await luft(900);
  if(en.hp<=0)return win();
  if(pl.mp>=50){$("#sPl").classList.add("asleep");$("#zzz").style.display="block";await say("Laura ist vor Erschöpfung eingeschlafen ... GAME OVER");return end()}
  E.draw();$("#sEn").classList.add("faceL");
@@ -200,6 +276,7 @@ async function turn(i){
  else if(m.acc&&Math.random()>m.acc)await say("Laura weicht aus!");
  else{$("#sEn").classList.add("lungeE");await sleep(180);$("#sEn").classList.remove("lungeE");await hurt(rnd(m.d))}
  $("#sEn").classList.remove("faceL");
+ await luft(900);
  if(pl.hp<=0){await say("Laura ist erschöpft ... "+E.name+" hat gewonnen.");return end()}
  if(en.hp<=0)return win();
  $("#txt").textContent="Was soll Laura tun?";busy=false;menu(true)}
@@ -207,14 +284,14 @@ function setPow(){$("#sPl").classList.toggle("super",power);$("#bPl").classList.
 function end(lab,fn){const b=document.createElement("button");b.id="again";b.textContent=lab||"Nochmal spielen";b.onclick=fn||(()=>begin(ei,false));$("#menu").appendChild(b);busy=false}
 function setBl(){$("#bPl").classList.toggle("bl",blind)}
 async function hurt(d){pl.hp-=d;await flash($("#sPl"));draw()}
-async function win(){await say(en.koMsg||E.ko,E.snd&&E.snd.ko);await say("Laura gewinnt den Kampf!");
+async function win(){await say(en.koMsg||E.ko,E.snd&&E.snd.ko,E.snd&&E.snd.ko===E.snd.talk);await say("Laura gewinnt den Kampf!");
  $("#sEn").style.opacity=0;$("#victory").style.display="flex";
- if(E.vtext){const b=$("#bubble");b.textContent=E.vtext;b.style.display="block"}
+ if(E.vtext)lauraSagt($("#bubble"),E.vtext);
  E.done=true;save();
  if(ENEMIES.some(e=>e.done===false||e.done===undefined)){await say("Laura kehrt in die Welt zurück ...");end("Zurück in die Welt",()=>showWorld())}
  else{await say("Laura hat alle Gegner besiegt. Die Bahn wartet schon ...");end("Zurück in die Welt",()=>showWorld())}}
 const SCHLAG=$("#bubble").textContent;
-async function begin(i,keep){ei=i;E=ENEMIES[i];E.used=[];en={hp:E.hp,max:E.hp};
+async function begin(i,keep){lauraStop();ei=i;E=ENEMIES[i];E.used=[];en={hp:E.hp,max:E.hp};
  if(!keep||!pl){coffee=3;power=false}
  pl={hp:E.pm,max:E.pm,mp:0};
  blind=false;setPow();setBl();$("#sEn").style.opacity=1;$("#sEn").style.transform="";$("#victory").style.display="none";$("#bubble").style.display="none";$("#bubble").textContent=SCHLAG;$("#zzz").style.display="none";$("#sPl").classList.remove("asleep");
@@ -236,7 +313,8 @@ function lauraLower(c){const O='#f08a24',Od='#c96a14',B='#1b1b1f',R='#c4202a';
  px(c,18,40,12,2,O);px(c,17,42,14,2,O);px(c,16,44,16,2,O);px(c,21,42,1,4,Od);px(c,26,42,1,4,Od);px(c,16,45,16,1,Od);
  px(c,17,54,7,9,B);px(c,24,54,7,9,B);px(c,17,54,7,2,R);px(c,24,54,7,2,R);px(c,17,61,7,2,R);px(c,24,61,7,2,R);
  px(c,20,57,1,1,R);px(c,20,59,1,1,R);px(c,27,57,1,1,R);px(c,27,59,1,1,R)}
-function laura(){const c=$("#cPl").getContext("2d");
+/* kleid: andere Kleidung fuer einzelne Orte (z. B. lauraKleid in der Koenigsstrasse); ohne Angabe Rock und Stiefel */
+function laura(kleid){const c=$("#cPl").getContext("2d");c.clearRect(0,0,48,64);
  const S='#f1c9ae',Sd='#d9a98c',H='#e8c35c',Hd='#c9a23e',K='#2f7f78';
  for(let y=14;y<42;y++){const o=Math.round(Math.sin(y/3.5)*1.6),f=y%5?H:Hd;px(c,11+o,y,5,1,f);px(c,32-o,y,5,1,f)}
  el(c,24,15,10,11,H);
@@ -250,7 +328,7 @@ function laura(){const c=$("#cPl").getContext("2d");
  px(c,17,26,14,2,S);px(c,14,26,4,15,S);px(c,30,26,4,15,S);px(c,14,41,4,3,S);px(c,30,41,4,3,S);
  px(c,18,27,12,14,S);px(c,23,38,2,1,Sd);px(c,18,28,12,6,'#f4f4f4');px(c,18,33,12,1,'#d4d4d8');
  const T='#3b2a2a',M='#7a5a4a';px(c,30,27,4,14,T);px(c,30,26,1,1,T);px(c,33,26,1,1,T);px(c,31,29,1,1,S);px(c,32,29,1,1,S);px(c,31,30,2,2,M);px(c,31,33,1,1,M);px(c,32,35,1,1,M);px(c,31,37,1,1,M);px(c,32,39,1,1,M);px(c,30,40,1,1,'#e6e6e6');px(c,33,40,1,1,'#e6e6e6');px(c,14,28,4,4,'#f4f4f4');px(c,30,28,4,4,'#f4f4f4');px(c,14,31,4,1,'#d4d4d8');px(c,30,31,4,1,'#d4d4d8');
- lauraLower(c);
+ if(kleid)kleid(c);else lauraLower(c);
  
  outline(c,[38,30,26])}
 //@@TEIL 07
@@ -261,6 +339,7 @@ async function anim(ms,fn){const t0=performance.now();let t;do{t=Math.min(1,(per
 async function whip(){
  const iv=$("#intro");iv.style.display="block";await sleep(2500);iv.style.display="none";
  const H=[46,89],T=[116,30];
+ sfx("wurstpeitsche");
  await anim(1000,(c,t)=>{
   const re=Math.min(1,t/.55),pts=[];
   for(let i=0;i<=9;i++){const s=i/9*re;
@@ -280,9 +359,10 @@ function bearDraw(c,x,y,f,o){
 const BEAR=[0,1].map(f=>{const o=document.createElement("canvas");o.width=44;o.height=28;const c=o.getContext("2d");
  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])bearDraw(c,2+dx,2+dy,f,'#1a0f0a');bearDraw(c,2,2,f);return o});
 async function bear(){
- const A=[46,79],B=[62,74],T=[112,30];let w=0;
+ const A=[46,79],B=[62,74],T=[112,30];let w=0,br=0;
  await anim(2600,(c,t)=>{
   c.imageSmoothingEnabled=false;
+  if(t>=.2&&!br){br=1;sfx("baerenbrueller")}
   const fr=Math.floor(t*14)%2,draw=(cx,cy,s)=>c.drawImage(BEAR[fr],Math.round(cx-22*s),Math.round(cy-14*s),Math.round(44*s),Math.round(28*s));
   if(t<.2){ell(c,A[0],A[1]+1,2+t*40,8+t*30,(t*10)%2<1?'#ffd54a':'#e8742a')}
   else if(t<.4){const u=(t-.2)/.2;draw(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,.15+.85*u)}
@@ -292,7 +372,7 @@ async function bear(){
    for(let k=0;k<3;k++)if(u>k*.2)for(let i=0;i<14;i++)px(c,T[0]-8+k*7+i,T[1]-10+i,2,2,k%2?'#fff':'#ffb3a8')}
  });
  return {msg:"Der Bär verschwindet wieder in Lauras Tattoo."}}
-async function burn(){const b=$("#bubble"),old=b.textContent;if(E.comeback)b.textContent=E.comeback;b.style.display="block";await sleep(E.comeback?Math.max(5000,2500+E.comeback.length*45):5000);b.style.display="none";b.textContent=old;return {msg:"Autsch! Das hat gesessen."}}
+async function burn(){const b=$("#bubble"),old=b.textContent,text=E.comeback||old;const ms=E.comeback?Math.max(5000,2500+E.comeback.length*45):5000;await blase(b,text,ms,lauraSagt);b.textContent=old;return {msg:"Autsch! Das hat gesessen."}}
 async function ignore(){
  await sleep(900);
  if(Math.random()>=.3)return false;
@@ -303,12 +383,11 @@ async function ignore(){
 let W=null,raf=0,last=0,trig=false,CUT=null,stopT=0,seen=[0,0,0],MODE="street",BOARD=null,PK=null,immune=0,btnTxt=null,TRAM=null;const PP={x:0,z:26};
 //@@TEIL 14
 function showBattle(i,fresh){showBtn(null);music(true,"battle");cancelAnimationFrame(raf);$("#world").style.display="none";$("#game").style.display="block";begin(i,fresh?false:!!pl)}
-function showWorld(reset){voiceStop();
+function showWorld(reset){voiceStop();lauraStop();
  $("#game").style.display="none";$("#world").style.display="block";
  if(!W){try{initWorld()}catch(err){showBattle(0,true);return}}
  if(reset){P.x=0;P.z=20}
  W.en.forEach((m,k)=>{m.visible=!ENEMIES[k].done;W.sh[k+1].visible=m.visible});
- $("#hud").textContent="Besiegt: "+ENEMIES.filter(e=>e.done).length+" / "+ENEMIES.length;
  if(ENEMIES.every(e=>e.done))wmsg("Alle besiegt! Auf der linken Straßenseite wartet die Bahn.",4500);
  trig=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
  if(reset&&!ENEMIES.some(e=>e.done))startCut();else if(CUT)endCut();else if(MODE==="street")music(true)}
@@ -324,7 +403,7 @@ addEventListener("keyup",e=>{K[e.key.toLowerCase()]=0});
  const up=e=>{id=null;J.x=J.y=0;kn.style.transform=""};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up)}
 //@@TEIL 16
 function fadeTo(v,ms,cb){const f=$("#fade");f.style.transition="opacity "+ms+"ms";f.style.opacity=v;if(cb)setTimeout(cb,ms+40)}
-function labelTex(txt,w,h,bg,fg){const k=4,c=document.createElement("canvas");c.width=w*k;c.height=h*k;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;let fs=h*k*.72;g.font="bold "+fs+"px Arial,Helvetica,sans-serif";const mw=g.measureText(txt).width,lim=c.width*.92;if(mw>lim){fs*=lim/mw;g.font="bold "+fs+"px Arial,Helvetica,sans-serif"}g.textAlign="center";g.textBaseline="middle";g.fillText(txt,c.width/2,c.height/2+fs*.04);const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.LinearFilter;return t}
+function labelTex(txt,w,h,bg,fg){const k=4,c=document.createElement("canvas");c.width=w*k;c.height=h*k;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;let fs=h*k*.72;g.font="bold "+fs+"px VFSPixel,Arial,Helvetica,sans-serif";const mw=g.measureText(txt).width,lim=c.width*.92;if(mw>lim){fs*=lim/mw;g.font="bold "+fs+"px VFSPixel,Arial,Helvetica,sans-serif"}g.textAlign="center";g.textBaseline="middle";g.fillText(txt,c.width/2,c.height/2+fs*.04);const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.LinearFilter;return t}
 function birdTex(goose){const c=document.createElement("canvas");c.width=24;c.height=24;const g=c.getContext("2d");
  if(goose){el(g,12,17,7,5,"#e4e4e0");px(g,10,7,4,10,"#e4e4e0");el(g,12,6,3,3,"#e4e4e0");px(g,9,6,3,2,"#f0a020");px(g,13,5,1,1,"#111");px(g,10,9,4,1,"#333")}
  else{el(g,12,16,7,5,"#8a6b3f");el(g,12,8,3.5,3.5,"#2f7a45");px(g,9,9,6,2,"#f0a020");px(g,11,7,1,1,"#111");px(g,13,7,1,1,"#111");px(g,9,11,6,1,"#fff")}
@@ -336,11 +415,22 @@ function save(){try{localStorage.setItem(SAVE,JSON.stringify(ENEMIES.map(e=>!!e.
 function load(){try{const d=JSON.parse(localStorage.getItem(SAVE)||"null");if(Array.isArray(d))ENEMIES.forEach((e,k)=>e.done=!!d[k])}catch(e){}}
 async function flee(){if(busy)return;busy=true;menu(false);await say("Laura flieht aus dem Kampf!");
  $("#bubble").style.display="none";immune=performance.now()+4500;showWorld()}
-$("#wnew").onclick=function(){const b=this;if(b.dataset.s){clearTimeout(b.t);b.dataset.s="";b.textContent="Neues Spiel";resetGame()}
- else{b.dataset.s=1;b.textContent="Wirklich löschen?";b.t=setTimeout(()=>{b.dataset.s="";b.textContent="Neues Spiel"},3000)}};
 const H0={"#herbert":0,"#dietrich":1,"#lars":2}[location.hash];
 load();laura();
-try{if(H0!==undefined||typeof THREE==="undefined")showBattle(H0||0,true);else if(location.hash==="#karlsaue"){showWorld(false);toPark()}else if(location.hash==="#bahn"){showWorld(false);startTram()}else showWorld(true)}catch(e){showErr(e);try{showBattle(0,true)}catch(e2){}}
+function starteSpiel(){try{if(H0!==undefined||typeof THREE==="undefined")showBattle(H0||0,true);else if(location.hash==="#karlsaue"){showWorld(false);toPark()}else if(location.hash==="#bahn"){showWorld(false);startTram()}else showWorld(true)}catch(e){showErr(e);try{showBattle(0,true)}catch(e2){}}}
+/* Start erst nach einem Tippen (Browser erlaubt Ton erst nach Tippen). Der Schirm geht zuerst ganz weg; erst dann beginnen Musik und Inhalt, aus Schwarz eingeblendet.
+   Das Tippen, das den Schirm wegnimmt, gehoert nur dem Schirm und geht nicht ans Spiel weiter (sonst wuerde z. B. Enter gleich die Anfangsszene ueberspringen). */
+{const st=document.createElement("style");st.textContent="@keyframes bitteT{from{opacity:.35}to{opacity:1}}";document.head.appendChild(st);
+ const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#000;color:#eef0e8;display:flex;align-items:center;justify-content:center;font:700 20px VFSPixel,\"Courier New\",monospace;letter-spacing:.14em;cursor:pointer;touch-action:manipulation;transition:opacity .9s ease";
+ o.innerHTML='<div style="transition:opacity .4s ease"><span style="animation:bitteT 1.2s ease-in-out infinite alternate">Bitte tippen</span></div>';
+ let los=0;const go=e=>{if(los)return;if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"))return;los=1;
+  if(e.stopPropagation){e.stopPropagation();if(e.type!=="keydown"&&e.cancelable)e.preventDefault()}
+  ["click","touchend","keydown"].forEach(v=>removeEventListener(v,go,true));entsperre();o.style.pointerEvents="none";
+  if(e.type==="auto"){starteSpiel();o.style.opacity="0";setTimeout(()=>o.remove(),1000);return}   /* Story-Kette: Ton laeuft schon, kein Schirm noetig */
+  o.firstChild.style.opacity="0";
+  setTimeout(()=>{const f=$("#fade");f.style.transition="none";f.style.opacity="1";void f.offsetWidth;o.remove();starteSpiel();
+   if($("#world").style.display!=="block")f.style.opacity="0";else if(f.style.opacity==="1")setTimeout(()=>fadeTo(0,700),60)},450)};
+ document.body.appendChild(o);if(window.VFS_KETTE&&geteilterTon()){o.firstChild.style.visibility="hidden";void o.offsetWidth;go({type:"auto"})}else ["click","touchend","keydown"].forEach(v=>addEventListener(v,go,true))}
 </script>
 </body>
 </html>
