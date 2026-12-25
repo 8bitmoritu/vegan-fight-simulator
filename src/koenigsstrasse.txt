@@ -11,13 +11,23 @@ function person(seed,back){const c=document.createElement("canvas");c.width=48;c
  px(g,15,24,18,23,top);px(g,11,25,4,18,top);px(g,33,25,4,18,top);px(g,11,43,4,3,skin);px(g,33,43,4,3,skin);px(g,22,19,4,5,skin);
  el(g,24,12,7,8,back?hair:skin);px(g,16,3,16,5,hair);if(r(2)){if(back)px(g,15,6,18,18,hair);else{px(g,15,7,3,15,hair);px(g,30,7,3,15,hair)}}
  if(!back){px(g,20,12,2,2,"#222");px(g,26,12,2,2,"#222");px(g,22,17,4,1,"#a0524a")}outline(g,[30,26,24]);return c}
-function lauraBack(){const c=document.createElement("canvas");c.width=48;c.height=64;const g=c.getContext("2d");
+/* Lauras Kleidung in der Koenigsstrasse (auch im Intro): blaue Sportjacke, weite dunkelblaue Hose, weisse Schuhe */
+function lauraKleid(g,hinten){const J='#2a6fd0',Jd='#1d4f9c',W='#f4f4f4',H='#1b2750',Hd='#121b38';
+ px(g,17,26,14,17,J);px(g,14,26,4,15,J);px(g,30,26,4,15,J);/* Rumpf und Aermel */
+ px(g,14,27,1,13,W);px(g,33,27,1,13,W);px(g,14,39,4,2,Jd);px(g,30,39,4,2,Jd);px(g,17,41,14,2,Jd);px(g,17,28,1,13,Jd);px(g,30,28,1,13,Jd);
+ if(!hinten){px(g,21,25,6,2,Jd);px(g,23,27,2,14,W);px(g,23,27,2,2,'#c9d2da');px(g,19,35,3,1,Jd);px(g,26,35,3,1,Jd)}else{px(g,20,25,8,2,Jd);px(g,18,32,12,2,W)}
+ px(g,17,43,14,3,H);for(let y=46;y<60;y++){const a=Math.floor((y-46)/4);px(g,17-a,y,7+a,1,H);px(g,24,y,7+a,1,H)}
+ px(g,23,47,1,13,Hd);px(g,24,47,1,13,Hd);px(g,18,48,1,11,Hd);px(g,29,48,1,11,Hd);
+ px(g,15,60,8,3,W);px(g,25,60,8,3,W);px(g,15,63,8,1,'#c4c9d0');px(g,25,63,8,1,'#c4c9d0');px(g,18,61,3,1,'#c4c9d0');px(g,28,61,3,1,'#c4c9d0')}
+const W_STRASSE={haut:'#f1c9ae',haar:'#e8c35c',haarD:'#c9a23e',lang:1,langBis:38,auge:'#2aa7a0',top:'#2a6fd0',topD:'#1d4f9c',streif:'#f4f4f4',bein:'#1b2750',beinD:'#121b38',weit:1,schuh:'#f4f4f4',sohle:'#c4c9d0'};
+function lauraBack(kleid){const c=document.createElement("canvas");c.width=48;c.height=64;const g=c.getContext("2d");
  const S='#f1c9ae',H='#e8c35c',Hd='#c9a23e',K='#2f7f78',T='#3b2a2a',M='#7a5a4a';
- lauraLower(g);
+ if(!kleid)lauraLower(g);
  px(g,18,27,12,14,S);px(g,18,28,12,6,'#f4f4f4');px(g,18,33,12,1,'#d4d4d8');px(g,17,26,14,1,S);
  for(let y=22;y<42;y++){const o=Math.round(Math.sin(y/3.5)*1.4);px(g,18+o,y,12,1,y%5?H:Hd)}
  px(g,14,26,4,15,S);px(g,30,26,4,15,S);px(g,14,41,4,3,S);px(g,30,41,4,3,S);
  px(g,14,27,4,14,T);px(g,14,26,1,1,T);px(g,17,26,1,1,T);px(g,15,29,1,1,S);px(g,16,29,1,1,S);px(g,15,30,2,2,M);px(g,15,33,1,1,M);px(g,16,35,1,1,M);px(g,15,37,1,1,M);px(g,16,39,1,1,M);px(g,14,40,1,1,'#e6e6e6');px(g,17,40,1,1,'#e6e6e6');px(g,14,28,4,4,'#f4f4f4');px(g,30,28,4,4,'#f4f4f4');
+ if(kleid){kleid(g,true);for(let y=22;y<42;y++){const o=Math.round(Math.sin(y/3.5)*1.4);px(g,18+o,y,12,1,y%5?H:Hd)}}
  px(g,22,22,4,5,S);el(g,24,15,10,11,H);px(g,20,9,8,1,Hd);px(g,19,18,1,7,Hd);px(g,28,18,1,7,Hd);
  outline(g,[38,30,26]);return c}
 function initWorld(){
@@ -119,7 +129,7 @@ function initWorld(){
  for(let i=0;i<24;i++){const grp=i%2?1:-1,m=spr(null,pv[i%12]);m.scale.set(2.6,3.5,1);const x=-37+grp*(3+rr()*8.5),z=-101+rr()*7;m.position.set(x,0,z);
   npcs.push({m,f:pv[i%12],b:pb[i%12],sp:0,hop:1,back:1,talk:rr()<.35,cd:0,until:0,el:null,lines:CL});
   if(i%3===0){add(new THREE.Mesh(new THREE.BoxGeometry(.1,1.5,.1),col(0x6b4a2e)),x,4.3,z);add(new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.1),new THREE.MeshBasicMaterial({map:SGN[(i/3)%4|0]})),x,5.3,z+.05)}}
- laura();const lau=spr(grab($("#cPl"))),tF=lau.material.map,tB=nt(lauraBack()),shs=[sh()],pos=[[6.5,-35],[-37,-104.2],[5.5,-135]];
+ laura(lauraKleid);const lau=spr(grab($("#cPl"))),tF=lau.material.map,tB=nt(lauraBack(lauraKleid));laura();const shs=[sh()],pos=[[6.5,-35],[-37,-104.2],[5.5,-135]];
  const en=ENEMIES.map((E0,k)=>{E0.draw();const m=spr(grab($("#cEn")));m.position.set(pos[k][0],0,pos[k][1]);const q=sh();q.position.x=pos[k][0];q.position.z=pos[k][1];shs.push(q);return m});
  npcs.forEach(n=>{if(!n.sp&&!n.hop)for(const [ex,ez] of pos){if(Math.abs(n.m.position.z-ez)<7.5&&Math.abs(n.m.position.x-ex)<5)n.m.position.z=ez+12}});
  lau.material.map=tB;

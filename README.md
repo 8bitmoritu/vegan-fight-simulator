@@ -60,3 +60,5 @@ Stand 24.12.2026, später (Branch `test`): Startbildschirm hat den Knopf „Soun
 Stand 24.12.2026, abends (Branch `test`): `dietrich_muenzen` (erzeugtes Münzenklimpern bei Dietrichs Sozialkürzung, `cuts()`) und `wurstpeitsche` mit härterem Knall, Wumms und Nachhall im Abgang. Beide im 8-Bit-Stil.
 
 Stand 24.12.2026, nachts (Branch `test`): Redeton läuft nur, solange die Wörter entstehen (geloopt oder abgeschnitten). Kampfblasen: `lauraSagt` (`src/kern.txt`) bzw. `herzTippt`; Karlsaue (Bank, Burritos) und Moritz-Minigame tippen ihre Blasen jetzt auch Buchstabe für Buchstabe (0,08 bzw. 0,05 s je Zeichen). Neue vertonte Blasen bitte genauso bauen.
+
+Stand 25.12.2026 (Branch `test`): Koenigsstrasse (samt Intro): Laura traegt blaue Sportjacke, weite dunkelblaue Hose und weisse Schuhe (`lauraKleid`, `W_STRASSE`, `laura(kleid)`); Kampf, Bahn und Park unveraendert. Story-Screens gehen erst nach 7 s + 55 ms je Zeichen von selbst weiter (`bauen_test.py`), Tippen geht wie bisher sofort.

@@ -310,7 +310,7 @@ function storyZeige(id,beiVoll){return new Promise(ok=>{storyAbbruch();
  const S={el,T:[],n:0,tippt:true,fertig:false,t0:performance.now(),ok,kd:null};ST=S;
  const T=(f,ms)=>{S.T.push(setTimeout(f,ms))},stopp=()=>{S.T.forEach(clearTimeout);S.T=[]};
  function tipp(){if(ST!==S)return;if(S.n>=text.length){getippt();return}S.n++;sv.textContent=text.slice(0,S.n);su.textContent=text.slice(S.n);const c=text[S.n-1];T(tipp,".!?".includes(c)?330:",;:".includes(c)?130:42)}
- function getippt(){stopp();S.tippt=false;sv.textContent=text;su.textContent="";el.classList.add("fertig");T(ende,3500+text.length*25)}
+ function getippt(){stopp();S.tippt=false;sv.textContent=text;su.textContent="";el.classList.add("fertig");T(ende,7000+text.length*55)}
  function ende(){if(ST!==S||S.fertig)return;S.fertig=true;stopp();removeEventListener("keydown",S.kd);el.classList.add("zu");T(()=>ok(true),650)}
  function weiter(){if(ST!==S||S.fertig||performance.now()-S.t0<500)return;try{if(mAC&&mAC.state!=="running")mAC.resume()}catch(x){}/* Ton nach der Story sicher wieder frei (iPhone) */if(S.tippt)getippt();else ende()}
  S.kd=e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.key==="Shift"||e.key==="Escape"||e.key==="Tab")return;if(document.getElementById("menue").classList.contains("auf"))return;weiter()};

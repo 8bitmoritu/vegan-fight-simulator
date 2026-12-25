@@ -308,7 +308,8 @@ function lauraLower(c){const O='#f08a24',Od='#c96a14',B='#1b1b1f',R='#c4202a';
  px(c,18,40,12,2,O);px(c,17,42,14,2,O);px(c,16,44,16,2,O);px(c,21,42,1,4,Od);px(c,26,42,1,4,Od);px(c,16,45,16,1,Od);
  px(c,17,54,7,9,B);px(c,24,54,7,9,B);px(c,17,54,7,2,R);px(c,24,54,7,2,R);px(c,17,61,7,2,R);px(c,24,61,7,2,R);
  px(c,20,57,1,1,R);px(c,20,59,1,1,R);px(c,27,57,1,1,R);px(c,27,59,1,1,R)}
-function laura(){const c=$("#cPl").getContext("2d");
+/* kleid: andere Kleidung fuer einzelne Orte (z. B. lauraKleid in der Koenigsstrasse); ohne Angabe Rock und Stiefel */
+function laura(kleid){const c=$("#cPl").getContext("2d");c.clearRect(0,0,48,64);
  const S='#f1c9ae',Sd='#d9a98c',H='#e8c35c',Hd='#c9a23e',K='#2f7f78';
  for(let y=14;y<42;y++){const o=Math.round(Math.sin(y/3.5)*1.6),f=y%5?H:Hd;px(c,11+o,y,5,1,f);px(c,32-o,y,5,1,f)}
  el(c,24,15,10,11,H);
@@ -322,7 +323,7 @@ function laura(){const c=$("#cPl").getContext("2d");
  px(c,17,26,14,2,S);px(c,14,26,4,15,S);px(c,30,26,4,15,S);px(c,14,41,4,3,S);px(c,30,41,4,3,S);
  px(c,18,27,12,14,S);px(c,23,38,2,1,Sd);px(c,18,28,12,6,'#f4f4f4');px(c,18,33,12,1,'#d4d4d8');
  const T='#3b2a2a',M='#7a5a4a';px(c,30,27,4,14,T);px(c,30,26,1,1,T);px(c,33,26,1,1,T);px(c,31,29,1,1,S);px(c,32,29,1,1,S);px(c,31,30,2,2,M);px(c,31,33,1,1,M);px(c,32,35,1,1,M);px(c,31,37,1,1,M);px(c,32,39,1,1,M);px(c,30,40,1,1,'#e6e6e6');px(c,33,40,1,1,'#e6e6e6');px(c,14,28,4,4,'#f4f4f4');px(c,30,28,4,4,'#f4f4f4');px(c,14,31,4,1,'#d4d4d8');px(c,30,31,4,1,'#d4d4d8');
- lauraLower(c);
+ if(kleid)kleid(c);else lauraLower(c);
  
  outline(c,[38,30,26])}
 //@@TEIL 07

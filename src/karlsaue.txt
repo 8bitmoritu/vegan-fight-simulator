@@ -578,7 +578,7 @@ function wFront(src){const heben=(rechts,h)=>{const c=wCv(),g=c.getContext("2d")
 function wSide(s,ph,weite=1){const c=wCv(),g=c.getContext("2d");
  const bein=(fx,hoch,farbe,schuh)=>{const w=s.weit?7:5;for(let y=43;y<60-hoch;y++){const u=(y-43)/(17-hoch),knie=hoch?Math.sin(u*Math.PI)*3:0,x=Math.round(24+fx*weite*u+knie-w/2);px(g,x,y,w,1,farbe)}
   const x=Math.round(24+fx*weite-3);px(g,x,59-hoch,s.boots?9:7,s.boots?5:4,schuh);if(s.sohle)px(g,x,62-hoch,9,2,s.sohle)};
- const arm=(dx,farbe)=>{for(let y=27;y<42;y++){const x=Math.round(22+dx*(y-27)/15);px(g,x,y,4,1,farbe)}px(g,22+dx,42,4,3,s.haut)};
+ const arm=(dx,farbe)=>{for(let y=27;y<42;y++){const x=Math.round(22+dx*(y-27)/15);px(g,x,y,4,1,farbe);if(s.streif&&farbe===s.top)px(g,x+1,y,1,1,s.streif)}px(g,22+dx,42,4,3,s.haut)};
  const P=[[7,0,-7,0],[1,0,-1,4],[-7,0,7,0],[-1,4,1,0]][ph]||[1,0,-1,0],a=ph==0?-5:ph==2?5:0;
  arm(-a,s.topD);bein(P[2],P[3],s.beinD,s.schuhD||s.schuh);bein(P[0],P[1],s.bein,s.schuh);
  if(s.rock){px(g,19,40,11,3,s.rock);px(g,18,43,13,3,s.rock)}
@@ -617,7 +617,7 @@ function wBild(st,satz,x,z){const dx=x-(st.x??x),dz=z-(st.z??z),d=Math.hypot(dx,
  initWorld=function(){wInit();const R=W.R,zeichne=R.render.bind(R);
   R.render=(sc,cam)=>{
    if(sc===W.sc){
-    if(!CUT&&W.lau.visible){if(!wStr){laura();const c=wCv();c.getContext("2d").drawImage($("#cPl"),0,0);wStr=wSatz(c,lauraBack(),W_LAURA)}
+    if(!CUT&&W.lau.visible){if(!wStr){laura(lauraKleid);const c=wCv();c.getContext("2d").drawImage($("#cPl"),0,0);laura();/* Kampf und Bahn behalten ihr Bild */wStr=wSatz(c,lauraBack(lauraKleid),W_STRASSE)}
      W.lau.position.y=0;let tex=wBild(wLauraSt,wStr,P.x,P.z);if(MODE==="street")schrittNachBild(wLauraSt,"stein");if(Object.values(wStr).some(l=>l[4]===tex))tex=atem(tex,0);W.lau.material.map=tex}
     W.en.forEach((m,k)=>{m.position.y=0;const q=m.material.userData||(m.material.userData={});q.ruhe=q.ruhe||m.material.map;m.material.map=atem(q.ruhe,k*2+1)});
     W.npcs.forEach((n,i)=>{if(!n.hop)n.m.position.y=0;
