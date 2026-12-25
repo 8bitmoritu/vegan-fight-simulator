@@ -51,7 +51,8 @@ function bahnAussicht(ph){if(!W)return null;
  W.R.render(W.sc,BAHN_CAM);weg.forEach((o,i)=>o.visible=vorher[i]);return W.R.domElement}
 // Atmen: der Oberkoerper senkt sich um einen Pixel (t ist die verlangsamte Szenenzeit)
 function bahnAtem(src,t,phase){if(Math.sin(t/.65/520+phase)>=0)return src;
- const c=wCv(),g=c.getContext("2d");g.drawImage(src,0,0);g.clearRect(0,0,48,41);g.drawImage(src,0,0,48,41,0,1,48,41);return c}
+ if(src.atemB)return src.atemB;/* je Bild nur einmal anlegen */
+ const c=src.atemB=wCv(),g=c.getContext("2d");g.drawImage(src,0,0);g.clearRect(0,0,48,41);g.drawImage(src,0,0,48,41,0,1,48,41);return c}
 // ein Sitz von der Seite, auf Wunsch mit Fahrgast im Profil
 function bahnReihe(c,x,wer,t){const r=(a,b,w,h,f)=>{c.fillStyle=f;c.fillRect(x+a,b,w,h)};
  if(wer!==null){const [haut,haar,oben,hose]=[["#e0ac84","#2b1d14","#3aa05a","#2b3a5a"],["#f1c9ae","#a33b2a","#d4b13a","#3a3a3a"],["#8d5a3b","#111111","#e8e8e8","#6b4a2e"]][wer];
