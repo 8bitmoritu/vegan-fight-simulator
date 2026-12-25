@@ -181,11 +181,13 @@ function showErr(e){const b=document.getElementById("err");b.style.display="bloc
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SND={laura_reden:"@@SND:laura_reden@@",musik_stadt:"@@SND:musik_stadt@@",herbert_angriff:"@@SND:herbert_angriff@@",herbert_gebrabbel:"@@SND:herbert_gebrabbel@@",herbert_kampfbeginn:"@@SND:herbert_kampfbeginn@@",herbert_schaden_1:"@@SND:herbert_schaden_1@@",herbert_schaden_2:"@@SND:herbert_schaden_2@@",herbert_schaden_3:"@@SND:herbert_schaden_3@@",herbert_besiegt:"@@SND:herbert_besiegt@@",musik_kampf:"@@SND:musik_kampf@@",wurstpeitsche:"@@SND:wurstpeitsche@@",baerenbrueller:"@@SND:baerenbrueller@@",dietrich_herz_reden:"@@SND:dietrich_herz_reden@@",dietrich_herz_schmerz_1:"@@SND:dietrich_herz_schmerz_1@@",dietrich_herz_schmerz_2:"@@SND:dietrich_herz_schmerz_2@@",dietrich_herz_schmerz_3:"@@SND:dietrich_herz_schmerz_3@@"};
-const MUTES={world:false,battle:false};try{MUTES.world=localStorage.getItem("laura-mute-world")==="1";MUTES.battle=localStorage.getItem("laura-mute-battle")==="1"}catch(e){}
+const MUTES={world:false,battle:false};
 let AC=null,MG=null,MM=null,CUR=null,VT=0;const SB={};
 /* In der Story-Kette nutzen die Level den schon freigeschalteten Ton der Startseite mit; sonst eigener Ton (dann braucht es ein Tippen) */
 function geteilterTon(){try{if(!(window.VFS_KETTE||window.VFS_TON)||!window.parent||window.parent===window||!window.parent.mCtx)return null;const a=window.parent.mCtx();return window.VFS_TON||a.state==="running"?a:null}catch(e){return null}}
-function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext,P=geteilterTon();if(P){AC=P;try{window.parent.fremdReg(()=>{try{const PW=window.parent;try{music(false);voiceStop();lauraStop();bahnTonAus()}catch(e){}MG.gain.setTargetAtTime(0,AC.currentTime,.15);MM.gain.setTargetAtTime(0,AC.currentTime,.15);PW.setTimeout(()=>{try{MG.disconnect();MM.disconnect()}catch(e){}},700)}catch(e){}})}catch(e){}}else AC=new C();MG=AC.createGain();MG.gain.value=1;MG.connect(AC.destination);/* MM: nur Musik (eigener Lautstaerkeregler im Startbildschirm), MG: Geraeusche */MM=AC.createGain();MM.__vfsMusik=1;MM.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
+function actx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext,P=geteilterTon();if(P){AC=P;try{window.parent.fremdReg(()=>{try{const PW=window.parent;try{music(false);voiceStop();lauraStop();bahnTonAus()}catch(e){}MG.gain.setTargetAtTime(0,AC.currentTime,.15);MM.gain.setTargetAtTime(0,AC.currentTime,.15);PW.setTimeout(()=>{try{MG.disconnect();MM.disconnect()}catch(e){}},700)}catch(e){}})}catch(e){}}else AC=new C();MG=AC.createGain();MG.gain.value=1;MG.connect(AC.destination);/* MM: nur Musik (eigener Lautstaerkeregler im Startbildschirm), MG: Geraeusche */MM=AC.createGain();MM.__vfsMusik=1;MM.connect(AC.destination)}if(AC.state==="suspended"&&!tonGehalten())AC.resume();return AC}
+/* solange das Menue "Sounds" ueber dem Level offen ist, darf nichts den Ton wieder starten */
+function tonGehalten(){try{return !!window.parent.tonAuf}catch(e){return false}}
 function sbuf(k){if(!SB[k]){const b=atob(SND[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);SB[k]=new Promise((ok,no)=>{const p=actx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return SB[k]}
 function voiceStop(){VT++;if(CUR){try{CUR.stop()}catch(e){}CUR=null}}
 /* TONENDE: wann der zuletzt gestartete Ton ausklingt; luft() wartet das ab, plus eine Atempause */
@@ -210,14 +212,17 @@ async function music(on,ctx){ctx=ctx||"world";const key=ctx==="world"?"musik_sta
  if(MUS){const o=MUS;MUS=null;try{if(have)o.s.stop();else{o.g.gain.setTargetAtTime(0,o.a.currentTime,.12);o.s.stop(o.a.currentTime+.7)}}catch(e){}}
  if(!have)return;try{const a=actx(),buf=await sbuf(key);if(t!==MT)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;if(key==="musik_kampf"){s.loopStart=5.18;s.loopEnd=77.18}/* Schlagzeug-Vorspiel nur einmal, Schleife ab Riff */g.gain.value=0;g.gain.setTargetAtTime(MUTES[ctx]?0:.3,a.currentTime,ctx==="battle"?.05:.9);s.connect(g);g.connect(MM);s.start();MUS={s,g,a,ctx}}catch(e){}}
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}/* iPhone: Ton auch bei Stumm-Schalter */
-function entsperre(){try{const a=actx();if(a.state!=="running")a.resume();if(!entsperre.ok){entsperre.ok=1;const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}}catch(e){}}/* iOS schaltet Ton nur bei touchend/click frei */
-["pointerdown","pointerup","keydown","touchstart","touchend","click"].forEach(ev=>addEventListener(ev,()=>{if(AC&&AC.state!=="running")AC.resume();entsperre()},{passive:true}));
-function setMute(ctx,v,keep){MUTES[ctx]=!!v;if(!keep)try{localStorage.setItem("laura-mute-"+ctx,v?"1":"0")}catch(e){}
+function entsperre(){if(tonGehalten())return;try{const a=actx();if(a.state!=="running")a.resume();if(!entsperre.ok){entsperre.ok=1;const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}}catch(e){}}/* iOS schaltet Ton nur bei touchend/click frei */
+["pointerdown","pointerup","keydown","touchstart","touchend","click"].forEach(ev=>addEventListener(ev,()=>{if(tonGehalten())return;if(AC&&AC.state!=="running")AC.resume();entsperre()},{passive:true}));
+/* Knopf "♪ Menü" (Taste M): der Rahmen haelt das Spiel an und zeigt dieselben Regler wie "Sounds" im Startbildschirm; ohne Rahmen schaltet er nur die Musik */
+function imRahmen(){try{return window.parent!==window&&!!window.parent.tonMenue}catch(e){return false}}
+function tonKnopf(c){if(imRahmen())window.parent.tonMenue();else setMute(c,!MUTES[c])}
+function setMute(ctx,v){MUTES[ctx]=!!v;
  if(MUS&&MUS.ctx===ctx)MUS.g.gain.setTargetAtTime(v?0:.3,MUS.a.currentTime,.02);
- document.querySelectorAll('.mute[data-ctx="'+ctx+'"]').forEach(b=>{b.textContent=v?"Musik: aus (M)":"Musik: an (M)";b.setAttribute("aria-pressed",!!v)})}
-document.querySelectorAll(".mute").forEach(b=>b.onclick=()=>{const c=b.dataset.ctx;setMute(c,!MUTES[c]);b.blur()});
-addEventListener("keydown",e=>{if(e.key.toLowerCase()!=="m"||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const c=$("#game").style.display==="block"?"battle":"world";setMute(c,!MUTES[c])});
-setMute("world",MUTES.world,1);setMute("battle",MUTES.battle,1);
+ document.querySelectorAll('.mute[data-ctx="'+ctx+'"]').forEach(b=>{b.textContent=imRahmen()?"♪ Menü":v?"Musik: aus (M)":"Musik: an (M)"})}
+document.querySelectorAll(".mute").forEach(b=>b.onclick=()=>{b.blur();tonKnopf(b.dataset.ctx)});
+addEventListener("keydown",e=>{if(e.key.toLowerCase()!=="m"||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const c=$("#game").style.display==="block"?"battle":"world";tonKnopf(c)});
+setMute("world",false);setMute("battle",false);
 let pl,en,coffee,busy,power=false,ei=0,E,blind=false;
 const moves=[
  {n:"Vegane Wurstpeitsche",s:"20 Schaden",dmg:20,fx:whip,t:"Laura zückt die vegane Wurstpeitsche!"},
