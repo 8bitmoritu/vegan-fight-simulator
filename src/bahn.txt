@@ -1,5 +1,5 @@
 //@@TEIL 17
-function drawTram(t){t*=.65;const c=$("#tc").getContext("2d"),src=$("#cPl"),K2=1.3,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,k)=>a+(b-a)*k;c.imageSmoothingEnabled=false;
+function drawTram(t){t*=.65;const c=$("#tc").getContext("2d"),src=TRAM.src,K2=1.3,sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,k)=>a+(b-a)*k;c.imageSmoothingEnabled=false;
  const z=sm((t-2400)/2200),sc=lp(2.5,1,z),cx=lp(46,160,z),cy=lp(84,100,z);
  const TW=$("#tc").width;c.save();c.fillStyle="#222";c.fillRect(0,0,TW,200);c.translate(TW/2,100);c.scale(sc,sc);c.translate(-cx,-cy);
  const open=t<1000?0:t<1800?sm((t-1000)/800):t<3400?1:t<4100?1-sm((t-3400)/700):0;
@@ -67,8 +67,8 @@ function bahnReihe(c,x,wer,t){const r=(a,b,w,h,f)=>{c.fillStyle=f;c.fillRect(x+a
 // eigener Verweis, damit die aeltere Bahn-Laufanimation in karlsaue.txt nicht mehr greift
 const zeichneBahn=drawTram;
 // dieselben Schritte wie in der Karlsaue (Funktionen wFront, wSide, wWipp), in Lauras Kleidung aus der Stadt
-function bahnGang(){const c=wCv();c.getContext("2d").drawImage($("#cPl"),0,0);
- return {v:wFront(c),r:[0,1,2,3].map(p=>p%2?wSide(W_LAURA,p):wWipp(wSide(W_LAURA,p)))}}
+function bahnLaura(){laura(lauraKleid);const c=wCv();c.getContext("2d").drawImage($("#cPl"),0,0);laura();/* der Kampf behaelt sein Bild */return c}
+function bahnGang(c){return {v:wFront(c),r:[0,1,2,3].map(p=>p%2?wSide(W_STRASSE,p):wWipp(wSide(W_STRASSE,p)))}}
 // weisse Kopfhoerer, die Laura mit beiden Haenden aufsetzt (Zeiten wie in drawTram)
 function bahnKopfhoerer(src,t){const c=wCv(),g=c.getContext("2d"),sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),lp=(a,b,k)=>a+(b-a)*k;
  g.drawImage(src,0,0);
@@ -77,11 +77,11 @@ function bahnKopfhoerer(src,t){const c=wCv(),g=c.getContext("2d"),sm=x=>x<=0?0:x
  const arme=t<7300,greif=sm((t-5700)/300),zurueck=sm((t-6950)/350),hand=[];
  if(arme)[-1,1].forEach(d=>{const X=x=>24+d*x;
   // herabhaengenden Unterarm mit Haaren uebermalen
-  for(let y=32;y<45;y++)px(g,d<0?14:30,y,4,1,y%5?"#e8c35c":"#c9a23e");
+  for(let y=32;y<45;y++)px(g,d<0?14:30,y,4,1,y%5?"#e8c35c":"#c9a23e");/* dahinter faellt das Haar */
   const am=greif*(1-zurueck),hx=X(lp(8,11,am)),hy=lp(42,20+dy,am),ex=X(lp(8,14,am)),ey=lp(35,Math.max(24,(30+hy)/2+5),am);
   const strich=(x0,y0,x1,y1,w,f)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))||1;for(let i=0;i<=n;i++)px(g,Math.round(lp(x0,x1,i/n)-w/2),Math.round(lp(y0,y1,i/n)-w/2),w,w,f)};
-  [[6,"#261e1a"],[4,"#f1c9ae"]].forEach(([w,f])=>{strich(X(7),30,ex,ey,w,f);strich(ex,ey,hx,hy,w,f)});
-  if(d>0){strich(X(7),31,ex,ey,2,"#3b2a2a");strich(ex,ey,hx,hy,2,"#3b2a2a")}
+  [[6,"#261e1a"],[4,"#2a6fd0"]].forEach(([w,f])=>{strich(X(7),30,ex,ey,w,f);strich(ex,ey,hx,hy,w,f)});
+  if(d>0){strich(X(7),31,ex,ey,1,"#f4f4f4");strich(ex,ey,hx,hy,1,"#f4f4f4")}
   hand.push([Math.round(hx),Math.round(hy)])});
  const teile=[[19,3,10,1],[17,4,2,1],[29,4,2,1],[15,5,2,2],[31,5,2,2],[14,7,1,7],[33,7,1,7],[13,14,3,6],[32,14,3,6]];
  teile.forEach(([x,y,w,h])=>px(g,x-1,y+dy-1,w+2,h+2,"#6d727c"));
@@ -125,7 +125,7 @@ function tramLoop(t){if(!TRAM){bahnTonAus();return}bahnGroesse();const ms=t-TRAM
  if(!TRAM.still)try{tramTuer(ms*.65);tramRollen(ms)}catch(e){}requestAnimationFrame(tramLoop)}
 function startTram(){MODE="tram";music(false);showBtn(null);document.querySelectorAll(".npcb").forEach(e=>e.style.display="none");
  const ts=$("#tramscene"),tz=$("#tz");ts.style.display="block";tz.style.transition="none";tz.style.transform="scale(1)";bahnGroesse();$("#tbub").style.display="none";$("#cloud").style.display="none";bahnWeiss().style.display="none";
- TRAM={t0:performance.now(),T:[],geh:bahnGang(),imgs:[person(7),person(19),person(31)]};
+ const bl=bahnLaura();TRAM={t0:performance.now(),T:[],src:bl,geh:bahnGang(bl),imgs:[person(7),person(19),person(31)]};
  try{sbuf("bahn_tuer_auf");sbuf("bahn_tuer_zu")}catch(e){}const at=(ms,f)=>TRAM.T.push(setTimeout(f,ms));
  fadeTo(0,700);
  at(11300,bahnSprechen);

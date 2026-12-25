@@ -314,13 +314,22 @@ const STORY_WO={prolog:"Vor dem Klassenzimmer (direkt nach Story Mode)",klassenz
 /* nach diesen Menüpunkten (Index in EINTRAEGE) erscheint beim Weitergehen ein Story-Screen; der Screen vor der Karlsaue kommt direkt aus der Bahn (bahn.txt) */
 const SCREEN_NACH={0:"klassenzimmer",1:"fahrrad",9:"fahrrad"};
 let ST=null;
+const MTIPP="@@SND:schreibmaschine@@";let tBuf=null;
+function tippLade(){if(!tBuf){const b=atob(MTIPP),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);tBuf=new Promise((ok,no)=>{const p=mCtx().decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)})}return tBuf}
+async function tippKlack(){try{const a=mCtx();const buf=await tippLade();if(a!==mAC||a.state!=="running")return;const q=a.createBufferSource(),g=a.createGain();q.buffer=buf;q.playbackRate.value=.92+Math.random()*.16;g.gain.value=.3;q.connect(g);g.connect(a.destination);q.start()}catch(x){}}
+/* Nach der Bahn blieb der Ton auf dem iPhone weg, obwohl die Ausgabe "laeuft" meldet. Deshalb gibt es vor der Karlsaue beim naechsten Tippen eine ganz neue Ausgabe (nur im Tippen selbst erlaubt); die Level wechseln in actx() mit */
+let tonFrisch=false;
+function tonErneuern(){if(!tonFrisch||tonAuf||!mAC)return;tonFrisch=false;const alt=mAC;mAC=null;mSrc=null;
+ try{const a=mCtx();a.resume();const q=a.createBufferSource();q.buffer=a.createBuffer(1,1,22050);q.connect(a.destination);q.start(0)}catch(x){}
+ try{alt.close()}catch(x){}try{rahmen.contentWindow.actx()}catch(x){}}
+["touchend","click","keydown"].forEach(ev=>addEventListener(ev,tonErneuern,true));
 function storyZeige(id,beiVoll){return new Promise(ok=>{storyAbbruch();
  const d=STORY[id]||{kapitel:"",text:""},text=d.text||"",el=document.createElement("div");el.id="story";el.tabIndex=-1;
  el.innerHTML='<div class="sk"></div><div class="sl"></div><div class="st"><span class="sv"></span><i class="sc"></i><span class="su"></span></div><div class="sw">Tippen für weiter</div>';
  const sv=el.querySelector(".sv"),su=el.querySelector(".su");el.querySelector(".sk").textContent=d.kapitel||"";su.textContent=text;
  const S={el,T:[],n:0,tippt:true,fertig:false,t0:performance.now(),ok,kd:null};ST=S;
  const T=(f,ms)=>{S.T.push(setTimeout(f,ms))},stopp=()=>{S.T.forEach(clearTimeout);S.T=[]};
- function tipp(){if(ST!==S)return;if(S.n>=text.length){getippt();return}S.n++;sv.textContent=text.slice(0,S.n);su.textContent=text.slice(S.n);const c=text[S.n-1];T(tipp,".!?".includes(c)?330:",;:".includes(c)?130:42)}
+ function tipp(){if(ST!==S)return;if(S.n>=text.length){getippt();return}S.n++;sv.textContent=text.slice(0,S.n);su.textContent=text.slice(S.n);const c=text[S.n-1];if(c.trim())tippKlack();T(tipp,".!?".includes(c)?330:",;:".includes(c)?130:42)}
  function getippt(){stopp();S.tippt=false;sv.textContent=text;su.textContent="";el.classList.add("fertig");T(ende,7000+text.length*55)}
  function ende(){if(ST!==S||S.fertig)return;S.fertig=true;stopp();removeEventListener("keydown",S.kd);el.classList.add("zu");T(()=>ok(true),650)}
  function weiter(){if(ST!==S||S.fertig||performance.now()-S.t0<500)return;try{if(mAC&&mAC.state!=="running")mAC.resume()}catch(x){}/* Ton nach der Story sicher wieder frei (iPhone) */if(S.tippt)getippt();else ende()}
@@ -352,7 +361,7 @@ let gruppe="",r=null;const liste=document.getElementById("liste");
 document.getElementById("hzur").onclick=()=>zeigeHome();document.getElementById("mbtn").onclick=umschalten;document.getElementById("zu").onclick=umschalten;document.getElementById("zhome").onclick=()=>zeigeHome();
 addEventListener("keydown",e=>{if(e.key==="Escape")umschalten()});
 /* Nach Klassenzimmer und Fahrrad geht es von selbst weiter, wie im normalen Spiel */
-addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();/* Startbildschirm weich aus dem Schwarz einblenden */const f=document.getElementById("hfade");f.style.transition="none";f.style.opacity="1";void f.offsetWidth;f.style.transition="opacity 1.8s ease";f.style.opacity="0";f.style.pointerEvents="none";return}if(e.data&&e.data.vfs==="story"){const f=rahmen;storyZeige(e.data.id).then(ok=>{if(ok&&rahmen===f){try{f.contentWindow.postMessage("vfs-story-weiter","*")}catch(x){}storyAus()}});return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}const nx=WEITER[nr];if(nx===undefined)return;const sid=SCREEN_NACH[nr];if(!sid){oeffne(nx,false,true);return}storyZeige(sid,()=>{fremdStopp();if(rahmen){rahmen.remove();rahmen=null}}).then(ok=>{if(ok)oeffne(nx,false,true)})});
+addEventListener("message",e=>{if(!rahmen||e.source!==rahmen.contentWindow)return;if(e.data==="vfs-story-ende"){setzeFertig(true);zeigeHome();/* Startbildschirm weich aus dem Schwarz einblenden */const f=document.getElementById("hfade");f.style.transition="none";f.style.opacity="1";void f.offsetWidth;f.style.transition="opacity 1.8s ease";f.style.opacity="0";f.style.pointerEvents="none";return}if(e.data&&e.data.vfs==="story"){const f=rahmen;if(e.data.id==="karlsaue")tonFrisch=true;storyZeige(e.data.id).then(ok=>{if(ok&&rahmen===f){try{f.contentWindow.postMessage("vfs-story-weiter","*")}catch(x){}storyAus()}});return}if(e.data!=="vfs-weiter")return;if(modus==="mini"){zeigeHome();return}const nx=WEITER[nr];if(nx===undefined)return;const sid=SCREEN_NACH[nr];if(!sid){oeffne(nx,false,true);return}storyZeige(sid,()=>{fremdStopp();if(rahmen){rahmen.remove();rahmen=null}}).then(ok=>{if(ok)oeffne(nx,false,true)})});
 const hgate=document.getElementById("hgate");
 /* Dreh-Hinweis: falsche Haltung (nur Touchgeräte) -> Hinweis ueber allem, Spiel/Timer/Ton stehen. Moritz-Minigame = hochkant, alles andere inkl. Startbildschirm = quer. */
 const dreh=document.getElementById("dreh"),MQT=matchMedia("(pointer:coarse)"),MQH=matchMedia("(orientation:portrait)");
@@ -376,6 +385,7 @@ zeigeHome();
 html=html.replace('<head>','<head>'+ZS,1)
 html=html.replace('@@FONT@@',FONT)
 html=html.replace('@@STORY@@',STORYJS)
+html=html.replace('@@SND:schreibmaschine@@',lies(R+'sounds/schreibmaschine.b64').strip())
 html=html.replace('@@SND:klick@@',lies(R+'sounds/klick.b64').strip())
 html=html.replace('@@SND:musik_start@@',lies(R+'sounds/musik_start.b64').strip())
 import sys
